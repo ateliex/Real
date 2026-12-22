@@ -3,13 +3,13 @@ using Real.Models;
 
 namespace Real.Data;
 
-public static class SeedData
+public static partial class SeedData
 {
     public static void Execute(ModelBuilder modelBuilder)
     {
         SeedIcons(modelBuilder);
-        //SeedCategorias(modelBuilder);
-        //SeedContas(modelBuilder);
+        SeedCategorias(modelBuilder);
+        SeedContas(modelBuilder);
     }
 
     public static void SeedIcons(ModelBuilder modelBuilder)
@@ -57,73 +57,75 @@ public static class SeedData
     {
         var ordem = 0;
 
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = true, AplicaDespesa = false, Ordem = ordem++, Id = "salario               ", Nome = "Salário", IconId = "cash-coin" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = true, AplicaDespesa = false, Ordem = ordem++, Id = "balanco               ", Nome = "Balanço", IconId = "currency-dollar" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "imposto               ", Nome = "Imposto", IconId = "coin" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "multa                 ", Nome = "Multa", IconId = "currency-dollar" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "juros                 ", Nome = "Juros", IconId = "currency-dollar" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "taxa                  ", Nome = "Taxa", IconId = "currency-dollar" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = true, AplicaDespesa = true, Ordem = ordem++, Id = "emprestimo            ", Nome = "Empréstimo", IconId = "cash" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "seguro                ", Nome = "Seguro", IconId = "house-lock" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "reserva               ", Nome = "Reserva", IconId = "piggy-bank" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "casa                  ", Nome = "Casa", IconId = "house-heart" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "moradia               ", Nome = "Moradia", CategoriaPaiId = "casa                  ", IconId = "house-heart" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "aluguel               ", Nome = "Aluguel", CategoriaPaiId = "moradia               ", IconId = "house-heart" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "condominio            ", Nome = "Condomínio", CategoriaPaiId = "moradia               ", IconId = "building" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "agua                  ", Nome = "Água", CategoriaPaiId = "casa                  ", IconId = "droplet" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "luz                   ", Nome = "Luz", CategoriaPaiId = "casa                  ", IconId = "lightbulb" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "gas                   ", Nome = "Gás", CategoriaPaiId = "casa                  ", IconId = "fire" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "telefone              ", Nome = "Telefone", CategoriaPaiId = "casa                  ", IconId = "telephone" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "internet              ", Nome = "Internet", CategoriaPaiId = "casa                  ", IconId = "router" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "celular               ", Nome = "Celular", IconId = "phone" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "stream                ", Nome = "Stream", IconId = "music-player" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "storage               ", Nome = "Storage", IconId = "cloud-arrow-up" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "assinatura            ", Nome = "Assinatura", IconId = "cloud" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "profissional          ", Nome = "Profissional", IconId = "briefcase" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "dominio               ", Nome = "Domínio", IconId = "globe-americas" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "contabilidade         ", Nome = "Contabilidade", IconId = "briefcase" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "educacao              ", Nome = "Educação", IconId = "backpack" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "livro                 ", Nome = "Livro", IconId = "book" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "saude                 ", Nome = "Saúde", IconId = "heart-pulse" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "plano-de-saude        ", Nome = "Plano de Saúde", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "plano-odontologico    ", Nome = "Plano Odontológico", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "medico                ", Nome = "Médico", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "dentista              ", Nome = "Dentista", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "pscicologo            ", Nome = "Pscicólogo", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "academia              ", Nome = "Academia", IconId = "heart-pulse" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "farmacia              ", Nome = "Farmácia", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "medicamento           ", Nome = "Medicamento", CategoriaPaiId = "saude                 ", IconId = "capsule" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "suplemento            ", Nome = "Suplemento", CategoriaPaiId = "saude                 ", IconId = "capsule" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "compra                ", Nome = "Compra", IconId = "bag" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "mercado               ", Nome = "Mercado", IconId = "cart4" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "leite-de-formula      ", Nome = "Leite de Fórmula", IconId = "cart4" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "refeicao              ", Nome = "Refeição", IconId = "egg-fried" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "restaurante           ", Nome = "Restaurante", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "padaria               ", Nome = "Padaria", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "lanche                ", Nome = "Lanche", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "hamburger             ", Nome = "Hamburger", CategoriaPaiId = "lanche                ", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "pizza                 ", Nome = "Pizza", CategoriaPaiId = "lanche                ", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "sorvete               ", Nome = "Sorvete", CategoriaPaiId = "lanche                ", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "pet                   ", Nome = "Pet", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "roupa                 ", Nome = "Roupa", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "presente              ", Nome = "Presente", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "brinquedo             ", Nome = "Brinquedo", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "beleza                ", Nome = "Beleza", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "salao-de-beleza       ", Nome = "Salão de Beleza", CategoriaPaiId = "beleza                ", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "barbeiro              ", Nome = "Barbeiro", CategoriaPaiId = "beleza                ", IconId = "shop" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "carro                 ", Nome = "Carro", IconId = "car-front" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "combustivel           ", Nome = "Combustível", IconId = "fuel-pump" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "estacionamento        ", Nome = "Estacionamento", IconId = "p-circle" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "pedagio               ", Nome = "Pedágio", IconId = "car-front" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "lavajato              ", Nome = "Lavajato", IconId = "car-front" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "transporte            ", Nome = "Transporte", IconId = "bus-front" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "passagem              ", Nome = "Passagem", CategoriaPaiId = "transporte            ", IconId = "bus-front" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "taxi                  ", Nome = "Taxi", CategoriaPaiId = "transporte            ", IconId = "taxi-front" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "lazer                 ", Nome = "Lazer", IconId = "emoji-sunglasses" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "cinema                ", Nome = "Cinema", CategoriaPaiId = "lazer                 ", IconId = "film" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "perfume               ", Nome = "Perfume", IconId = "flower1" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "diversos              ", Nome = "Diversos", IconId = "bookmarks" });
-        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Id = "outros                ", Nome = "Outros", IconId = "bookmark" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = true, AplicaDespesa = false, Ordem = ordem++, Ativa = true, Id = "salario               ", Nome = "Salário", IconId = "cash-coin" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = true, AplicaDespesa = false, Ordem = ordem++, Ativa = true, Id = "bonus                 ", Nome = "Bônus", IconId = "cash-coin" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = true, AplicaDespesa = false, Ordem = ordem++, Ativa = true, Id = "balanco               ", Nome = "Balanço", IconId = "currency-dollar" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "imposto               ", Nome = "Imposto", IconId = "coin" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "multa                 ", Nome = "Multa", IconId = "currency-dollar" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "juros                 ", Nome = "Juros", IconId = "currency-dollar" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "taxa                  ", Nome = "Taxa", IconId = "currency-dollar" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = true, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "emprestimo            ", Nome = "Empréstimo", IconId = "cash" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "seguro                ", Nome = "Seguro", IconId = "house-lock" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "reserva               ", Nome = "Reserva", IconId = "piggy-bank" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "casa                  ", Nome = "Casa", IconId = "house-heart" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "moradia               ", Nome = "Moradia", CategoriaPaiId = "casa                  ", IconId = "house-heart" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "aluguel               ", Nome = "Aluguel", CategoriaPaiId = "moradia               ", IconId = "house-heart" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "condominio            ", Nome = "Condomínio", CategoriaPaiId = "moradia               ", IconId = "building" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "agua                  ", Nome = "Água", CategoriaPaiId = "casa                  ", IconId = "droplet" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "luz                   ", Nome = "Luz", CategoriaPaiId = "casa                  ", IconId = "lightbulb" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "gas                   ", Nome = "Gás", CategoriaPaiId = "casa                  ", IconId = "fire" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "telefone              ", Nome = "Telefone", CategoriaPaiId = "casa                  ", IconId = "telephone" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "internet              ", Nome = "Internet", CategoriaPaiId = "casa                  ", IconId = "router" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "celular               ", Nome = "Celular", IconId = "phone" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "stream                ", Nome = "Stream", IconId = "music-player" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "storage               ", Nome = "Storage", IconId = "cloud-arrow-up" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "assinatura            ", Nome = "Assinatura", IconId = "cloud" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "profissional          ", Nome = "Profissional", IconId = "briefcase" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "dominio               ", Nome = "Domínio", IconId = "globe-americas" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "contabilidade         ", Nome = "Contabilidade", IconId = "briefcase" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "educacao              ", Nome = "Educação", IconId = "backpack" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "livro                 ", Nome = "Livro", IconId = "book" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "saude                 ", Nome = "Saúde", IconId = "heart-pulse" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "plano-de-saude        ", Nome = "Plano de Saúde", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "plano-odontologico    ", Nome = "Plano Odontológico", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "medico                ", Nome = "Médico", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "dentista              ", Nome = "Dentista", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "pscicologo            ", Nome = "Pscicólogo", CategoriaPaiId = "saude                 ", IconId = "heart-pulse" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "academia              ", Nome = "Academia", IconId = "heart-pulse" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "farmacia              ", Nome = "Farmácia", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "medicamento           ", Nome = "Medicamento", CategoriaPaiId = "saude                 ", IconId = "capsule" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "suplemento            ", Nome = "Suplemento", CategoriaPaiId = "saude                 ", IconId = "capsule" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "compra                ", Nome = "Compra", IconId = "bag" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "mercado               ", Nome = "Mercado", IconId = "cart4" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "leite-de-formula      ", Nome = "Leite de Fórmula", IconId = "cart4" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "refeicao              ", Nome = "Refeição", IconId = "egg-fried" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "restaurante           ", Nome = "Restaurante", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "padaria               ", Nome = "Padaria", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "lanche                ", Nome = "Lanche", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "hamburger             ", Nome = "Hamburger", CategoriaPaiId = "lanche                ", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "pizza                 ", Nome = "Pizza", CategoriaPaiId = "lanche                ", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "cafe                  ", Nome = "Café", CategoriaPaiId = "lanche                ", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "sorvete               ", Nome = "Sorvete", CategoriaPaiId = "lanche                ", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "pet                   ", Nome = "Pet", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "roupa                 ", Nome = "Roupa", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "presente              ", Nome = "Presente", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "brinquedo             ", Nome = "Brinquedo", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "beleza                ", Nome = "Beleza", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "salao-de-beleza       ", Nome = "Salão de Beleza", CategoriaPaiId = "beleza                ", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "barbeiro              ", Nome = "Barbeiro", CategoriaPaiId = "beleza                ", IconId = "shop" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "carro                 ", Nome = "Carro", IconId = "car-front" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "combustivel           ", Nome = "Combustível", IconId = "fuel-pump" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "estacionamento        ", Nome = "Estacionamento", IconId = "p-circle" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "pedagio               ", Nome = "Pedágio", IconId = "car-front" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "lavajato              ", Nome = "Lavajato", IconId = "car-front" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "transporte            ", Nome = "Transporte", IconId = "bus-front" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "passagem              ", Nome = "Passagem", CategoriaPaiId = "transporte            ", IconId = "bus-front" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "taxi                  ", Nome = "Taxi", CategoriaPaiId = "transporte            ", IconId = "taxi-front" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "lazer                 ", Nome = "Lazer", IconId = "emoji-sunglasses" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "cinema                ", Nome = "Cinema", CategoriaPaiId = "lazer                 ", IconId = "film" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "perfume               ", Nome = "Perfume", IconId = "flower1" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "diversos              ", Nome = "Diversos", IconId = "bookmarks" });
+        modelBuilder.Entity<Categoria>().HasData(new Categoria { AplicaReceita = false, AplicaDespesa = true, Ordem = ordem++, Ativa = true, Id = "outros                ", Nome = "Outros", IconId = "bookmark" });
     }
 
     public static void SeedContas(ModelBuilder modelBuilder)
@@ -136,10 +138,12 @@ public static class SeedData
 
         ordem = 0;
 
-        var conta_Carteira = new Conta { Id = NewId(t, r++), Ordem = ordem++, Nome = "Carteira" };
+        var conta_Carteira = new Conta { Id = NewId(t, r++), Ordem = ordem++, Ativa = true, TipoContaId = TipoContaEnum.ContaDebito, Nome = "Carteira" };
 
         modelBuilder.Entity<Conta>().HasData(conta_Carteira);
     }
+
+    public static partial void SeedCenario1(RealDbContext db);
 
     private static Guid NewId(int t, int r)
     {
