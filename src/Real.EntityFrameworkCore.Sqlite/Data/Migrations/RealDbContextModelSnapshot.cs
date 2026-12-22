@@ -82,6 +82,722 @@ namespace Real.Data.Migrations
                     b.HasIndex("IconId");
 
                     b.ToTable("Categorias");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "salario               ",
+                            AplicaDespesa = false,
+                            AplicaReceita = true,
+                            Ativa = true,
+                            IconId = "cash-coin",
+                            Nome = "Salário",
+                            Ordem = 0
+                        },
+                        new
+                        {
+                            Id = "bonus                 ",
+                            AplicaDespesa = false,
+                            AplicaReceita = true,
+                            Ativa = true,
+                            IconId = "cash-coin",
+                            Nome = "Bônus",
+                            Ordem = 1
+                        },
+                        new
+                        {
+                            Id = "balanco               ",
+                            AplicaDespesa = false,
+                            AplicaReceita = true,
+                            Ativa = true,
+                            IconId = "currency-dollar",
+                            Nome = "Balanço",
+                            Ordem = 2
+                        },
+                        new
+                        {
+                            Id = "imposto               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "coin",
+                            Nome = "Imposto",
+                            Ordem = 3
+                        },
+                        new
+                        {
+                            Id = "multa                 ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "currency-dollar",
+                            Nome = "Multa",
+                            Ordem = 4
+                        },
+                        new
+                        {
+                            Id = "juros                 ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "currency-dollar",
+                            Nome = "Juros",
+                            Ordem = 5
+                        },
+                        new
+                        {
+                            Id = "taxa                  ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "currency-dollar",
+                            Nome = "Taxa",
+                            Ordem = 6
+                        },
+                        new
+                        {
+                            Id = "emprestimo            ",
+                            AplicaDespesa = true,
+                            AplicaReceita = true,
+                            Ativa = true,
+                            IconId = "cash",
+                            Nome = "Empréstimo",
+                            Ordem = 7
+                        },
+                        new
+                        {
+                            Id = "seguro                ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "house-lock",
+                            Nome = "Seguro",
+                            Ordem = 8
+                        },
+                        new
+                        {
+                            Id = "reserva               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "piggy-bank",
+                            Nome = "Reserva",
+                            Ordem = 9
+                        },
+                        new
+                        {
+                            Id = "casa                  ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "house-heart",
+                            Nome = "Casa",
+                            Ordem = 10
+                        },
+                        new
+                        {
+                            Id = "moradia               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "casa                  ",
+                            IconId = "house-heart",
+                            Nome = "Moradia",
+                            Ordem = 11
+                        },
+                        new
+                        {
+                            Id = "aluguel               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "moradia               ",
+                            IconId = "house-heart",
+                            Nome = "Aluguel",
+                            Ordem = 12
+                        },
+                        new
+                        {
+                            Id = "condominio            ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "moradia               ",
+                            IconId = "building",
+                            Nome = "Condomínio",
+                            Ordem = 13
+                        },
+                        new
+                        {
+                            Id = "agua                  ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "casa                  ",
+                            IconId = "droplet",
+                            Nome = "Água",
+                            Ordem = 14
+                        },
+                        new
+                        {
+                            Id = "luz                   ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "casa                  ",
+                            IconId = "lightbulb",
+                            Nome = "Luz",
+                            Ordem = 15
+                        },
+                        new
+                        {
+                            Id = "gas                   ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "casa                  ",
+                            IconId = "fire",
+                            Nome = "Gás",
+                            Ordem = 16
+                        },
+                        new
+                        {
+                            Id = "telefone              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "casa                  ",
+                            IconId = "telephone",
+                            Nome = "Telefone",
+                            Ordem = 17
+                        },
+                        new
+                        {
+                            Id = "internet              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "casa                  ",
+                            IconId = "router",
+                            Nome = "Internet",
+                            Ordem = 18
+                        },
+                        new
+                        {
+                            Id = "celular               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "phone",
+                            Nome = "Celular",
+                            Ordem = 19
+                        },
+                        new
+                        {
+                            Id = "stream                ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "music-player",
+                            Nome = "Stream",
+                            Ordem = 20
+                        },
+                        new
+                        {
+                            Id = "storage               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "cloud-arrow-up",
+                            Nome = "Storage",
+                            Ordem = 21
+                        },
+                        new
+                        {
+                            Id = "assinatura            ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "cloud",
+                            Nome = "Assinatura",
+                            Ordem = 22
+                        },
+                        new
+                        {
+                            Id = "profissional          ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "briefcase",
+                            Nome = "Profissional",
+                            Ordem = 23
+                        },
+                        new
+                        {
+                            Id = "dominio               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "globe-americas",
+                            Nome = "Domínio",
+                            Ordem = 24
+                        },
+                        new
+                        {
+                            Id = "contabilidade         ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "briefcase",
+                            Nome = "Contabilidade",
+                            Ordem = 25
+                        },
+                        new
+                        {
+                            Id = "educacao              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "backpack",
+                            Nome = "Educação",
+                            Ordem = 26
+                        },
+                        new
+                        {
+                            Id = "livro                 ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "book",
+                            Nome = "Livro",
+                            Ordem = 27
+                        },
+                        new
+                        {
+                            Id = "saude                 ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "heart-pulse",
+                            Nome = "Saúde",
+                            Ordem = 28
+                        },
+                        new
+                        {
+                            Id = "plano-de-saude        ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "saude                 ",
+                            IconId = "heart-pulse",
+                            Nome = "Plano de Saúde",
+                            Ordem = 29
+                        },
+                        new
+                        {
+                            Id = "plano-odontologico    ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "saude                 ",
+                            IconId = "heart-pulse",
+                            Nome = "Plano Odontológico",
+                            Ordem = 30
+                        },
+                        new
+                        {
+                            Id = "medico                ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "saude                 ",
+                            IconId = "heart-pulse",
+                            Nome = "Médico",
+                            Ordem = 31
+                        },
+                        new
+                        {
+                            Id = "dentista              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "saude                 ",
+                            IconId = "heart-pulse",
+                            Nome = "Dentista",
+                            Ordem = 32
+                        },
+                        new
+                        {
+                            Id = "pscicologo            ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "saude                 ",
+                            IconId = "heart-pulse",
+                            Nome = "Pscicólogo",
+                            Ordem = 33
+                        },
+                        new
+                        {
+                            Id = "academia              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "heart-pulse",
+                            Nome = "Academia",
+                            Ordem = 34
+                        },
+                        new
+                        {
+                            Id = "farmacia              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Farmácia",
+                            Ordem = 35
+                        },
+                        new
+                        {
+                            Id = "medicamento           ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "saude                 ",
+                            IconId = "capsule",
+                            Nome = "Medicamento",
+                            Ordem = 36
+                        },
+                        new
+                        {
+                            Id = "suplemento            ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "saude                 ",
+                            IconId = "capsule",
+                            Nome = "Suplemento",
+                            Ordem = 37
+                        },
+                        new
+                        {
+                            Id = "compra                ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "bag",
+                            Nome = "Compra",
+                            Ordem = 38
+                        },
+                        new
+                        {
+                            Id = "mercado               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "cart4",
+                            Nome = "Mercado",
+                            Ordem = 39
+                        },
+                        new
+                        {
+                            Id = "leite-de-formula      ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "cart4",
+                            Nome = "Leite de Fórmula",
+                            Ordem = 40
+                        },
+                        new
+                        {
+                            Id = "refeicao              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "egg-fried",
+                            Nome = "Refeição",
+                            Ordem = 41
+                        },
+                        new
+                        {
+                            Id = "restaurante           ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Restaurante",
+                            Ordem = 42
+                        },
+                        new
+                        {
+                            Id = "padaria               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Padaria",
+                            Ordem = 43
+                        },
+                        new
+                        {
+                            Id = "lanche                ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Lanche",
+                            Ordem = 44
+                        },
+                        new
+                        {
+                            Id = "hamburger             ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "lanche                ",
+                            IconId = "shop",
+                            Nome = "Hamburger",
+                            Ordem = 45
+                        },
+                        new
+                        {
+                            Id = "pizza                 ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "lanche                ",
+                            IconId = "shop",
+                            Nome = "Pizza",
+                            Ordem = 46
+                        },
+                        new
+                        {
+                            Id = "cafe                  ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "lanche                ",
+                            IconId = "shop",
+                            Nome = "Café",
+                            Ordem = 47
+                        },
+                        new
+                        {
+                            Id = "sorvete               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "lanche                ",
+                            IconId = "shop",
+                            Nome = "Sorvete",
+                            Ordem = 48
+                        },
+                        new
+                        {
+                            Id = "pet                   ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Pet",
+                            Ordem = 49
+                        },
+                        new
+                        {
+                            Id = "roupa                 ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Roupa",
+                            Ordem = 50
+                        },
+                        new
+                        {
+                            Id = "presente              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Presente",
+                            Ordem = 51
+                        },
+                        new
+                        {
+                            Id = "brinquedo             ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Brinquedo",
+                            Ordem = 52
+                        },
+                        new
+                        {
+                            Id = "beleza                ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "shop",
+                            Nome = "Beleza",
+                            Ordem = 53
+                        },
+                        new
+                        {
+                            Id = "salao-de-beleza       ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "beleza                ",
+                            IconId = "shop",
+                            Nome = "Salão de Beleza",
+                            Ordem = 54
+                        },
+                        new
+                        {
+                            Id = "barbeiro              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "beleza                ",
+                            IconId = "shop",
+                            Nome = "Barbeiro",
+                            Ordem = 55
+                        },
+                        new
+                        {
+                            Id = "carro                 ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "car-front",
+                            Nome = "Carro",
+                            Ordem = 56
+                        },
+                        new
+                        {
+                            Id = "combustivel           ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "fuel-pump",
+                            Nome = "Combustível",
+                            Ordem = 57
+                        },
+                        new
+                        {
+                            Id = "estacionamento        ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "p-circle",
+                            Nome = "Estacionamento",
+                            Ordem = 58
+                        },
+                        new
+                        {
+                            Id = "pedagio               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "car-front",
+                            Nome = "Pedágio",
+                            Ordem = 59
+                        },
+                        new
+                        {
+                            Id = "lavajato              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "car-front",
+                            Nome = "Lavajato",
+                            Ordem = 60
+                        },
+                        new
+                        {
+                            Id = "transporte            ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "bus-front",
+                            Nome = "Transporte",
+                            Ordem = 61
+                        },
+                        new
+                        {
+                            Id = "passagem              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "transporte            ",
+                            IconId = "bus-front",
+                            Nome = "Passagem",
+                            Ordem = 62
+                        },
+                        new
+                        {
+                            Id = "taxi                  ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "transporte            ",
+                            IconId = "taxi-front",
+                            Nome = "Taxi",
+                            Ordem = 63
+                        },
+                        new
+                        {
+                            Id = "lazer                 ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "emoji-sunglasses",
+                            Nome = "Lazer",
+                            Ordem = 64
+                        },
+                        new
+                        {
+                            Id = "cinema                ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            CategoriaPaiId = "lazer                 ",
+                            IconId = "film",
+                            Nome = "Cinema",
+                            Ordem = 65
+                        },
+                        new
+                        {
+                            Id = "perfume               ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "flower1",
+                            Nome = "Perfume",
+                            Ordem = 66
+                        },
+                        new
+                        {
+                            Id = "diversos              ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "bookmarks",
+                            Nome = "Diversos",
+                            Ordem = 67
+                        },
+                        new
+                        {
+                            Id = "outros                ",
+                            AplicaDespesa = true,
+                            AplicaReceita = false,
+                            Ativa = true,
+                            IconId = "bookmark",
+                            Nome = "Outros",
+                            Ordem = 68
+                        });
                 });
 
             modelBuilder.Entity("Real.Models.Conta", b =>
@@ -117,6 +833,16 @@ namespace Real.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Contas");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000001-0000-4000-8000-000000000000"),
+                            Ativa = true,
+                            Nome = "Carteira",
+                            Ordem = 0,
+                            TipoContaId = 0
+                        });
                 });
 
             modelBuilder.Entity("Real.Models.Icon", b =>
@@ -630,7 +1356,7 @@ namespace Real.Data.Migrations
 
                     b.HasIndex("ContaId");
 
-                    b.ToTable("Recorrencia");
+                    b.ToTable("Recorrencias");
                 });
 
             modelBuilder.Entity("Real.Models.Financa", b =>

@@ -49,7 +49,7 @@ public partial class App : Application
 
         ServiceProvider = serviceCollection.BuildServiceProvider(validateScopes: true);
 
-        await SqliteDbModule.EnsureSqliteDatabaseExistsAsync(ServiceProvider);
+        DbModule.EnsureDatabaseExists(ServiceProvider);
 
         var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
 

@@ -20,7 +20,8 @@ public static class SqlServerDbModule
         services.AddDbContext<RealDbContext>(options =>
             options
                 .UseSqlServer(connectionString, b => b.MigrationsAssembly("Real.EntityFrameworkCore.SqlServer"))
-                .UseSqlServerModel());
+                .UseSqlServerModel()
+                .UseSeedData());
 
         services.AddScoped<ContasRepositoryInterface, ContasSqlServerService>();
         services.AddScoped<ApuracoesRepositoryInterface, ApuracoesSqlServerService>();
@@ -32,57 +33,5 @@ public static class SqlServerDbModule
     public static DbContextOptionsBuilder UseSqlServerModel(this DbContextOptionsBuilder optionsBuilder)
     {
         return optionsBuilder.ReplaceService<IModelCustomizer, SqlServerModelCustomizer>();
-    }
-
-    public static void EnsureSqlServerDatabaseExists(this IServiceProvider serviceProvider)
-    {
-        using (var scope = serviceProvider.CreateScope())
-        {
-            var scopedServices = scope.ServiceProvider;
-            var db = scopedServices.GetRequiredService<RealDbContext>();
-            var logger = scopedServices.GetRequiredService<ILogger<RealDbContext>>();
-
-            logger.LogDebug("Starting database migration");
-
-            try
-            {
-                db.Database.MigrateAsync();
-
-                logger.LogDebug("Database migration finished");
-
-                //Utilities.InitializeDbForTests(db);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred migrating the database" +
-                    "Error: {Message}", ex.Message);
-            }
-        }
-    }
-
-    public static async Task EnsureSqlServerDatabaseExistsAsync(this IServiceProvider serviceProvider)
-    {
-        using (var scope = serviceProvider.CreateScope())
-        {
-            var scopedServices = scope.ServiceProvider;
-            var db = scopedServices.GetRequiredService<RealDbContext>();
-            var logger = scopedServices.GetRequiredService<ILogger<RealDbContext>>();
-
-            logger.LogDebug("Starting database migration");
-
-            try
-            {
-                await db.Database.MigrateAsync();
-
-                logger.LogDebug("Database migration finished");
-
-                //Utilities.InitializeDbForTests(db);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred migrating the database" +
-                    "Error: {Message}", ex.Message);
-            }
-        }
     }
 }

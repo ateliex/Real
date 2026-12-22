@@ -32,7 +32,7 @@ namespace Real
 
             var app = builder.Build();
 
-            app.Services.EnsureSqliteDatabaseExists();
+            app.Services.EnsureDatabaseExists();
 
             return app;
         }
