@@ -13,15 +13,19 @@ namespace Real.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.EnsureSchema(
+                name: "dbo");
+
             migrationBuilder.CreateTable(
                 name: "Apuracoes",
+                schema: "dbo",
                 columns: table => new
                 {
-                    Competencia = table.Column<DateOnly>(type: "TEXT", nullable: false),
-                    StatusId = table.Column<int>(type: "INTEGER", nullable: true),
-                    ValorPorCompetencia = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: true),
-                    ValorPorData = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: true),
-                    Observacao = table.Column<string>(type: "TEXT", nullable: true)
+                    Competencia = table.Column<DateOnly>(type: "date", nullable: false),
+                    StatusId = table.Column<int>(type: "int", nullable: true),
+                    ValorPorCompetencia = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    ValorPorData = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    Observacao = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -30,16 +34,17 @@ namespace Real.Data.Migrations
 
             migrationBuilder.CreateTable(
                 name: "Contas",
+                schema: "dbo",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    Nome = table.Column<string>(type: "TEXT", nullable: false),
-                    TipoContaId = table.Column<int>(type: "INTEGER", nullable: false),
-                    Ordem = table.Column<int>(type: "INTEGER", nullable: true),
-                    Ativa = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Pessoa = table.Column<string>(type: "TEXT", nullable: true),
-                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Nome = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TipoContaId = table.Column<int>(type: "int", nullable: false),
+                    Ordem = table.Column<int>(type: "int", nullable: true),
+                    Ativa = table.Column<bool>(type: "bit", nullable: false),
+                    Pessoa = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -48,14 +53,15 @@ namespace Real.Data.Migrations
 
             migrationBuilder.CreateTable(
                 name: "Icons",
+                schema: "dbo",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "TEXT", nullable: false),
-                    Name = table.Column<string>(type: "TEXT", nullable: false),
-                    FaClass = table.Column<string>(type: "TEXT", nullable: false),
-                    FaUnicode = table.Column<string>(type: "TEXT", nullable: false),
-                    BiClass = table.Column<string>(type: "TEXT", nullable: false),
-                    BiUnicode = table.Column<string>(type: "TEXT", nullable: false)
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FaClass = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FaUnicode = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    BiClass = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    BiUnicode = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -64,18 +70,19 @@ namespace Real.Data.Migrations
 
             migrationBuilder.CreateTable(
                 name: "Categorias",
+                schema: "dbo",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "TEXT", nullable: false),
-                    Nome = table.Column<string>(type: "TEXT", nullable: true),
-                    AplicaReceita = table.Column<bool>(type: "INTEGER", nullable: false),
-                    AplicaDespesa = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Ordem = table.Column<int>(type: "INTEGER", nullable: true),
-                    Ativa = table.Column<bool>(type: "INTEGER", nullable: true),
-                    IconId = table.Column<string>(type: "TEXT", nullable: true),
-                    CategoriaPaiId = table.Column<string>(type: "TEXT", nullable: true),
-                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Nome = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AplicaReceita = table.Column<bool>(type: "bit", nullable: false),
+                    AplicaDespesa = table.Column<bool>(type: "bit", nullable: false),
+                    Ordem = table.Column<int>(type: "int", nullable: true),
+                    Ativa = table.Column<bool>(type: "bit", nullable: true),
+                    IconId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CategoriaPaiId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -83,11 +90,13 @@ namespace Real.Data.Migrations
                     table.ForeignKey(
                         name: "FK_Categorias_Categorias_CategoriaPaiId",
                         column: x => x.CategoriaPaiId,
+                        principalSchema: "dbo",
                         principalTable: "Categorias",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Categorias_Icons_IconId",
                         column: x => x.IconId,
+                        principalSchema: "dbo",
                         principalTable: "Icons",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
@@ -95,21 +104,22 @@ namespace Real.Data.Migrations
 
             migrationBuilder.CreateTable(
                 name: "Recorrencia",
+                schema: "dbo",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    TipoLancamentoId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ContaId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Competencia = table.Column<DateOnly>(type: "TEXT", nullable: false),
-                    Data = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Descricao = table.Column<string>(type: "TEXT", nullable: false),
-                    Valor = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Nivel = table.Column<int>(type: "INTEGER", nullable: false),
-                    Ordem = table.Column<int>(type: "INTEGER", nullable: true),
-                    TipoFinancaId = table.Column<int>(type: "INTEGER", nullable: false),
-                    CategoriaId = table.Column<string>(type: "TEXT", nullable: true),
-                    TipoRecorrenciaId = table.Column<int>(type: "INTEGER", nullable: false),
-                    Quantidade = table.Column<int>(type: "INTEGER", nullable: false)
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    TipoLancamentoId = table.Column<int>(type: "int", nullable: false),
+                    ContaId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Competencia = table.Column<DateOnly>(type: "date", nullable: false),
+                    Data = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Descricao = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Valor = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Nivel = table.Column<int>(type: "int", nullable: false),
+                    Ordem = table.Column<int>(type: "int", nullable: true),
+                    TipoFinancaId = table.Column<int>(type: "int", nullable: false),
+                    CategoriaId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    TipoRecorrenciaId = table.Column<int>(type: "int", nullable: false),
+                    Quantidade = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -117,44 +127,49 @@ namespace Real.Data.Migrations
                     table.ForeignKey(
                         name: "FK_Recorrencia_Categorias_CategoriaId",
                         column: x => x.CategoriaId,
+                        principalSchema: "dbo",
                         principalTable: "Categorias",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Recorrencia_Contas_ContaId",
                         column: x => x.ContaId,
+                        principalSchema: "dbo",
                         principalTable: "Contas",
                         principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
                 name: "Lancamentos",
+                schema: "dbo",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    TipoLancamentoId = table.Column<int>(type: "INTEGER", nullable: false),
-                    TipoRegistroId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ContaId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Competencia = table.Column<DateOnly>(type: "TEXT", nullable: false),
-                    Data = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Descricao = table.Column<string>(type: "TEXT", nullable: false),
-                    Valor = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Nivel = table.Column<int>(type: "INTEGER", nullable: false),
-                    Ordem = table.Column<int>(type: "INTEGER", nullable: true),
-                    EhGrupo = table.Column<bool>(type: "INTEGER", nullable: false),
-                    GrupoId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    EhParcelamento = table.Column<bool>(type: "INTEGER", nullable: false),
-                    NumeroParcelas = table.Column<int>(type: "INTEGER", nullable: false),
-                    EhParcela = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ParcelamentoId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Numero = table.Column<int>(type: "INTEGER", nullable: false),
-                    EhRecorrente = table.Column<bool>(type: "INTEGER", nullable: false),
-                    RecorrenciaId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Discriminator = table.Column<string>(type: "TEXT", maxLength: 13, nullable: false),
-                    TipoFinancaId = table.Column<int>(type: "INTEGER", nullable: true),
-                    CategoriaId = table.Column<string>(type: "TEXT", nullable: true),
-                    EhPrevisao = table.Column<bool>(type: "INTEGER", nullable: true),
-                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    TipoLancamentoId = table.Column<int>(type: "int", nullable: false),
+                    TipoRegistroId = table.Column<int>(type: "int", nullable: false),
+                    ContaId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Competencia = table.Column<DateOnly>(type: "date", nullable: false),
+                    Data = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Descricao = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TransacaoId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Transacao = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Valor = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Nivel = table.Column<int>(type: "int", nullable: false),
+                    Ordem = table.Column<int>(type: "int", nullable: true),
+                    EhGrupo = table.Column<bool>(type: "bit", nullable: false),
+                    GrupoId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    EhParcelamento = table.Column<bool>(type: "bit", nullable: false),
+                    NumeroParcelas = table.Column<int>(type: "int", nullable: false),
+                    EhParcela = table.Column<bool>(type: "bit", nullable: false),
+                    ParcelamentoId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Numero = table.Column<int>(type: "int", nullable: false),
+                    EhRecorrente = table.Column<bool>(type: "bit", nullable: false),
+                    RecorrenciaId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Discriminator = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: false),
+                    TipoFinancaId = table.Column<int>(type: "int", nullable: true),
+                    CategoriaId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    EhPrevisao = table.Column<bool>(type: "bit", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -162,31 +177,37 @@ namespace Real.Data.Migrations
                     table.ForeignKey(
                         name: "FK_Lancamentos_Categorias_CategoriaId",
                         column: x => x.CategoriaId,
+                        principalSchema: "dbo",
                         principalTable: "Categorias",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Lancamentos_Contas_ContaId",
                         column: x => x.ContaId,
+                        principalSchema: "dbo",
                         principalTable: "Contas",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Lancamentos_Lancamentos_GrupoId",
                         column: x => x.GrupoId,
+                        principalSchema: "dbo",
                         principalTable: "Lancamentos",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Lancamentos_Lancamentos_ParcelamentoId",
                         column: x => x.ParcelamentoId,
+                        principalSchema: "dbo",
                         principalTable: "Lancamentos",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Lancamentos_Recorrencia_RecorrenciaId",
                         column: x => x.RecorrenciaId,
+                        principalSchema: "dbo",
                         principalTable: "Recorrencia",
                         principalColumn: "Id");
                 });
 
             migrationBuilder.InsertData(
+                schema: "dbo",
                 table: "Icons",
                 columns: new[] { "Id", "BiClass", "BiUnicode", "FaClass", "FaUnicode", "Name" },
                 values: new object[,]
@@ -232,46 +253,55 @@ namespace Real.Data.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_Categorias_CategoriaPaiId",
+                schema: "dbo",
                 table: "Categorias",
                 column: "CategoriaPaiId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Categorias_IconId",
+                schema: "dbo",
                 table: "Categorias",
                 column: "IconId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_CategoriaId",
+                schema: "dbo",
                 table: "Lancamentos",
                 column: "CategoriaId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_ContaId",
+                schema: "dbo",
                 table: "Lancamentos",
                 column: "ContaId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_GrupoId",
+                schema: "dbo",
                 table: "Lancamentos",
                 column: "GrupoId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_ParcelamentoId",
+                schema: "dbo",
                 table: "Lancamentos",
                 column: "ParcelamentoId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_RecorrenciaId",
+                schema: "dbo",
                 table: "Lancamentos",
                 column: "RecorrenciaId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Recorrencia_CategoriaId",
+                schema: "dbo",
                 table: "Recorrencia",
                 column: "CategoriaId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Recorrencia_ContaId",
+                schema: "dbo",
                 table: "Recorrencia",
                 column: "ContaId");
         }
@@ -280,22 +310,28 @@ namespace Real.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Apuracoes");
+                name: "Apuracoes",
+                schema: "dbo");
 
             migrationBuilder.DropTable(
-                name: "Lancamentos");
+                name: "Lancamentos",
+                schema: "dbo");
 
             migrationBuilder.DropTable(
-                name: "Recorrencia");
+                name: "Recorrencia",
+                schema: "dbo");
 
             migrationBuilder.DropTable(
-                name: "Categorias");
+                name: "Categorias",
+                schema: "dbo");
 
             migrationBuilder.DropTable(
-                name: "Contas");
+                name: "Contas",
+                schema: "dbo");
 
             migrationBuilder.DropTable(
-                name: "Icons");
+                name: "Icons",
+                schema: "dbo");
         }
     }
 }

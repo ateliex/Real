@@ -550,6 +550,12 @@ namespace Real.Data.Migrations
                     b.Property<int>("TipoRegistroId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Transacao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TransacaoId")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("Valor")
                         .HasPrecision(18, 2)
                         .HasColumnType("TEXT");

@@ -556,6 +556,12 @@ namespace Real.Data.Migrations
                     b.Property<int>("TipoRegistroId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Transacao")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TransacaoId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("Valor")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
