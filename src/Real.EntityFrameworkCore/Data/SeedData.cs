@@ -143,7 +143,24 @@ public static partial class SeedData
         modelBuilder.Entity<Conta>().HasData(conta_Carteira);
     }
 
-    public static partial void SeedCenario1(RealDbContext db);
+    public static DbContextOptionsBuilder UseSeedData(this DbContextOptionsBuilder optionsBuilder)
+    {
+        return optionsBuilder.UseSeeding((context, seed) =>
+        {
+            var db = (RealDbContext)context;
+
+            if (db.Financas.Any())
+            {
+                return;
+            }
+
+            SeedCenario1(db);
+
+            db.SaveChanges();
+        });
+    }
+
+    static partial void SeedCenario1(RealDbContext db);
 
     private static Guid NewId(int t, int r)
     {

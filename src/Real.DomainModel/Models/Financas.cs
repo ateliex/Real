@@ -13,11 +13,15 @@ public class Financa : Lancamento
 {
     public TipoFinancaEnum TipoFinancaId { get; set; }
 
+    public DateOnly Competencia { get; set; }
+
     public Categoria Categoria { get; set; }
 
     public string? CategoriaId { get; set; }
 
     public bool EhPrevisao { get; set; }
+
+    public virtual ICollection<Movimento> Movimentos { get; set; } = new HashSet<Movimento>();
 
     public Financa()
         : this(TipoRegistroEnum.Misto)

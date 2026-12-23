@@ -134,7 +134,6 @@ namespace Real.Data.Migrations
                     TipoLancamentoId = table.Column<int>(type: "INTEGER", nullable: false),
                     TipoRegistroId = table.Column<int>(type: "INTEGER", nullable: false),
                     ContaId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Competencia = table.Column<DateOnly>(type: "TEXT", nullable: false),
                     Data = table.Column<DateTime>(type: "TEXT", nullable: false),
                     Descricao = table.Column<string>(type: "TEXT", nullable: false),
                     TransacaoId = table.Column<string>(type: "TEXT", nullable: true),
@@ -144,17 +143,15 @@ namespace Real.Data.Migrations
                     Ordem = table.Column<int>(type: "INTEGER", nullable: true),
                     EhGrupo = table.Column<bool>(type: "INTEGER", nullable: false),
                     GrupoId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    EhParcelamento = table.Column<bool>(type: "INTEGER", nullable: false),
-                    NumeroParcelas = table.Column<int>(type: "INTEGER", nullable: false),
-                    EhParcela = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ParcelamentoId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Numero = table.Column<int>(type: "INTEGER", nullable: false),
                     EhRecorrente = table.Column<bool>(type: "INTEGER", nullable: false),
                     RecorrenciaId = table.Column<Guid>(type: "TEXT", nullable: true),
                     Discriminator = table.Column<string>(type: "TEXT", maxLength: 13, nullable: false),
                     TipoFinancaId = table.Column<int>(type: "INTEGER", nullable: true),
+                    Competencia = table.Column<DateOnly>(type: "TEXT", nullable: true),
                     CategoriaId = table.Column<string>(type: "TEXT", nullable: true),
                     EhPrevisao = table.Column<bool>(type: "INTEGER", nullable: true),
+                    FinancaId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    Numero = table.Column<int>(type: "INTEGER", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
                     Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
                 },
@@ -172,13 +169,13 @@ namespace Real.Data.Migrations
                         principalTable: "Contas",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Lancamentos_Lancamentos_GrupoId",
-                        column: x => x.GrupoId,
+                        name: "FK_Lancamentos_Lancamentos_FinancaId",
+                        column: x => x.FinancaId,
                         principalTable: "Lancamentos",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Lancamentos_Lancamentos_ParcelamentoId",
-                        column: x => x.ParcelamentoId,
+                        name: "FK_Lancamentos_Lancamentos_GrupoId",
+                        column: x => x.GrupoId,
                         principalTable: "Lancamentos",
                         principalColumn: "Id");
                     table.ForeignKey(
@@ -334,14 +331,14 @@ namespace Real.Data.Migrations
                 column: "ContaId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Lancamentos_FinancaId",
+                table: "Lancamentos",
+                column: "FinancaId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_GrupoId",
                 table: "Lancamentos",
                 column: "GrupoId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Lancamentos_ParcelamentoId",
-                table: "Lancamentos",
-                column: "ParcelamentoId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_RecorrenciaId",

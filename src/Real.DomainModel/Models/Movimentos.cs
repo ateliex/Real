@@ -6,7 +6,16 @@ using System.Threading.Tasks;
 
 namespace Real.Models;
 
-public class Transferencia
+public class Movimento : Lancamento
 {
+    public Financa? Financa { get; set; }
 
+    public Guid? FinancaId { get; set; }
+
+    public required int Numero { get; set; }
+
+    public Movimento()
+    {
+        TipoRegistroId = TipoRegistroEnum.DeCaixa;
+    }
 }

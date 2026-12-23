@@ -147,7 +147,6 @@ namespace Real.Data.Migrations
                     TipoLancamentoId = table.Column<int>(type: "int", nullable: false),
                     TipoRegistroId = table.Column<int>(type: "int", nullable: false),
                     ContaId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    Competencia = table.Column<DateOnly>(type: "date", nullable: false),
                     Data = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Descricao = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     TransacaoId = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -157,17 +156,15 @@ namespace Real.Data.Migrations
                     Ordem = table.Column<int>(type: "int", nullable: true),
                     EhGrupo = table.Column<bool>(type: "bit", nullable: false),
                     GrupoId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    EhParcelamento = table.Column<bool>(type: "bit", nullable: false),
-                    NumeroParcelas = table.Column<int>(type: "int", nullable: false),
-                    EhParcela = table.Column<bool>(type: "bit", nullable: false),
-                    ParcelamentoId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    Numero = table.Column<int>(type: "int", nullable: false),
                     EhRecorrente = table.Column<bool>(type: "bit", nullable: false),
                     RecorrenciaId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     Discriminator = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: false),
                     TipoFinancaId = table.Column<int>(type: "int", nullable: true),
+                    Competencia = table.Column<DateOnly>(type: "date", nullable: true),
                     CategoriaId = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     EhPrevisao = table.Column<bool>(type: "bit", nullable: true),
+                    FinancaId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Numero = table.Column<int>(type: "int", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
@@ -187,14 +184,14 @@ namespace Real.Data.Migrations
                         principalTable: "Contas",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Lancamentos_Lancamentos_GrupoId",
-                        column: x => x.GrupoId,
+                        name: "FK_Lancamentos_Lancamentos_FinancaId",
+                        column: x => x.FinancaId,
                         principalSchema: "dbo",
                         principalTable: "Lancamentos",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Lancamentos_Lancamentos_ParcelamentoId",
-                        column: x => x.ParcelamentoId,
+                        name: "FK_Lancamentos_Lancamentos_GrupoId",
+                        column: x => x.GrupoId,
                         principalSchema: "dbo",
                         principalTable: "Lancamentos",
                         principalColumn: "Id");
@@ -359,16 +356,16 @@ namespace Real.Data.Migrations
                 column: "ContaId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Lancamentos_FinancaId",
+                schema: "dbo",
+                table: "Lancamentos",
+                column: "FinancaId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_GrupoId",
                 schema: "dbo",
                 table: "Lancamentos",
                 column: "GrupoId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Lancamentos_ParcelamentoId",
-                schema: "dbo",
-                table: "Lancamentos",
-                column: "ParcelamentoId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_RecorrenciaId",

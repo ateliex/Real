@@ -7,23 +7,6 @@ namespace Real.Infrastructure;
 
 public static class DbModule
 {
-    public static DbContextOptionsBuilder UseSeedData(this DbContextOptionsBuilder optionsBuilder)
-    {
-        return optionsBuilder.UseSeeding((context, seed) =>
-        {
-            var db = (RealDbContext)context;
-
-            if (db.Financas.Any())
-            {
-                return;
-            }
-
-            SeedData.SeedCenario1(db);
-
-            db.SaveChanges();
-        });
-    }
-
     public static void EnsureDatabaseExists(this IServiceProvider serviceProvider)
     {
         using (var scope = serviceProvider.CreateScope())

@@ -1216,9 +1216,6 @@ namespace Real.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateOnly>("Competencia")
-                        .HasColumnType("TEXT");
-
                     b.Property<Guid?>("ContaId")
                         .HasColumnType("TEXT");
 
@@ -1240,12 +1237,6 @@ namespace Real.Data.Migrations
                     b.Property<bool>("EhGrupo")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("EhParcela")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("EhParcelamento")
-                        .HasColumnType("INTEGER");
-
                     b.Property<bool>("EhRecorrente")
                         .HasColumnType("INTEGER");
 
@@ -1255,17 +1246,8 @@ namespace Real.Data.Migrations
                     b.Property<int>("Nivel")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Numero")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("NumeroParcelas")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int?>("Ordem")
                         .HasColumnType("INTEGER");
-
-                    b.Property<Guid?>("ParcelamentoId")
-                        .HasColumnType("TEXT");
 
                     b.Property<Guid?>("RecorrenciaId")
                         .HasColumnType("TEXT");
@@ -1296,8 +1278,6 @@ namespace Real.Data.Migrations
                     b.HasIndex("ContaId");
 
                     b.HasIndex("GrupoId");
-
-                    b.HasIndex("ParcelamentoId");
 
                     b.ToTable("Lancamentos");
 
@@ -1366,6 +1346,9 @@ namespace Real.Data.Migrations
                     b.Property<string>("CategoriaId")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateOnly>("Competencia")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("EhPrevisao")
                         .HasColumnType("INTEGER");
 
@@ -1386,6 +1369,23 @@ namespace Real.Data.Migrations
                     b.HasIndex("RecorrenciaId");
 
                     b.HasDiscriminator().HasValue("Grupo");
+                });
+
+            modelBuilder.Entity("Real.Models.Movimento", b =>
+                {
+                    b.HasBaseType("Real.Models.Lancamento");
+
+                    b.Property<Guid?>("FinancaId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("INTEGER");
+
+                    b.HasIndex("FinancaId");
+
+                    b.HasIndex("RecorrenciaId");
+
+                    b.HasDiscriminator().HasValue("Movimento");
                 });
 
             modelBuilder.Entity("Real.Models.Categoria", b =>
@@ -1414,15 +1414,9 @@ namespace Real.Data.Migrations
                         .WithMany("Lancamentos")
                         .HasForeignKey("GrupoId");
 
-                    b.HasOne("Real.Models.Lancamento", "Parcelamento")
-                        .WithMany("Parcelas")
-                        .HasForeignKey("ParcelamentoId");
-
                     b.Navigation("Conta");
 
                     b.Navigation("Grupo");
-
-                    b.Navigation("Parcelamento");
                 });
 
             modelBuilder.Entity("Real.Models.Recorrencia", b =>
@@ -1464,19 +1458,34 @@ namespace Real.Data.Migrations
                     b.Navigation("Recorrencia");
                 });
 
+            modelBuilder.Entity("Real.Models.Movimento", b =>
+                {
+                    b.HasOne("Real.Models.Financa", "Financa")
+                        .WithMany("Movimentos")
+                        .HasForeignKey("FinancaId");
+
+                    b.HasOne("Real.Models.Recorrencia", "Recorrencia")
+                        .WithMany()
+                        .HasForeignKey("RecorrenciaId");
+
+                    b.Navigation("Financa");
+
+                    b.Navigation("Recorrencia");
+                });
+
             modelBuilder.Entity("Real.Models.Conta", b =>
                 {
                     b.Navigation("Lancamentos");
                 });
 
-            modelBuilder.Entity("Real.Models.Lancamento", b =>
-                {
-                    b.Navigation("Parcelas");
-                });
-
             modelBuilder.Entity("Real.Models.Recorrencia", b =>
                 {
                     b.Navigation("Repeticoes");
+                });
+
+            modelBuilder.Entity("Real.Models.Financa", b =>
+                {
+                    b.Navigation("Movimentos");
                 });
 
             modelBuilder.Entity("Real.Models.Grupo", b =>

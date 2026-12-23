@@ -236,8 +236,9 @@ public class ContasSqlServerService : ContasRepositoryInterface
         if (tipoRegistroId.HasFlag(TipoRegistroEnum.DeCompetencia))
         {
             query = query
-                .Where(x => x.Competencia.Year == competencia.Year)
-                .Where(x => x.Competencia.Month == competencia.Month);
+                .Where(x => x is Financa)
+                .Where(x => ((Financa)x).Competencia.Year == competencia.Year)
+                .Where(x => ((Financa)x).Competencia.Month == competencia.Month);
         }
         else
         {
@@ -259,8 +260,9 @@ public class ContasSqlServerService : ContasRepositoryInterface
         if (tipoRegistroId.HasFlag(TipoRegistroEnum.DeCompetencia))
         {
             query = query
-                .Where(x => x.Competencia.Year == competencia.Year)
-                .Where(x => x.Competencia.Month == competencia.Month);
+                .Where(x => x is Financa)
+                .Where(x => ((Financa)x).Competencia.Year == competencia.Year)
+                .Where(x => ((Financa)x).Competencia.Month == competencia.Month);
         }
         else
         {
@@ -288,11 +290,12 @@ public class ContasSqlServerService : ContasRepositoryInterface
         if (tipoRegistroId.HasFlag(TipoRegistroEnum.DeCompetencia))
         {
             query = query
+                .Where(x => x is Financa)
                 .Where(x => false
-                    || x.Competencia.Year < competencia.Year
+                    || ((Financa)x).Competencia.Year < competencia.Year
                     || (true
-                        && x.Competencia.Year == competencia.Year
-                        && x.Competencia.Month < competencia.Month));
+                        && ((Financa)x).Competencia.Year == competencia.Year
+                        && ((Financa)x).Competencia.Month < competencia.Month));
         }
         else
         {
