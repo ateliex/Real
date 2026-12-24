@@ -18,9 +18,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\packages_src\System.Extensions\System.Extensions.csproj" />
-    <ProjectReference Include="..\Real.ApplicationCore\Real.ApplicationCore.csproj" />
-    <ProjectReference Include="..\Real.ApplicationModel\Real.ApplicationModel.csproj" />
-    <ProjectReference Include="..\Real.DomainModel\Real.DomainModel.csproj" />
+    <ProjectReference Include="..\Real.Application.Stateless\Real.Application.Stateless.csproj" />
+    <ProjectReference Include="..\Real.Application\Real.Application.csproj" />
+    <ProjectReference Include="..\Real.Domain\Real.Domain.csproj" />
     <ProjectReference Include="..\Real.EntityFrameworkCore.Sqlite\Real.EntityFrameworkCore.Sqlite.csproj" />
     <ProjectReference Include="..\Real.EntityFrameworkCore.SqlServer\Real.EntityFrameworkCore.SqlServer.csproj" />
     <ProjectReference Include="..\Real.EntityFrameworkCore\Real.EntityFrameworkCore.csproj" />

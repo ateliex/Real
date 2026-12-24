@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Real.ApplicationModel\Real.ApplicationModel.csproj" />
+    <ProjectReference Include="..\..\src\Real.Application\Real.Application.csproj" />
     <ProjectReference Include="..\..\src\Real.Web\Real.Web.csproj" />
   </ItemGroup>
 

@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:Real.Pages.Categorias"
-    xmlns:models="clr-namespace:Real.Models;assembly=Real.DomainModel"
+    xmlns:models="clr-namespace:Real.Models;assembly=Real.Domain"
     Title="Cadastro de Categorias"
     Loaded="ContentPage_Loaded">
     <Shell.SearchHandler>

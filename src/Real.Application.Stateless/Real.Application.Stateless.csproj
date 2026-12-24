@@ -8,8 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\packages_src\System.Extensions\System.Extensions.csproj" />
-    <ProjectReference Include="..\Real.DomainModel\Real.DomainModel.csproj" />
+    <ProjectReference Include="..\Real.Application\Real.Application.csproj" />
+    <ProjectReference Include="..\Real.Domain\Real.Domain.csproj" />
+    <ProjectReference Include="..\Real.EntityFrameworkCore\Real.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
 </Project>

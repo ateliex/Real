@@ -17,9 +17,9 @@
   </Folder>
   <Folder Name="/2 - Infrastructure/Integration Services/" />
   <Folder Name="/3 - Core/">
-    <Project Path="src/Real.ApplicationCore/Real.ApplicationCore.csproj" Id="faf47e54-e98f-427c-aaf0-4e44676ff7e8" />
-    <Project Path="src/Real.ApplicationModel/Real.ApplicationModel.csproj" Id="85f15cdb-a5f1-4f80-9601-004742ef2fd6" />
-    <Project Path="src/Real.DomainModel/Real.DomainModel.csproj" Id="86506671-f8a5-43f0-86ec-2e16ae2855b0" />
+    <Project Path="src/Real.Application.Stateless/Real.Application.Stateless.csproj" Id="faf47e54-e98f-427c-aaf0-4e44676ff7e8" />
+    <Project Path="src/Real.Application/Real.Application.csproj" Id="85f15cdb-a5f1-4f80-9601-004742ef2fd6" />
+    <Project Path="src/Real.Domain/Real.Domain.csproj" Id="86506671-f8a5-43f0-86ec-2e16ae2855b0" />
   </Folder>
   <Folder Name="/4 - Cross-Cutting/">
     <Project Path="packages_src/System.Extensions/System.Extensions.csproj" Id="96ed9871-a15a-4dd6-863e-00da30b34c68" />
