@@ -1,7 +1,11 @@
-﻿using Real.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Real.Data;
+using Real.Mappers;
+using Real.Models;
 using Real.Repositories;
 using System;
 using System.Collections.Generic;
+using System.DomainModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,13 +14,42 @@ namespace Real.Services;
 
 public class CategoriaAppService :
     CadastroCategoriaInterface,
-    ExclusaoCategoriaInterface
+    ExclusaoCategoriaInterface,
+    ConsultaCategoriasInterface
 {
+    private readonly RealDbContext _db;
     private readonly CategoriasRepositoryInterface _categoriasRepository;
 
-    public CategoriaAppService(CategoriasRepositoryInterface categoriasRepository)
+    public CategoriaAppService(
+        RealDbContext db,
+        CategoriasRepositoryInterface categoriasRepository)
     {
+        _db = db;
         _categoriasRepository = categoriasRepository;
+    }
+
+    public async Task<ICollection<CategoriaDataModel>> ConsultaCategorias()
+    {
+        var categorias = await _db.Categorias
+            .AsNoTracking()
+            .Select(x => x.ToModel())
+            .ToListAsync();
+
+        return categorias;
+    }
+
+    public async Task<CategoriaDataModel> ConsultaCategoria(string id)
+    {
+        var categoria = await _db.Categorias
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (categoria == default)
+        {
+            throw new EntityNotFoundException<Categoria>($"Id '{id}'");
+        }
+
+        return categoria.ToModel();
     }
 
     public async Task CadastraCategoria(CategoriaInputModel input)

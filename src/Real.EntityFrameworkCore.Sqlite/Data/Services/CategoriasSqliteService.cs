@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Real.Mappers;
 using Real.Models;
 using Real.Repositories;
 using System;
@@ -11,8 +10,7 @@ using System.Threading.Tasks;
 
 namespace Real.Data.Services;
 
-public class CategoriasSqliteService : CategoriasRepositoryInterface,
-    ConsultaCategoriasInterface
+public class CategoriasSqliteService : CategoriasRepositoryInterface
 {
     private readonly RealDbContext _db;
 
@@ -20,32 +18,6 @@ public class CategoriasSqliteService : CategoriasRepositoryInterface,
         RealDbContext db)
     {
         _db = db;
-    }
-
-    public async Task<ICollection<CategoriaDataModel>> ConsultaCategorias()
-    {
-        var categorias = await _db.Categorias
-            .AsNoTracking()
-            .Select(x => x.ToModel())
-            .ToListAsync();
-
-        return categorias;
-    }
-
-    public async Task<CategoriaDataModel> ConsultaCategoria(string id)
-    {
-        var categoria = await _db.Categorias
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == id);
-
-        if (categoria == default)
-        {
-            throw new EntityNotFoundException<Categoria>($"Id '{id}'");
-        }
-
-        var model = categoria.ToModel();
-
-        return model;
     }
 
     public async Task<ICollection<Categoria>> ObtemCategorias()

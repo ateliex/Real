@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Real.Mappers;
 using Real.Models;
 using Real.Repositories;
 using System;
@@ -11,8 +10,7 @@ using System.Threading.Tasks;
 
 namespace Real.Data.Services;
 
-public class ApuracoesSqliteService : ApuracoesRepositoryInterface,
-    ConsultaApuracoesInterface
+public class ApuracoesSqliteService : ApuracoesRepositoryInterface
 {
     private readonly RealDbContext _db;
 
@@ -20,31 +18,6 @@ public class ApuracoesSqliteService : ApuracoesRepositoryInterface,
         RealDbContext db)
     {
         _db = db;
-    }
-
-    public async Task<ICollection<ApuracaoDataModel>> ConsultaApuracoes()
-    {
-        var apuracoes = await _db.Apuracoes
-            .AsNoTracking()
-            .Select(x => x.ToModel())
-            .ToListAsync();
-
-        return apuracoes;
-    }
-
-    public async Task<ApuracaoDataModel> ConsultaApuracao(DateOnly competencia)
-    {
-        var apuracao = await _db.Apuracoes
-            .FirstOrDefaultAsync(x => x.Competencia == competencia);
-
-        if (apuracao == default)
-        {
-            throw new EntityNotFoundException<Apuracao>($"Competência '{competencia}'");
-        }
-
-        var model = apuracao.ToModel();
-
-        return model;
     }
 
     public async Task<ICollection<Apuracao>> ObtemApuracoes()
