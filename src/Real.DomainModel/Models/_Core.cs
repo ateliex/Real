@@ -4,6 +4,31 @@ using System.Text.Json.Serialization;
 
 namespace Real.Models;
 
+public enum TipoContaEnum
+{
+    ContaDebito,
+    ContaCreditoAPagar,
+    ContaCreditoAReceber
+}
+
+public enum TipoLancamentoEnum
+{
+    Financa,
+    Boleto,
+    FinancaComum,
+    PrevisaoIndeterminada,
+    PrevisaoInteligente,
+    PagamentoFatura
+}
+
+[Flags]
+public enum TipoRegistroEnum
+{
+    DeCompetencia = 1,
+    DeCaixa = 2,
+    Misto = 3
+}
+
 public class Conta : Entity
 {
     public Guid Id { get; set; }

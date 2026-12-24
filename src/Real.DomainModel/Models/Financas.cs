@@ -9,6 +9,12 @@ using System.Threading.Tasks;
 
 namespace Real.Models;
 
+public enum TipoFinancaEnum
+{
+    Receita,
+    Despesa
+}
+
 public class Financa : Lancamento
 {
     public TipoFinancaEnum TipoFinancaId { get; set; }

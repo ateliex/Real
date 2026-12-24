@@ -2,7 +2,6 @@
     x:Class="Real.Windows.CadastroCategoriasWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:appModels="clr-namespace:Real.Models;assembly=Real.ApplicationModel"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Real.Windows"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -88,7 +87,7 @@
                     <DataGridComboBoxColumn
                         Width="100"
                         Header="Tipo"
-                        ItemsSource="{Binding Source={system:EnumBindingSourceExtension {x:Type appModels:TipoFinancaEnum}}, Mode=OneWay}"
+                        ItemsSource="{Binding Source={system:EnumBindingSourceExtension {x:Type models:TipoFinancaEnum}}, Mode=OneWay}"
                         SelectedValueBinding="{Binding TipoId}" />
                     <DataGridTextColumn
                         Width="*"

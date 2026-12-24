@@ -12,6 +12,18 @@ using System.Drawing;
 
 namespace Real.Models;
 
+public enum RegimeApuracaoEnum
+{
+    Competencia = 1,
+    Caixa = 2
+}
+
+public enum StatusApuracaoEnum
+{
+    Aberta,
+    Fechada
+}
+
 public class Apuracao
 {
     public DateOnly Competencia { get; set; }

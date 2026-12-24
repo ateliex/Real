@@ -9,7 +9,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\packages_src\System.Extensions\System.Extensions.csproj" />
-    <ProjectReference Include="..\Real.ApplicationModel\Real.ApplicationModel.csproj" />
   </ItemGroup>
 
 </Project>

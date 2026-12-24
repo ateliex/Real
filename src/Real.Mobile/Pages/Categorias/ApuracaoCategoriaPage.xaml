@@ -67,7 +67,7 @@
             Priority="5"
             Text="Regime de Competência">
             <ToolbarItem.CommandParameter>
-                <appModels:RegimeApuracaoEnum>Competencia</appModels:RegimeApuracaoEnum>
+                <domainModels:RegimeApuracaoEnum>Competencia</domainModels:RegimeApuracaoEnum>
             </ToolbarItem.CommandParameter>
         </ToolbarItem>
         <ToolbarItem
@@ -76,7 +76,7 @@
             Priority="6"
             Text="Regime de Caixa">
             <ToolbarItem.CommandParameter>
-                <appModels:RegimeApuracaoEnum>Caixa</appModels:RegimeApuracaoEnum>
+                <domainModels:RegimeApuracaoEnum>Caixa</domainModels:RegimeApuracaoEnum>
             </ToolbarItem.CommandParameter>
         </ToolbarItem>
     </ContentPage.ToolbarItems>

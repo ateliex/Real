@@ -6,6 +6,12 @@ using System.Threading.Tasks;
 
 namespace Real.Models;
 
+public enum TipoRecorrenciaEnum
+{
+    Mensal = 1,
+    Anual = 2
+}
+
 public class Recorrencia
 {
     public Guid Id { get; set; }

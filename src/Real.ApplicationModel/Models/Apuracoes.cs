@@ -1,17 +1,5 @@
 ﻿namespace Real.Models;
 
-public enum RegimeApuracaoEnum
-{
-    Competencia = 1,
-    Caixa = 2
-}
-
-public enum StatusApuracaoEnum
-{
-    Aberta,
-    Fechada
-}
-
 public interface ConsultaApuracoesInterface
 {
     Task<ICollection<ApuracaoDataModel>> ConsultaApuracoes();
