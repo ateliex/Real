@@ -8,6 +8,7 @@
       <Deploy Solution="Debug|*" />
     </Project>
     <Project Path="src/Real.Web/Real.Web.csproj" Id="c646b507-907a-4f3a-8c5b-faf14850542f" />
+    <Project Path="tests/Real.Web.E2E/Real.Web.E2E.csproj" Id="0d2a4e0c-6b0f-4f0e-9a53-3c1f7f7f5b21" />
   </Folder>
   <Folder Name="/2 - Infrastructure/" />
   <Folder Name="/2 - Infrastructure/Data Services/">

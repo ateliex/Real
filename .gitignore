@@ -417,3 +417,6 @@ FodyWeavers.xsd
 *.msm
 *.msp
 /src/Real.EntityFrameworkCore/Data/SeedData.Cenarios.cs
+
+# Projetos de teste de ponta a ponta (a regra *.e2e acima os esconderia)
+!/tests/*.E2E/
