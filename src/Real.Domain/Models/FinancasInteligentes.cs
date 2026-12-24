@@ -48,6 +48,13 @@ public class PrevisaoInteligente : Financa
 
 public class FinancasInteligentesProcuder
 {
+    private readonly DateTimeSnapshot _dateTimeSnapshot;
+
+    public FinancasInteligentesProcuder(DateTimeSnapshot dateTimeSnapshot)
+    {
+        _dateTimeSnapshot = dateTimeSnapshot;
+    }
+
     public async Task<ICollection<Financa>> Procude(IEnumerable<Financa> financas)
     {
         var financasComuns = financas.Where(x => x.EhPrevisao == false);
@@ -143,7 +150,7 @@ public class FinancasInteligentesProcuder
 
         var dataCorte = CalculaDataCorte(previsaoIndeterminada.Data);
 
-        if (dataCorte >= DateTime.Today)
+        if (dataCorte >= _dateTimeSnapshot.GetDateTime().Date)
         {
             if (valorApuradoAbsoluto > valorPrevistoIndeterminadoAbsoluto)
             {

@@ -12,6 +12,7 @@ public static class DomainModule
     {
         services.AddScoped<ApuracaoService>();
         services.AddScoped<FinancasInteligentesProcuder>();
+        services.AddSingleton(new DateTimeSnapshot(() => DateTime.Now));
 
         return services;
     }

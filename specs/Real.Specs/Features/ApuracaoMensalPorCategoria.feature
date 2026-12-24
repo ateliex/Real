@@ -17,14 +17,14 @@ Cenário de Fundo:
 		| Cartão C6 |
 	E que existe as seguintes contas de débito:
 		| Nome      |
-		| Carteira_ |
+		| Carteira  |
 
 Regra: A apuração mensal de finanças por categoria pode ser feita em regime de competência
 
 Cenário: Apurar finanças por categoria do mês em regime de competência
 	Dado que existe as seguintes finanças à vista:
 		| Conta     | Competência | Data       | Categoria | Descrição    | Valor  | Tipo    |
-		| Carteira_ | 02/02/2025  | 02/02/2025 | Salário   | Depósito   _ | 200,00 | Receita |
+		| Carteira  | 02/02/2025  | 02/02/2025 | Salário   | Depósito   _ | 200,00 | Receita |
 	E que existe as seguintes finanças a prazo:
 		| Conta     | Competência | Data       | Categoria | Descrição    | Valor  | Tipo    |
 		| Cartão C6 | 28/12/2024  | 10/03/2025 | Roupa     | Renner       | -74,90 | Despesa |

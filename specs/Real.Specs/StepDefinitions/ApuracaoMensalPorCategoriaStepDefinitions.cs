@@ -3,6 +3,7 @@ using Microsoft.VisualBasic;
 using Real.Data;
 using Real.Drivers;
 using Real.Models;
+using Real.Support;
 using Reqnroll;
 
 namespace Real.StepDefinitions;
@@ -85,8 +86,8 @@ public class ApuracaoMensalPorCategoriaStepDefinitions
         var dataSet = dataTable.CreateSet(() => new CriacaoFinancaAPrazoInput
         {
             Conta = "Conta",
-            Competencia = DateTime.Now,
-            Data = DateTime.Now,
+            Competencia = StatelessHook.Hoje,
+            Data = StatelessHook.Hoje,
             Categoria = "Categoria",
             Descricao = "Descrição",
             Valor = 0,

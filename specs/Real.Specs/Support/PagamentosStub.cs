@@ -21,7 +21,7 @@ public static class PagamentosStub
         var pagamento = new Pagamento(
             0.001m,
             null,
-            DateTime.Today
+            StatelessHook.Hoje
         );
 
         return pagamento;

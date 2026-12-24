@@ -149,7 +149,7 @@ namespace Real.Features
             global::Reqnroll.Table table4 = new global::Reqnroll.Table(new string[] {
                         "Nome"});
             table4.AddRow(new string[] {
-                        "Carteira_"});
+                        "Carteira"});
 #line 18
  await testRunner.AndAsync("que existe as seguintes contas de débito:", ((string)(null)), table4, "E ");
 #line hidden
@@ -194,7 +194,7 @@ await this.FeatureBackgroundAsync();
                             "Valor",
                             "Tipo"});
                 table5.AddRow(new string[] {
-                            "Carteira_",
+                            "Carteira",
                             "02/02/2025",
                             "02/02/2025",
                             "Salário",
