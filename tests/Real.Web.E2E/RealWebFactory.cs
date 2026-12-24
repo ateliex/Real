@@ -11,7 +11,7 @@ using Real.Infrastructure;
 namespace Real;
 
 /// <summary>
-/// Sobe a aplicação Web num endereço de verdade, em modo local, com um banco SQLite só em memória.
+/// Sobe a aplicação Web num endereço de verdade, no modo Local, com um banco SQLite só em memória, criado por ela mesma.
 /// O banco do usuário (Real.db ou SQL Server) nunca é aberto.
 /// </summary>
 public class RealWebFactory : WebApplicationFactory<Program>
@@ -36,8 +36,6 @@ public class RealWebFactory : WebApplicationFactory<Program>
 
         var db = scope.ServiceProvider.GetRequiredService<RealDbContext>();
 
-        db.Database.EnsureCreated();
-
         TestData.Adiciona(db);
 
         return ClientOptions.BaseAddress;
@@ -47,7 +45,7 @@ public class RealWebFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
 
-        builder.UseSetting("UseLocalDatabase", "true");
+        builder.UseSetting("Database", "Local");
 
         builder.ConfigureTestServices(services =>
         {

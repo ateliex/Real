@@ -40,6 +40,8 @@ public class Program
 
         var app = builder.Build();
 
+        app.EnsureLocalDatabaseExists();
+
         var localizationOptions = app.Services.GetService<IOptions<RequestLocalizationOptions>>();
 
         app.UseRequestLocalization(localizationOptions.Value);

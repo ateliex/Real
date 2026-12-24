@@ -37,7 +37,8 @@ public partial class App : Application
         var builder = new ConfigurationBuilder()
             .SetBasePath(basePath)
             .AddUserSecrets(Assembly.GetExecutingAssembly())
-            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false);
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+            .AddEnvironmentVariables("REAL_");
 
         Configuration = builder.Build();
 

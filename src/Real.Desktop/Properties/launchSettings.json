@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "Real.Desktop": {
+      "commandName": "Project"
+    },
+    "SQL Server": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "REAL_Database": "Server",
+        "REAL_ConnectionStrings__DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=Real;Trusted_Connection=True;MultipleActiveResultSets=true"
+      }
+    }
+  }
+}
