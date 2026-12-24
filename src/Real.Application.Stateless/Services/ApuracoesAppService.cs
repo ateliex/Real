@@ -38,6 +38,20 @@ public class ApuracoesAppService :
         return apuracaoCategorias.ToModel();
     }
 
+    public async Task<ApuracaoCategoriasDataModel> ApurarCategoriasPorCompetenciaAnual(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId)
+    {
+        var apuracaoCategorias = await _apuracaoService.ApurarCategoriasPorCompetenciaAnual(competencia, regimeApuracaoId);
+
+        return apuracaoCategorias.ToModel();
+    }
+
+    public async Task<ApuracaoContasDataModel> ApurarContasPorCompetencia(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId)
+    {
+        var apuracaoContas = await _apuracaoService.ApurarContasPorCompetencia(competencia, regimeApuracaoId);
+
+        return apuracaoContas.ToModel();
+    }
+
     public async Task<ICollection<ApuracaoDataModel>> ConsultaApuracoes()
     {
         var apuracoes = await _db.Apuracoes

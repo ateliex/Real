@@ -17,7 +17,7 @@ public class ContaDataModel
     public string? Pessoa { get; set; }
 }
 
-public abstract class LancamentoDataModel
+public class LancamentoDataModel
 {
     public Guid Id { get; set; }
 

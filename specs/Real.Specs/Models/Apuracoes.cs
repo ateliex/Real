@@ -2,19 +2,6 @@
 
 namespace Real.Models;
 
-public class ApuracaoMensalInput
-{
-    public DateTime? Competencia { get; set; }
-
-    public ModoVisualizacaoEnum? ModoVisualizacao { get; set; }
-
-    public OrdemEnum? Ordem { get; set; }
-
-    public RegimeApuracaoEnum? RegimeApuracao { get; set; }
-
-    public bool? ExibirTodasCategorias { get; set; }
-}
-
 public class ApuracaoMensalOutput
 {
     public decimal ValorReceitas { get; set; }

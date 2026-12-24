@@ -23,6 +23,10 @@ public class ApuracaoDataModel
 public interface ApuracaoInterface
 {
     Task<ApuracaoCategoriasDataModel> ApurarCategoriasPorCompetencia(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
+
+    Task<ApuracaoCategoriasDataModel> ApurarCategoriasPorCompetenciaAnual(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
+
+    Task<ApuracaoContasDataModel> ApurarContasPorCompetencia(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
 }
 
 public class ApuracaoCategoriasDataModel
@@ -55,6 +59,42 @@ public class ApuracaoCategoriaDataModel
     public decimal Valor { get; set; }
 
     public ICollection<FinancaDataModel> Financas { get; set; }
+}
+
+public class ApuracaoContasDataModel
+{
+    public DateOnly Competencia { get; set; }
+
+    public decimal ValorCreditosAReceber { get; set; }
+
+    public decimal ValorCreditosAPagar { get; set; }
+
+    public decimal ValorSaldo { get; set; }
+
+    public decimal ValorDebitos { get; set; }
+
+    public decimal ValorSaldoComDebitos { get; set; }
+
+    public decimal ValorAcumuladoAnterior { get; set; }
+
+    public decimal ValorAcumulado { get; set; }
+
+    public required ICollection<ApuracaoContaDataModel> CreditosAReceber { get; set; }
+
+    public required ICollection<ApuracaoContaDataModel> CreditosAPagar { get; set; }
+
+    public required ICollection<ApuracaoContaDataModel> Debitos { get; set; }
+}
+
+public class ApuracaoContaDataModel
+{
+    public required ContaDataModel Conta { get; set; }
+
+    public Guid ContaId { get; set; }
+
+    public decimal Valor { get; set; }
+
+    public required ICollection<LancamentoDataModel> Lancamentos { get; set; }
 }
 
 public interface ExclusaoApuracaoInterface

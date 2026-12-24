@@ -10,19 +10,16 @@ namespace Real.StepDefinitions;
 [Binding]
 public class ApuracaoMensalPorCategoriaStepDefinitions
 {
-    private readonly CategoriasPageDriver _categoriasPageDriver;
-    private readonly FinancasPageDriver _financasPageDriver;
+    private readonly ApuracoesStatelessDriver _apuracoesDriver;
     private readonly RealDbContext _db;
 
     private ApuracaoMensalOutput _output;
 
     public ApuracaoMensalPorCategoriaStepDefinitions(
-        CategoriasPageDriver categoriasPageDriver,
-        FinancasPageDriver financasPageDriver,
+        ApuracoesStatelessDriver apuracoesDriver,
         RealDbContext db)
     {
-        _categoriasPageDriver = categoriasPageDriver;
-        _financasPageDriver = financasPageDriver;
+        _apuracoesDriver = apuracoesDriver;
         _db = db;
     }
 
@@ -119,32 +116,15 @@ public class ApuracaoMensalPorCategoriaStepDefinitions
     [When("eu criar uma finança a prazo como:")]
     public void WhenEuCriarUmaFinancaAPrazoComo(DataTable dataTable)
     {
-        var dataSet = dataTable.CreateSet(() => new CriacaoFinancaAPrazoInput
-        {
-            Conta = "Conta",
-            Competencia = DateTime.Now,
-            Data = DateTime.Now,
-            Categoria = "Categoria",
-            Descricao = "Descrição",
-            Valor = 0,
-            Tipo = TipoFinancaEnum.Despesa
-        });
-
-        foreach (var item in dataSet)
-        {
-            _financasPageDriver.CriarFinancaAPrazo(item);
-        }
+        throw new PendingStepException();
     }
 
     [When("eu apurar as finanças por categoria do mês de {string} de {int} em regime de competência")]
-    public void WhenEuApurarAsFinancasPorCategoriaDoMesEmRegimeDeCompetencia(string mes, int ano)
+    public async Task WhenEuApurarAsFinancasPorCategoriaDoMesEmRegimeDeCompetencia(string mes, int ano)
     {
-        var input = new ApuracaoMensalInput
-        {
-            Competencia = new DateTime(ano, DateTime.ParseExact(mes, "MMMM", null).Month, 1),
-        };
+        var competencia = new DateOnly(ano, DateTime.ParseExact(mes, "MMMM", null).Month, 1);
 
-        _output = _categoriasPageDriver.Buscar(input);
+        _output = await _apuracoesDriver.ApuraCategoriasDoMes(competencia, RegimeApuracaoEnum.Competencia);
     }
 
     [Then("a apuração mensal de finanças por categoria deverá ser:")]

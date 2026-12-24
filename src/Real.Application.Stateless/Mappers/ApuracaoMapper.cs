@@ -31,6 +31,35 @@ public static class ApuracaoMapper
         };
     }
 
+    public static ApuracaoContasDataModel ToModel(this ApuracaoContas apuracaoContas)
+    {
+        return new ApuracaoContasDataModel
+        {
+            Competencia = apuracaoContas.Competencia,
+            ValorCreditosAReceber = apuracaoContas.ValorCreditosAReceber,
+            ValorCreditosAPagar = apuracaoContas.ValorCreditosAPagar,
+            ValorSaldo = apuracaoContas.ValorSaldo,
+            ValorDebitos = apuracaoContas.ValorDebitos,
+            ValorSaldoComDebitos = apuracaoContas.ValorSaldoComDebitos,
+            ValorAcumuladoAnterior = apuracaoContas.ValorAcumuladoAnterior,
+            ValorAcumulado = apuracaoContas.ValorAcumulado,
+            CreditosAReceber = apuracaoContas.CreditosAReceber.Select(x => x.ToModel()).ToList(),
+            CreditosAPagar = apuracaoContas.CreditosAPagar.Select(x => x.ToModel()).ToList(),
+            Debitos = apuracaoContas.Debitos.Select(x => x.ToModel()).ToList()
+        };
+    }
+
+    public static ApuracaoContaDataModel ToModel(this ApuracaoConta apuracaoConta)
+    {
+        return new ApuracaoContaDataModel
+        {
+            ContaId = apuracaoConta.ContaId,
+            Conta = apuracaoConta.Conta.ToModel(),
+            Valor = apuracaoConta.Valor,
+            Lancamentos = apuracaoConta.Lancamentos.Select(x => x.ToModel()).ToList()
+        };
+    }
+
     public static ICollection<ApuracaoDataModel> ToModel(this ICollection<Apuracao> apuracoes)
     {
         return apuracoes.Select(x => x.ToModel())
