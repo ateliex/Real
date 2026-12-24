@@ -41,7 +41,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\packages_src\System.Xaml.Extensions\System.Xaml.Extensions.csproj" />
-    <ProjectReference Include="..\Real.Application.Stateless\Real.Application.Stateless.csproj" />
+    <ProjectReference Include="..\Real.Application.Stateful\Real.Application.Stateful.csproj" />
     <ProjectReference Include="..\Real.Application\Real.Application.csproj" />
     <ProjectReference Include="..\Real.Domain\Real.Domain.csproj" />
     <ProjectReference Include="..\Real.EntityFrameworkCore.Sqlite\Real.EntityFrameworkCore.Sqlite.csproj" />

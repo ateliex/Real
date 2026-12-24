@@ -18,6 +18,7 @@
   </Folder>
   <Folder Name="/2 - Infrastructure/Integration Services/" />
   <Folder Name="/3 - Core/">
+    <Project Path="src/Real.Application.Stateful/Real.Application.Stateful.csproj" Id="4dd26b58-c449-439d-aae8-48e58d8da724" />
     <Project Path="src/Real.Application.Stateless/Real.Application.Stateless.csproj" Id="faf47e54-e98f-427c-aaf0-4e44676ff7e8" />
     <Project Path="src/Real.Application/Real.Application.csproj" Id="85f15cdb-a5f1-4f80-9601-004742ef2fd6" />
     <Project Path="src/Real.Domain/Real.Domain.csproj" Id="86506671-f8a5-43f0-86ec-2e16ae2855b0" />

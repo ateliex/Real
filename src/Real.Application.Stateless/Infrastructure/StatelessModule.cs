@@ -1,0 +1,23 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using Real.Models;
+using Real.Services;
+
+namespace Real.Infrastructure;
+
+public static class StatelessModule
+{
+    public static IServiceCollection AddStatelessServices(this IServiceCollection services)
+    {
+        services.AddDomainServices();
+
+        services.AddScoped<ApuracaoInterface, ApuracoesAppService>();
+        services.AddScoped<ConsultaApuracoesInterface, ApuracoesAppService>();
+        services.AddScoped<ExclusaoApuracaoInterface, ApuracoesAppService>();
+
+        services.AddScoped<ConsultaCategoriasInterface, CategoriaAppService>();
+        services.AddScoped<CadastroCategoriaInterface, CategoriaAppService>();
+        services.AddScoped<ExclusaoCategoriaInterface, CategoriaAppService>();
+
+        return services;
+    }
+}

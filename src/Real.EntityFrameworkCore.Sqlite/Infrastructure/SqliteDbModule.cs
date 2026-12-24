@@ -17,11 +17,22 @@ public static class SqliteDbModule
 
         var dataSource = Path.Combine(appDataPath, "Real.db");
 
+        services.AddSqliteDbServices($"Data Source={dataSource}");
+
+        services.ConfigureDbContext<RealDbContext>(options => options.UseSeedData());
+
+        return services;
+    }
+
+    /// <summary>
+    /// Usa o banco indicado na conexão, sem o Seed. É a versão dos testes, que nunca abrem o Real.db.
+    /// </summary>
+    public static IServiceCollection AddSqliteDbServices(this IServiceCollection services, string connectionString)
+    {
         services.AddDbContext<RealDbContext>(options =>
             options
-                .UseSqlite($"Data Source={dataSource}", b => b.MigrationsAssembly("Real.EntityFrameworkCore.Sqlite"))
-                .UseSqliteModel()
-                .UseSeedData());
+                .UseSqlite(connectionString, b => b.MigrationsAssembly("Real.EntityFrameworkCore.Sqlite"))
+                .UseSqliteModel());
 
         services.AddScoped<ContasRepositoryInterface, ContasSqliteService>();
         services.AddScoped<ApuracoesRepositoryInterface, ApuracoesSqliteService>();

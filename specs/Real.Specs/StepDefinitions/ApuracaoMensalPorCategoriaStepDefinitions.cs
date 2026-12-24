@@ -122,9 +122,7 @@ public class ApuracaoMensalPorCategoriaStepDefinitions
     [When("eu apurar as finanças por categoria do mês de {string} de {int} em regime de competência")]
     public async Task WhenEuApurarAsFinancasPorCategoriaDoMesEmRegimeDeCompetencia(string mes, int ano)
     {
-        var competencia = new DateOnly(ano, DateTime.ParseExact(mes, "MMMM", null).Month, 1);
-
-        _output = await _apuracoesDriver.ApuraCategoriasDoMes(competencia, RegimeApuracaoEnum.Competencia);
+        _output = await _apuracoesDriver.ApuraCategoriasDoMes(CompetenciaDe(mes, ano), RegimeApuracaoEnum.Competencia);
     }
 
     [Then("a apuração mensal de finanças por categoria deverá ser:")]
@@ -183,5 +181,10 @@ public class ApuracaoMensalPorCategoriaStepDefinitions
         });
 
         dataTable.CompareToSet(_output.Despesas);
+    }
+
+    private static DateOnly CompetenciaDe(string mes, int ano)
+    {
+        return new DateOnly(ano, DateTime.ParseExact(mes, "MMMM", null).Month, 1);
     }
 }

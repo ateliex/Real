@@ -13,9 +13,9 @@ using System.Threading.Tasks;
 namespace Real.Services;
 
 public class CategoriaAppService :
+    ConsultaCategoriasInterface,
     CadastroCategoriaInterface,
-    ExclusaoCategoriaInterface,
-    ConsultaCategoriasInterface
+    ExclusaoCategoriaInterface
 {
     private readonly RealDbContext _db;
     private readonly CategoriasRepositoryInterface _categoriasRepository;

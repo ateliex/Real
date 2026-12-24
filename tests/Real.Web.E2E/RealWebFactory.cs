@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -29,22 +28,6 @@ public class RealWebFactory : WebApplicationFactory<Program>
         UseKestrel(0);
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.UseEnvironment("Development");
-
-        builder.UseSetting("UseLocalDatabase", "true");
-
-        builder.ConfigureTestServices(services =>
-        {
-            services.RemoveAll<IDbContextOptionsConfiguration<RealDbContext>>();
-
-            services.AddDbContext<RealDbContext>(options => options
-                .UseSqlite(ConnectionString)
-                .UseSqliteModel());
-        });
-    }
-
     public Uri Start()
     {
         StartServer();
@@ -58,6 +41,20 @@ public class RealWebFactory : WebApplicationFactory<Program>
         TestData.Adiciona(db);
 
         return ClientOptions.BaseAddress;
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+
+        builder.UseSetting("UseLocalDatabase", "true");
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IDbContextOptionsConfiguration<RealDbContext>>();
+
+            services.AddSqliteDbServices(ConnectionString);
+        });
     }
 
     protected override void Dispose(bool disposing)

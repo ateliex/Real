@@ -15,6 +15,52 @@ public class ApuracoesTests
 
     private static IBrowser _browser = null!;
 
+    [TestMethod]
+    [DataRow("/?Ano=" + TestData.Ano, TestData.Categoria, DisplayName = "Por categoria, no ano")]
+    [DataRow("/Categorias?Competencia=" + TestData.Mes, TestData.Categoria, DisplayName = "Por categoria, no mês")]
+    [DataRow("/Contas?Competencia=" + TestData.Mes, TestData.Conta, DisplayName = "Por conta, no mês")]
+    public async Task Pagina_de_apuracao_abre_sem_erros(string pagina, string textoEsperado)
+    {
+        var aba = await _browser.NewPageAsync();
+
+        var erros = ColetaErros(aba);
+
+        await aba.GotoAsync(new Uri(_endereco, pagina).ToString(), new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
+
+        erros.Should().BeEmpty();
+
+        var conteudo = await aba.InnerTextAsync("main");
+
+        await aba.CloseAsync();
+
+        conteudo.Should().Contain(textoEsperado);
+    }
+
+    private static List<string> ColetaErros(IPage aba)
+    {
+        var erros = new List<string>();
+
+        aba.PageError += (_, erro) => erros.Add($"JavaScript: {erro}");
+
+        aba.Console += (_, mensagem) =>
+        {
+            if (mensagem.Type == "error")
+            {
+                erros.Add($"Console: {mensagem.Text}");
+            }
+        };
+
+        aba.Response += (_, resposta) =>
+        {
+            if (resposta.Status >= 400)
+            {
+                erros.Add($"HTTP {resposta.Status}: {resposta.Url}");
+            }
+        };
+
+        return erros;
+    }
+
     [ClassInitialize]
     public static async Task Abre(TestContext context)
     {
@@ -36,44 +82,5 @@ public class ApuracoesTests
         _playwright.Dispose();
 
         await _web.DisposeAsync();
-    }
-
-    [TestMethod]
-    [DataRow("/?Ano=" + TestData.Ano, TestData.Categoria, DisplayName = "Por categoria, no ano")]
-    [DataRow("/Categorias?Competencia=" + TestData.Mes, TestData.Categoria, DisplayName = "Por categoria, no mês")]
-    [DataRow("/Contas?Competencia=" + TestData.Mes, TestData.Conta, DisplayName = "Por conta, no mês")]
-    public async Task Pagina_de_apuracao_abre_sem_erros(string pagina, string textoEsperado)
-    {
-        var erros = new List<string>();
-
-        var aba = await _browser.NewPageAsync();
-
-        aba.PageError += (_, erro) => erros.Add($"JavaScript: {erro}");
-
-        aba.Console += (_, mensagem) =>
-        {
-            if (mensagem.Type == "error")
-            {
-                erros.Add($"Console: {mensagem.Text}");
-            }
-        };
-
-        aba.Response += (_, resposta) =>
-        {
-            if (resposta.Status >= 400)
-            {
-                erros.Add($"HTTP {resposta.Status}: {resposta.Url}");
-            }
-        };
-
-        await aba.GotoAsync(new Uri(_endereco, pagina).ToString(), new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
-
-        erros.Should().BeEmpty();
-
-        var conteudo = await aba.InnerTextAsync("main");
-
-        await aba.CloseAsync();
-
-        conteudo.Should().Contain(textoEsperado);
     }
 }

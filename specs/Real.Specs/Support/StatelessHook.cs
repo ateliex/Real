@@ -2,10 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Real.Data;
-using Real.Data.Services;
 using Real.Infrastructure;
-using Real.Repositories;
-using Real.Services;
 using Reqnroll.BoDi;
 
 namespace Real.Support;
@@ -18,7 +15,9 @@ public class StatelessHook
 {
     private readonly IObjectContainer _objectContainer;
 
-    private readonly SqliteConnection _connection = new("Data Source=:memory:");
+    private readonly string _connectionString = $"Data Source={Guid.NewGuid()};Mode=Memory;Cache=Shared";
+
+    private readonly SqliteConnection _connection;
 
     private ServiceProvider? _services;
 
@@ -27,39 +26,53 @@ public class StatelessHook
     public StatelessHook(IObjectContainer objectContainer)
     {
         _objectContainer = objectContainer;
+
+        _connection = new SqliteConnection(_connectionString);
     }
 
     [BeforeScenario(Order = 0)]
     public void Monta()
     {
-        // O banco em memória existe enquanto a conexão estiver aberta.
-        _connection.Open();
+        AbreBanco();
+        MontaAplicacao();
+        CriaTabelas();
+        EntregaAosPassos();
+    }
 
+    // O banco em memória existe enquanto houver uma conexão aberta.
+    private void AbreBanco()
+    {
+        _connection.Open();
+    }
+
+    private void MontaAplicacao()
+    {
         var services = new ServiceCollection();
 
-        services.AddDbContext<RealDbContext>(options => options
-            .UseSqlite(_connection, b => b.MigrationsAssembly("Real.EntityFrameworkCore.Sqlite"))
-            .UseSqliteModel());
+        services.AddSqliteDbServices(_connectionString);
 
-        services.AddScoped<ContasRepositoryInterface, ContasSqliteService>();
-        services.AddScoped<ApuracoesRepositoryInterface, ApuracoesSqliteService>();
-        services.AddScoped<CategoriasRepositoryInterface, CategoriasSqliteService>();
-
-        services.AddScoped<FinancasInteligentesProcuder>();
-        services.AddScoped<ApuracaoService>();
-        services.AddScoped<ApuracaoInterface, ApuracoesAppService>();
+        services.AddStatelessServices();
 
         _services = services.BuildServiceProvider();
 
         _scope = _services.CreateScope();
+    }
 
-        var db = _scope.ServiceProvider.GetRequiredService<RealDbContext>();
+    private void CriaTabelas()
+    {
+        Obtem<RealDbContext>().Database.Migrate();
+    }
 
-        db.Database.Migrate();
+    private void EntregaAosPassos()
+    {
+        _objectContainer.RegisterInstanceAs(Obtem<RealDbContext>());
 
-        _objectContainer.RegisterInstanceAs(db);
+        _objectContainer.RegisterInstanceAs(Obtem<ApuracaoInterface>());
+    }
 
-        _objectContainer.RegisterInstanceAs(_scope.ServiceProvider.GetRequiredService<ApuracaoInterface>());
+    private T Obtem<T>() where T : notnull
+    {
+        return _scope!.ServiceProvider.GetRequiredService<T>();
     }
 
     [AfterScenario]

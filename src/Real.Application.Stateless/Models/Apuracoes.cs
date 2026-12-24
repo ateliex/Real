@@ -1,32 +1,12 @@
 ﻿namespace Real.Models;
 
-public interface ConsultaApuracoesInterface
-{
-    Task<ICollection<ApuracaoDataModel>> ConsultaApuracoes();
-    
-    Task<ApuracaoDataModel> ConsultaApuracao(DateOnly competencia);
-}
-
-public class ApuracaoDataModel
-{
-    public DateOnly Competencia { get; set; }
-
-    public StatusApuracaoEnum? StatusId { get; set; }
-
-    public decimal? ValorPorCompetencia { get; set; }
-
-    public decimal? ValorPorData { get; set; }
-
-    public string? Observacao { get; set; }
-}
-
 public interface ApuracaoInterface
 {
-    Task<ApuracaoCategoriasDataModel> ApurarCategoriasPorCompetencia(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
+    Task<ApuracaoCategoriasDataModel> ApurarCategoriasDoAno(int ano, RegimeApuracaoEnum regimeApuracaoId);
 
-    Task<ApuracaoCategoriasDataModel> ApurarCategoriasPorCompetenciaAnual(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
+    Task<ApuracaoCategoriasDataModel> ApurarCategoriasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
 
-    Task<ApuracaoContasDataModel> ApurarContasPorCompetencia(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
+    Task<ApuracaoContasDataModel> ApurarContasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
 }
 
 public class ApuracaoCategoriasDataModel
@@ -95,6 +75,26 @@ public class ApuracaoContaDataModel
     public decimal Valor { get; set; }
 
     public required ICollection<LancamentoDataModel> Lancamentos { get; set; }
+}
+
+public interface ConsultaApuracoesInterface
+{
+    Task<ICollection<ApuracaoDataModel>> ConsultaApuracoes();
+    
+    Task<ApuracaoDataModel> ConsultaApuracao(DateOnly competencia);
+}
+
+public class ApuracaoDataModel
+{
+    public DateOnly Competencia { get; set; }
+
+    public StatusApuracaoEnum? StatusId { get; set; }
+
+    public decimal? ValorPorCompetencia { get; set; }
+
+    public decimal? ValorPorData { get; set; }
+
+    public string? Observacao { get; set; }
 }
 
 public interface ExclusaoApuracaoInterface

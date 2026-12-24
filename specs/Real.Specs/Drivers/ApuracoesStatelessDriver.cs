@@ -14,7 +14,7 @@ public class ApuracoesStatelessDriver
 
     public async Task<ApuracaoMensalOutput> ApuraCategoriasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracao)
     {
-        var apuracao = await _apuracao.ApurarCategoriasPorCompetencia(competencia, regimeApuracao);
+        var apuracao = await _apuracao.ApurarCategoriasDoMes(competencia, regimeApuracao);
 
         return new ApuracaoMensalOutput
         {

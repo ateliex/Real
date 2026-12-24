@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\packages_src\System.Extensions\System.Extensions.csproj" />
     <ProjectReference Include="..\Real.Domain\Real.Domain.csproj" />
   </ItemGroup>
