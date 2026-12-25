@@ -156,6 +156,16 @@ public static partial class SeedData
 
             SeedCenario1(db);
 
+            // As descrições são preenchidas com espaços só para alinhar o arquivo do cenário.
+            foreach (var entry in db.ChangeTracker.Entries())
+            {
+                if (entry.Metadata.FindProperty("Descricao") is not null
+                    && entry.Property("Descricao").CurrentValue is string descricao)
+                {
+                    entry.Property("Descricao").CurrentValue = descricao.TrimEnd();
+                }
+            }
+
             db.SaveChanges();
         });
     }

@@ -11,7 +11,7 @@ using Real.Data;
 namespace Real.Data.Migrations
 {
     [DbContext(typeof(RealDbContext))]
-    [Migration("20261223193024_Initial")]
+    [Migration("20261225164342_Initial")]
     partial class Initial
     {
         /// <inheritdoc />

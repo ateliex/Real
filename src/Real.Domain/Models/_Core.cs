@@ -79,7 +79,7 @@ public abstract class Lancamento : Entity
     public int? Ordem { get; set; }
 
     #region Grupamento
-    
+
     public bool EhGrupo { get; set; }
 
     public Grupo? Grupo { get; set; }
@@ -105,6 +105,7 @@ public class Grupo : Lancamento
 
     public Grupo()
     {
+        TipoRegistroId = TipoRegistroEnum.Misto;
         EhGrupo = true;
     }
 }

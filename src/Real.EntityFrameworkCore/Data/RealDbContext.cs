@@ -62,6 +62,7 @@ public class RealDbContext : DbContext
     public DbSet<Recorrencia> Recorrencias { get; set; }
     public DbSet<Financa> Financas { get; set; }
     public DbSet<Movimento> Movimentos { get; set; }
+    public DbSet<Grupo> Grupos { get; set; }
     public DbSet<Conta> Contas { get; set; }
     public DbSet<Apuracao> Apuracoes { get; set; }
     public DbSet<Categoria> Categorias { get; set; }
