@@ -100,7 +100,17 @@ public class ApuracaoCategoria : ValueObject
 
     public decimal Valor { get; set; }
 
+    public decimal ValorPrevisto => Previsoes.Sum(x => x.ValorPrevisto);
+
+    public decimal ValorRealizado => Financas.Where(x => !x.EhPrevisao).Sum(x => x.Valor);
+
+    public decimal ValorRestante => Previsoes.Sum(x => x.Valor);
+
+    public decimal ValorExcedente => Previsoes.Sum(x => x.ValorExcedente ?? 0);
+
     public ICollection<Financa> Financas { get; set; }
+
+    private IEnumerable<PrevisaoInteligente> Previsoes => Financas.OfType<PrevisaoInteligente>();
 
     protected override IEnumerable<object> GetAtomicValues()
     {

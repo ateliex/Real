@@ -38,6 +38,14 @@ public class ApuracaoCategoriaDataModel
 
     public decimal Valor { get; set; }
 
+    public decimal ValorPrevisto { get; set; }
+
+    public decimal ValorRealizado { get; set; }
+
+    public decimal ValorRestante { get; set; }
+
+    public decimal ValorExcedente { get; set; }
+
     public ICollection<FinancaDataModel> Financas { get; set; }
 }
 

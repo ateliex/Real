@@ -12,32 +12,69 @@ public class ApuracoesStatelessDriver
         _apuracao = apuracao;
     }
 
-    public async Task<ApuracaoMensalOutput> ApuraCategoriasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracao)
+    public async Task<ApuracaoCategoriasOutput> ApuraCategoriasDoAno(int ano, RegimeApuracaoEnum regimeApuracao)
     {
-        var apuracao = await _apuracao.ApurarCategoriasDoMes(competencia, regimeApuracao);
+        return Converte(await _apuracao.ApurarCategoriasDoAno(ano, regimeApuracao));
+    }
 
-        return new ApuracaoMensalOutput
+    public async Task<ApuracaoCategoriasOutput> ApuraCategoriasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracao)
+    {
+        return Converte(await _apuracao.ApurarCategoriasDoMes(competencia, regimeApuracao));
+    }
+
+    public async Task<ApuracaoContasOutput> ApuraContasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracao)
+    {
+        return Converte(await _apuracao.ApurarContasDoMes(competencia, regimeApuracao));
+    }
+
+    private static ApuracaoCategoriasOutput Converte(ApuracaoCategoriasDataModel apuracao)
+    {
+        return new ApuracaoCategoriasOutput
         {
-            ValorReceitas = apuracao.ValorReceitas,
-            ValorDespesas = apuracao.ValorDespesas,
-            ValorSaldo = apuracao.ValorSaldo,
-            ValorSaldoAcumulado = apuracao.ValorAcumuladoAnterior,
-            ValorSaldoTotal = apuracao.ValorAcumulado,
-            Receitas = ComValor(apuracao.Receitas),
-            Despesas = ComValor(apuracao.Despesas)
+            Receitas = apuracao.ValorReceitas,
+            Despesas = apuracao.ValorDespesas,
+            Saldo = apuracao.ValorSaldo,
+            Acumulado = apuracao.ValorAcumuladoAnterior,
+            Total = apuracao.ValorAcumulado,
+            Categorias = apuracao.Receitas.Concat(apuracao.Despesas).Select(Converte).ToList()
         };
     }
 
-    // A apuração traz todas as categorias; os cenários só listam as que têm valor.
-    private static List<ApuracaoCategoriaOutput> ComValor(IEnumerable<ApuracaoCategoriaDataModel> categorias)
+    private static ApuracaoCategoriaOutput Converte(ApuracaoCategoriaDataModel apuracao)
     {
-        return categorias
-            .Where(x => x.Valor != 0)
-            .Select(x => new ApuracaoCategoriaOutput
-            {
-                Nome = x.Categoria.Nome!,
-                Total = x.Valor
-            })
-            .ToList();
+        return new ApuracaoCategoriaOutput
+        {
+            Categoria = apuracao.Categoria.Nome!,
+            Mes = apuracao.Competencia.ToString("MMMM"),
+            Previsto = apuracao.ValorPrevisto,
+            Realizado = apuracao.ValorRealizado,
+            Restante = apuracao.ValorRestante,
+            Excedente = apuracao.ValorExcedente,
+            Valor = apuracao.Valor
+        };
+    }
+
+    private static ApuracaoContasOutput Converte(ApuracaoContasDataModel apuracao)
+    {
+        return new ApuracaoContasOutput
+        {
+            CreditosAReceber = apuracao.ValorCreditosAReceber,
+            CreditosAPagar = apuracao.ValorCreditosAPagar,
+            Saldo = apuracao.ValorSaldo,
+            Debitos = apuracao.ValorDebitos,
+            SaldoComDebitos = apuracao.ValorSaldoComDebitos,
+            Acumulado = apuracao.ValorAcumuladoAnterior,
+            Total = apuracao.ValorAcumulado,
+            Contas = apuracao.CreditosAReceber.Concat(apuracao.CreditosAPagar).Concat(apuracao.Debitos).Select(Converte).ToList()
+        };
+    }
+
+    private static ApuracaoContaOutput Converte(ApuracaoContaDataModel apuracao)
+    {
+        return new ApuracaoContaOutput
+        {
+            Conta = apuracao.Conta.Nome,
+            Valor = apuracao.Valor
+        };
     }
 }

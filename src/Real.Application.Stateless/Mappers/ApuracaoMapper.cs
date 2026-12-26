@@ -27,6 +27,10 @@ public static class ApuracaoMapper
             CategoriaId = apuracaoCategoria.CategoriaId,
             Categoria = apuracaoCategoria.Categoria.ToModel(),
             Valor = apuracaoCategoria.Valor,
+            ValorPrevisto = apuracaoCategoria.ValorPrevisto,
+            ValorRealizado = apuracaoCategoria.ValorRealizado,
+            ValorRestante = apuracaoCategoria.ValorRestante,
+            ValorExcedente = apuracaoCategoria.ValorExcedente,
             Financas = apuracaoCategoria.Financas.Select(f => f.ToModel()).ToList()
         };
     }

@@ -9,47 +9,63 @@ namespace Real.Support;
 
 /// <summary>
 /// Monta a Real.Application.Stateless sem a Web. Cada cenário ganha um banco SQLite novo, só em memória,
-/// e roda sempre no mesmo dia.
+/// e o dia de hoje é o do ScenarioClock.
 /// </summary>
 [Binding]
 public class StatelessHook
 {
-    public static readonly DateTime Hoje = new(2025, 2, 15);
-
     private readonly IObjectContainer _objectContainer;
+
+    private readonly ScenarioClock _clock;
 
     private readonly string _connectionString = $"Data Source={Guid.NewGuid()};Mode=Memory;Cache=Shared";
 
     private readonly SqliteConnection _connection;
 
-    private ServiceProvider? _services;
+    private ServiceProvider? _servicesProvider;
 
-    private IServiceScope? _scope;
+    private IServiceScope? _arrangeScope;
 
-    public StatelessHook(IObjectContainer objectContainer)
+    private IServiceScope? _actScope;
+
+    public StatelessHook(IObjectContainer objectContainer, ScenarioClock clock)
     {
         _objectContainer = objectContainer;
+
+        _clock = clock;
 
         _connection = new SqliteConnection(_connectionString);
     }
 
     [BeforeScenario(Order = 0)]
-    public void Monta()
+    public void SetUp()
     {
-        AbreBanco();
-        MontaAplicacao();
-        CriaTabelas();
-        MantemSoOsIcones();
-        EntregaAosPassos();
+        OpenDatabase();
+        BuildApplication();
+        CreateTables();
+        KeepOnlyIcons();
+        RegisterForSteps();
+    }
+
+    [AfterScenario]
+    public void TearDown()
+    {
+        _actScope?.Dispose();
+
+        _arrangeScope?.Dispose();
+
+        _servicesProvider?.Dispose();
+
+        _connection.Dispose();
     }
 
     // O banco em memória existe enquanto houver uma conexão aberta.
-    private void AbreBanco()
+    private void OpenDatabase()
     {
         _connection.Open();
     }
 
-    private void MontaAplicacao()
+    private void BuildApplication()
     {
         var services = new ServiceCollection();
 
@@ -57,48 +73,41 @@ public class StatelessHook
 
         services.AddStatelessServices();
 
-        services.AddSingleton(new DateTimeSnapshot(() => Hoje));
+        services.AddSingleton(new DateTimeSnapshot(() => _clock.Today));
 
-        _services = services.BuildServiceProvider();
+        _servicesProvider = services.BuildServiceProvider();
 
-        _scope = _services.CreateScope();
+        _arrangeScope = _servicesProvider.CreateScope();
+
+        _actScope = _servicesProvider.CreateScope();
     }
 
     // Parte do modelo, sem passar pelas migrations.
-    private void CriaTabelas()
+    private void CreateTables()
     {
-        Obtem<RealDbContext>().Database.EnsureCreated();
+        Db.Database.EnsureCreated();
     }
 
     // O modelo traz junto as categorias e a conta do Seed; cada cenário cria as suas.
-    private void MantemSoOsIcones()
+    private void KeepOnlyIcons()
     {
-        var db = Obtem<RealDbContext>();
+        Db.Contas.ExecuteDelete();
 
-        db.Contas.ExecuteDelete();
-
-        db.Categorias.ExecuteDelete();
+        Db.Categorias.ExecuteDelete();
     }
 
-    private void EntregaAosPassos()
+    // Os passos gravam num DbContext e a aplicação lê em outro. Com um escopo só, o EF completaria as
+    // consultas com os objetos da memória, e um Include esquecido passaria despercebido.
+    private void RegisterForSteps()
     {
-        _objectContainer.RegisterInstanceAs(Obtem<RealDbContext>());
+        // Para os passos Dado (usando _arrangeScope)
 
-        _objectContainer.RegisterInstanceAs(Obtem<ApuracaoInterface>());
+        _objectContainer.RegisterInstanceAs(Db);
+
+        // Para os passos Quando (usando _actScope)
+
+        _objectContainer.RegisterInstanceAs(_actScope!.ServiceProvider.GetRequiredService<ApuracaoInterface>());
     }
 
-    private T Obtem<T>() where T : notnull
-    {
-        return _scope!.ServiceProvider.GetRequiredService<T>();
-    }
-
-    [AfterScenario]
-    public void Desmonta()
-    {
-        _scope?.Dispose();
-
-        _services?.Dispose();
-
-        _connection.Dispose();
-    }
+    private RealDbContext Db => _arrangeScope!.ServiceProvider.GetRequiredService<RealDbContext>();
 }
