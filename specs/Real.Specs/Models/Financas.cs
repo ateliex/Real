@@ -15,7 +15,7 @@ public class TransacaoData
 
     public required string Conta { get; set; }
 
-    public DateTime Data { get; set; }
+    public DateOnly Data { get; set; }
 }
 
 public class FinancaData
@@ -33,7 +33,7 @@ public class LancamentoData
 {
     public required string Conta { get; set; }
 
-    public DateTime Data { get; set; }
+    public DateOnly Data { get; set; }
 
     public decimal Valor { get; set; }
 }

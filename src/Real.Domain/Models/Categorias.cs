@@ -39,4 +39,19 @@ public class Categoria : Entity
     {
 
     }
+
+    /// <summary>
+    /// Quem diz o tipo é a categoria, e não o sinal: o estorno de uma compra é uma despesa positiva, e por isso devolve
+    /// saldo à previsão. O sinal só decide quando a categoria aceita os dois tipos.
+    /// </summary>
+    [Author("Claude Opus 5.6")]
+    public TipoFinancaEnum ObtemTipoFinanca(decimal valor)
+    {
+        if (AplicaReceita == AplicaDespesa)
+        {
+            return valor > 0 ? TipoFinancaEnum.Receita : TipoFinancaEnum.Despesa;
+        }
+
+        return AplicaReceita ? TipoFinancaEnum.Receita : TipoFinancaEnum.Despesa;
+    }
 }

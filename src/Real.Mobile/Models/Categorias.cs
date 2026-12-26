@@ -214,6 +214,8 @@ public class ApuracaoCategoriaModel : ObservableObject
     public decimal Valor { get; set; }
 
     public ObservableCollection<FinancaPorCategoriaModel> Financas { get; set; } = new ObservableCollection<FinancaPorCategoriaModel>();
+
+    public PrevisaoPorCategoriaModel? Previsao { get; set; }
 }
 
 public class FinancaPorCategoriaModel : ObservableObject
@@ -244,28 +246,39 @@ public class FinancaPorCategoriaModel : ObservableObject
 
     public Guid FinancaId { get; set; }
 
-    public TipoFinancaEnum TipoFinancaId { get; set; }
-
-    public TipoContaEnum ContaTipoId { get; set; }
-
+    /// <summary>
+    /// Contas em que a transação da finança se move, separadas por vírgula.
+    /// </summary>
     public required string ContaNome { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:MM/yyyy}")]
     public DateOnly Competencia { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:dd/MMM}")]
-    public DateTime Data { get; set; }
+    public DateOnly Data { get; set; }
 
     public required string Descricao { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:n}")]
     public decimal Valor { get; set; }
 
+    /// <summary>
+    /// Valor inteiro da finança, quando só uma parte dela conta no mês.
+    /// </summary>
     [DisplayFormat(DataFormatString = "{0:n}")]
-    public decimal? ValorOriginal { get; set; }
+    public decimal? ValorAntesDoRateio { get; set; }
+
+    public string? Rateio => ValorAntesDoRateio is null ? null : $" (rateado de {ValorAntesDoRateio:N2})";
+}
+
+public class PrevisaoPorCategoriaModel
+{
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal ValorPrevisto { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:n}")]
-    public decimal? ValorExcedente { get; set; }
+    public decimal ValorRestante { get; set; }
 
-    public bool EhPrevisao { get; set; }
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal ValorExcedente { get; set; }
 }

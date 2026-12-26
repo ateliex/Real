@@ -5,20 +5,20 @@ namespace Real.Mappers;
 [Author("Claude Opus 5.6")]
 public static class LancamentoMapper
 {
-    public static LancamentoDataModel ToModel(this Lancamento lancamento)
+    public static LancamentoDataModel ToModel(this ApuracaoLancamento apuracaoLancamento)
     {
+        var lancamento = apuracaoLancamento.Lancamento;
+
         return new LancamentoDataModel
         {
             Id = lancamento.Id,
-            TipoLancamentoId = lancamento.TipoLancamentoId,
-            TipoRegistroId = lancamento.TipoRegistroId,
-            ContaId = lancamento.ContaId,
+            TransacaoId = lancamento.TransacaoId,
+            Descricao = lancamento.Descricao ?? lancamento.Transacao.Descricao,
             Data = lancamento.Data,
-            Descricao = lancamento.Descricao,
-            Valor = lancamento.Valor,
-            Nivel = lancamento.Nivel,
-            Ordem = lancamento.Ordem,
-            RecorrenciaId = lancamento.RecorrenciaId
+            Valor = apuracaoLancamento.Valor,
+            ValorOriginal = lancamento.Valor,
+            ContaId = lancamento.ContaId,
+            Conta = lancamento.Conta.ToModel()
         };
     }
 }

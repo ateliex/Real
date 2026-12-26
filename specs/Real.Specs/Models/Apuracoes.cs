@@ -27,6 +27,8 @@ public class ApuracaoCategoriaOutput
 
     public decimal Realizado { get; set; }
 
+    public decimal TransacoesPrevistas { get; set; }
+
     public decimal Restante { get; set; }
 
     public decimal Excedente { get; set; }
@@ -47,6 +49,8 @@ public class ApuracaoContasOutput
     [TableAliases(@"Saldo \+ Débitos")]
     public decimal SaldoComDebitos { get; set; }
 
+    public decimal SemConta { get; set; }
+
     public decimal Acumulado { get; set; }
 
     public decimal Total { get; set; }
@@ -57,6 +61,10 @@ public class ApuracaoContasOutput
 public class ApuracaoContaOutput
 {
     public required string Conta { get; set; }
+
+    public decimal Realizado { get; set; }
+
+    public decimal TransacoesPrevistas { get; set; }
 
     public decimal Valor { get; set; }
 }

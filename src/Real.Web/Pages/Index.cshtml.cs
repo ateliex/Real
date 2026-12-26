@@ -51,9 +51,7 @@ public class IndexModel : PageModel
             Ano = hoje.Year;
         }
 
-        var competencia = new DateOnly(Ano.Value, 1, 1);
-
-        var apuracaoAnualCategorias = await _apuracaoService.ApurarCategoriasPorCompetenciaAnual(competencia, RegimeApuracao);
+        var apuracaoAnualCategorias = await _apuracaoService.ApurarCategoriasDoAno(Ano.Value, RegimeApuracao);
 
         var apuracaoAnualCategoriasModel = await MapFrom(apuracaoAnualCategorias);
 
@@ -281,9 +279,8 @@ public class IndexModel : PageModel
 
             //var valorTotal = apuracoesCategoria.Sum(y => y.Valor);
 
-            var valorTotalAbsoluto = Math.Abs(valorTotal);
-
-            if (Math.Abs(valorTotalAbsoluto) > 0 || ExibirTodasCategorias)
+            // O total do ano pode ser zero com valores nos meses, como na compra estornada em outro mês.
+            if (apuracaoCategoria.Any(x => x.Valor != 0) || ExibirTodasCategorias)
             {
                 //var valorMeta = controleCategoria.Sum(y => y.ValorMeta);
 
@@ -351,18 +348,12 @@ public class IndexModel : PageModel
                     ValorTotal = valorTotal,
                     Financas = apuracaoCategoria.SelectMany(y => y.Financas.Select(x => new FinancaPorCategoriaModel
                     {
-                        FinancaId = x.Id,
-                        TipoFinancaId = x.TipoFinancaId,
-                        ContaTipoId = x.Conta.TipoContaId,
-                        ContaNome = x.Conta.Nome,
-                        Competencia = x.Competencia,
+                        FinancaId = x.Financa.Id,
+                        Competencia = x.Financa.Competencia,
                         Data = x.Data,
-                        Descricao = x.Descricao,
+                        Descricao = x.Financa.Descricao,
                         Valor = x.Valor,
-                        ValorOriginal = (x as PrevisaoInteligente)?.ValorOriginal,
-                        ValorExcedente = (x as PrevisaoInteligente)?.ValorExcedente,
-                        EhPrevisao = x.EhPrevisao,
-                        EhRecorrente = x.RecorrenciaId.HasValue
+                        EhRecorrente = x.Financa.Transacao.RecorrenciaId.HasValue
                     })).ToList()
                 };
 

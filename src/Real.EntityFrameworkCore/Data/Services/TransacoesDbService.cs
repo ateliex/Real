@@ -1,0 +1,72 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Real.Models;
+using Real.Repositories;
+
+namespace Real.Data.Services;
+
+/// <summary>
+/// Vale para o SQLite e para o SQL Server.
+/// </summary>
+public class TransacoesDbService : TransacoesRepositoryInterface
+{
+    private readonly RealDbContext _db;
+
+    public TransacoesDbService(RealDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<ICollection<Transacao>> ConsultaTransacoes(DateOnly inicio, DateOnly fim, RegimeApuracaoEnum regimeApuracaoId)
+    {
+        var query = _db.Transacoes
+            .Include(x => x.Financas).ThenInclude(x => x.Categoria)
+            .Include(x => x.Lancamentos).ThenInclude(x => x.Conta)
+            .AsSplitQuery();
+
+        query = regimeApuracaoId switch
+        {
+            RegimeApuracaoEnum.Competencia => query.Where(x => x.Financas.Any(y => y.Competencia >= inicio && y.Competencia < fim)),
+            RegimeApuracaoEnum.Caixa => query.Where(x => x.Lancamentos.Any(y => y.Data >= inicio && y.Data < fim)),
+            _ => throw new NotImplementedException()
+        };
+
+        return await query.ToListAsync();
+    }
+
+    public async Task<decimal> ObtemValorDasFinancasAntesDe(DateOnly mes, RegimeApuracaoEnum regimeApuracaoId)
+    {
+        return regimeApuracaoId switch
+        {
+            RegimeApuracaoEnum.Competencia => await FinancasAntesDe(mes).SumAsync(x => x.Valor),
+            RegimeApuracaoEnum.Caixa => await LancamentosAntesDe(mes).Where(x => x.Transacao.Financas.Any()).SumAsync(x => x.Valor),
+            _ => throw new NotImplementedException()
+        };
+    }
+
+    public async Task<decimal> ObtemValorDosLancamentosAntesDe(DateOnly mes, RegimeApuracaoEnum regimeApuracaoId)
+    {
+        return regimeApuracaoId switch
+        {
+            RegimeApuracaoEnum.Competencia => await FinancasAntesDe(mes).Where(x => x.Transacao.Lancamentos.Any()).SumAsync(x => x.Valor),
+            RegimeApuracaoEnum.Caixa => await LancamentosAntesDe(mes).SumAsync(x => x.Valor),
+            _ => throw new NotImplementedException()
+        };
+    }
+
+    public async Task Adiciona(Transacao transacao)
+    {
+        _db.Transacoes.Add(transacao);
+
+        await _db.SaveChangesAsync();
+    }
+
+    private IQueryable<Financa> FinancasAntesDe(DateOnly mes)
+    {
+        return _db.Financas.Where(x => x.Competencia < mes);
+    }
+
+    private IQueryable<Lancamento> LancamentosAntesDe(DateOnly mes)
+    {
+        return _db.Lancamentos.Where(x => x.Data < mes);
+    }
+}

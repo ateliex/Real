@@ -15,43 +15,36 @@ public enum TipoFinancaEnum
     Despesa
 }
 
-public class Financa : Lancamento
+/// <summary>
+/// Diz o que foi comprado ou recebido e a que mês pertence. Quando e em qual conta, quem diz é o lançamento.
+/// </summary>
+[Author("Claude Opus 5.6")]
+public class Financa : Entity
 {
-    public TipoFinancaEnum TipoFinancaId { get; set; }
+    public Guid Id { get; set; }
 
-    public DateOnly Competencia { get; set; }
-
-    public Categoria Categoria { get; set; }
-
-    public string? CategoriaId { get; set; }
-
-    public bool EhPrevisao { get; set; }
-
-    public virtual ICollection<Movimento> Movimentos { get; set; } = new HashSet<Movimento>();
-
-    public Financa()
-        : this(TipoRegistroEnum.Misto)
-    {
-
-    }
-
-    public Financa(TipoRegistroEnum tipoRegistroId)
-    {
-        TipoLancamentoId = TipoLancamentoEnum.Financa;
-
-        TipoRegistroId = tipoRegistroId;
-    }
+    public required string Descricao { get; set; }
 
     /// <summary>
-    /// Mês em que a finança é apurada: o da competência ou, em regime de caixa, o da data.
+    /// Mês a que a finança pertence, sempre no dia 1.
     /// </summary>
-    [Author("Claude Opus 5.6")]
-    public DateOnly ObtemMes(TipoRegistroEnum tipoRegistroId)
+    public required DateOnly Competencia
     {
-        return tipoRegistroId.HasFlag(TipoRegistroEnum.DeCompetencia)
-            ? new DateOnly(Competencia.Year, Competencia.Month, 1)
-            : new DateOnly(Data.Year, Data.Month, 1);
+        get;
+        set => field = new DateOnly(value.Year, value.Month, 1);
     }
+
+    public required decimal Valor { get; set; }
+
+    public required TipoFinancaEnum TipoFinancaId { get; set; }
+
+    public Categoria Categoria { get; set; } = null!;
+
+    public required string CategoriaId { get; set; }
+
+    public Transacao Transacao { get; set; } = null!;
+
+    public Guid TransacaoId { get; set; }
 }
 
 //public class FinancaAvulsa : Financa

@@ -12,7 +12,7 @@ public static class DomainModule
     public static IServiceCollection AddDomainServices(this IServiceCollection services)
     {
         services.AddScoped<ApuracaoService>();
-        services.AddScoped<FinancasInteligentesProcuder>();
+        services.AddScoped<RegistroService>();
         services.AddSingleton(new DateTimeSnapshot(() => DateTime.Now));
 
         return services;

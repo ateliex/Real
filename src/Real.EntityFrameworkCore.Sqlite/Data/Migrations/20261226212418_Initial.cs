@@ -94,6 +94,29 @@ namespace Real.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Previsoes",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Mes = table.Column<DateOnly>(type: "TEXT", nullable: false),
+                    Valor = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
+                    TipoFinancaId = table.Column<int>(type: "INTEGER", nullable: false),
+                    CategoriaId = table.Column<string>(type: "TEXT", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Previsoes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Previsoes_Categorias_CategoriaId",
+                        column: x => x.CategoriaId,
+                        principalTable: "Categorias",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Recorrencias",
                 columns: table => new
                 {
@@ -127,31 +150,69 @@ namespace Real.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Transacoes",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Descricao = table.Column<string>(type: "TEXT", nullable: false),
+                    Data = table.Column<DateOnly>(type: "TEXT", nullable: false),
+                    RecorrenciaId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Transacoes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Transacoes_Recorrencias_RecorrenciaId",
+                        column: x => x.RecorrenciaId,
+                        principalTable: "Recorrencias",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Financas",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Descricao = table.Column<string>(type: "TEXT", nullable: false),
+                    Competencia = table.Column<DateOnly>(type: "TEXT", nullable: false),
+                    Valor = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
+                    TipoFinancaId = table.Column<int>(type: "INTEGER", nullable: false),
+                    CategoriaId = table.Column<string>(type: "TEXT", nullable: false),
+                    TransacaoId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Financas", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Financas_Categorias_CategoriaId",
+                        column: x => x.CategoriaId,
+                        principalTable: "Categorias",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Financas_Transacoes_TransacaoId",
+                        column: x => x.TransacaoId,
+                        principalTable: "Transacoes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Lancamentos",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    TipoLancamentoId = table.Column<int>(type: "INTEGER", nullable: false),
-                    TipoRegistroId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ContaId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Data = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Descricao = table.Column<string>(type: "TEXT", nullable: false),
-                    TransacaoId = table.Column<string>(type: "TEXT", nullable: true),
-                    Transacao = table.Column<string>(type: "TEXT", nullable: true),
+                    Descricao = table.Column<string>(type: "TEXT", nullable: true),
+                    Data = table.Column<DateOnly>(type: "TEXT", nullable: false),
                     Valor = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Nivel = table.Column<int>(type: "INTEGER", nullable: false),
-                    Ordem = table.Column<int>(type: "INTEGER", nullable: true),
-                    EhGrupo = table.Column<bool>(type: "INTEGER", nullable: false),
-                    GrupoId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    EhRecorrente = table.Column<bool>(type: "INTEGER", nullable: false),
-                    RecorrenciaId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Discriminator = table.Column<string>(type: "TEXT", maxLength: 13, nullable: false),
-                    TipoFinancaId = table.Column<int>(type: "INTEGER", nullable: true),
-                    Competencia = table.Column<DateOnly>(type: "TEXT", nullable: true),
-                    CategoriaId = table.Column<string>(type: "TEXT", nullable: true),
-                    EhPrevisao = table.Column<bool>(type: "INTEGER", nullable: true),
-                    FinancaId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Numero = table.Column<int>(type: "INTEGER", nullable: true),
+                    ContaId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    TransacaoId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ExtratoId = table.Column<string>(type: "TEXT", nullable: true),
+                    ExtratoDescricao = table.Column<string>(type: "TEXT", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
                     Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
                 },
@@ -159,30 +220,17 @@ namespace Real.Data.Migrations
                 {
                     table.PrimaryKey("PK_Lancamentos", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Lancamentos_Categorias_CategoriaId",
-                        column: x => x.CategoriaId,
-                        principalTable: "Categorias",
-                        principalColumn: "Id");
-                    table.ForeignKey(
                         name: "FK_Lancamentos_Contas_ContaId",
                         column: x => x.ContaId,
                         principalTable: "Contas",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Lancamentos_Lancamentos_FinancaId",
-                        column: x => x.FinancaId,
-                        principalTable: "Lancamentos",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Lancamentos_Lancamentos_GrupoId",
-                        column: x => x.GrupoId,
-                        principalTable: "Lancamentos",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Lancamentos_Recorrencias_RecorrenciaId",
-                        column: x => x.RecorrenciaId,
-                        principalTable: "Recorrencias",
-                        principalColumn: "Id");
+                        name: "FK_Lancamentos_Transacoes_TransacaoId",
+                        column: x => x.TransacaoId,
+                        principalTable: "Transacoes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.InsertData(
@@ -321,9 +369,14 @@ namespace Real.Data.Migrations
                 column: "IconId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Lancamentos_CategoriaId",
-                table: "Lancamentos",
+                name: "IX_Financas_CategoriaId",
+                table: "Financas",
                 column: "CategoriaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Financas_TransacaoId",
+                table: "Financas",
+                column: "TransacaoId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Lancamentos_ContaId",
@@ -331,19 +384,15 @@ namespace Real.Data.Migrations
                 column: "ContaId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Lancamentos_FinancaId",
+                name: "IX_Lancamentos_TransacaoId",
                 table: "Lancamentos",
-                column: "FinancaId");
+                column: "TransacaoId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Lancamentos_GrupoId",
-                table: "Lancamentos",
-                column: "GrupoId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Lancamentos_RecorrenciaId",
-                table: "Lancamentos",
-                column: "RecorrenciaId");
+                name: "IX_Previsoes_CategoriaId_Mes",
+                table: "Previsoes",
+                columns: new[] { "CategoriaId", "Mes" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Recorrencias_CategoriaId",
@@ -354,6 +403,11 @@ namespace Real.Data.Migrations
                 name: "IX_Recorrencias_ContaId",
                 table: "Recorrencias",
                 column: "ContaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Transacoes_RecorrenciaId",
+                table: "Transacoes",
+                column: "RecorrenciaId");
         }
 
         /// <inheritdoc />
@@ -363,7 +417,16 @@ namespace Real.Data.Migrations
                 name: "Apuracoes");
 
             migrationBuilder.DropTable(
+                name: "Financas");
+
+            migrationBuilder.DropTable(
                 name: "Lancamentos");
+
+            migrationBuilder.DropTable(
+                name: "Previsoes");
+
+            migrationBuilder.DropTable(
+                name: "Transacoes");
 
             migrationBuilder.DropTable(
                 name: "Recorrencias");

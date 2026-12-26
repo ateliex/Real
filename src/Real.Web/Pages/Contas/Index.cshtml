@@ -159,6 +159,17 @@
                 <li class="list-group-item d-flex justify-content-between align-items-start">
                     <div class="ms-2 me-auto">
                         <div class="fw-bold text-secondary">
+                            @Html.DisplayNameFor(model => model.Apuracao.ValorSemContaTotal)
+                        </div>
+                    </div>
+                    <span class="text-@(Model.Apuracao.ValorSemContaTotal < 0 ? "danger" : "primary") ValorSemConta">
+                        @Html.DisplayFor(model => Model.Apuracao.ValorSemContaTotal)
+                    </span>
+                    &nbsp;(+)
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div class="ms-2 me-auto">
+                        <div class="fw-bold text-secondary">
                             @Html.DisplayNameFor(model => model.Apuracao.ValorAcumuladoAnterior)
                         </div>
                     </div>
@@ -514,132 +525,41 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @{
-                        var lancamentosNivel0 = lancamentos.Where(x => x.Nivel == 0);
-                    }
-                    @foreach (var lancamento in lancamentosNivel0)
+                    @foreach (var lancamento in lancamentos)
                     {
                         <tr>
                             <td class="fixed">@Html.DisplayFor(model => lancamento.Data)</td>
                             <td>
-                                @if (lancamento.CategoriaNome != null)
+                                @if (lancamento.Categorias.Count == 1)
                                 {
-                                    <span class="badge text-bg-secondary">
-                                        <i class="bi bi-@(lancamento.CategoriaBiIcon)"></i>
-                                        @lancamento.CategoriaNome
-                                    </span>
-                                    @if (isDebug)
-                                    {
-                                        <span class="badge text-bg-light">@Html.DisplayFor(model => lancamento.Competencia)</span>
-                                    }
+                                    RenderSelos(lancamento.Categorias.Single());
                                 }
                                 @if (!isCompacto)
                                 {
-                                    @lancamento.Descricao
-                                    @if (lancamento.EhPrevisao == true)
-                                    {
-                                        <i class="bi bi-stars"></i>
-                                    }
-                                    @if (lancamento.EhRecorrente)
-                                    {
-                                        <i class="bi bi-arrow-repeat"></i>
-                                    }
-                                    @if (lancamento.ValorOriginal != null)
-                                    {
-                                        <span class="badge text-bg-light">@Html.DisplayFor(model => lancamento.ValorOriginal)</span>
-                                    }
+                                    RenderDescricao(lancamento);
                                 }
                             </td>
-                            @if (lancamento.EhPrevisao)
-                            {
-                                if (lancamento.TipoFinancaId == TipoFinancaEnum.Despesa)
-                                {
-                                    if (lancamento.ValorExcedente == null)
-                                    {
-                                        <td class="text-end fixed">
-                                            @Html.DisplayFor(model => lancamento.Valor)
-                                            <i class="bi bi-hourglass"></i>
-                                        </td>
-                                    }
-                                    else if (lancamento.ValorExcedente > 0)
-                                    {
-                                        <td class="text-end text-danger fw-bold fixed">
-                                            (+@Html.DisplayFor(model => lancamento.ValorExcedente))
-                                            <i class="bi bi-exclamation-circle"></i>
-                                        </td>
-                                    }
-                                    else
-                                    {
-                                        <td class="text-end text-success fw-bold fixed">
-                                            (@Html.DisplayFor(model => lancamento.ValorExcedente))
-                                            <i class="bi bi-check-circle"></i>
-                                        </td>
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                <td class="text-end fixed">
-                                    @Html.DisplayFor(model => lancamento.Valor)
-                                    <i class="bi bi-dot"></i>
-                                </td>
-                            }
+                            <td class="text-end fixed">
+                                @Html.DisplayFor(model => lancamento.Valor)
+                                <i class="bi bi-dot"></i>
+                            </td>
                         </tr>
                         @if (isCompacto)
                         {
                             <tr>
                                 <td colspan="3" class="text-overflow-ellipsis">
-                                    @lancamento.Descricao
-                                    @if (lancamento.EhPrevisao)
-                                    {
-                                        <i class="bi bi-stars"></i>
-                                    }
-                                    @if (lancamento.EhRecorrente)
-                                    {
-                                        <i class="bi bi-arrow-repeat"></i>
-                                    }
-                                    @if (lancamento.ValorOriginal != null)
-                                    {
-                                        <span class="badge text-bg-light">@Html.DisplayFor(model => lancamento.ValorOriginal)</span>
+                                    @{
+                                        RenderDescricao(lancamento);
                                     }
                                 </td>
                             </tr>
                         }
-                        @if (lancamento.CategoriaNome == null)
+                        @if (lancamento.Categorias.Count > 1)
                         {
-                            var lancamentosNivel1 = lancamentos.Where(x => x.LancamentoPaiId == lancamento.LancamentoId);
-                            <tr>
-                                <td colspan="3">
-                                    <table class="table table-striped mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th class="data">Dia</th>
-                                                <th>Descrição</th>
-                                                <th class="text-end valor">Valor</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var lancamentoNivel1 in lancamentosNivel1)
-                                            {
-                                                <tr>
-                                                    <td>@Html.DisplayFor(model => lancamentoNivel1.Data)</td>
-                                                    <td>
-                                                        @if (lancamentoNivel1.CategoriaNome != null)
-                                                        {
-                                                            <span class="badge text-bg-secondary">
-                                                                <i class="bi bi-@(lancamentoNivel1.CategoriaBiIcon)"></i>
-                                                                @lancamentoNivel1.CategoriaNome
-                                                            </span>
-                                                        }
-                                                        @lancamentoNivel1.Descricao
-                                                    </td>
-                                                    <td class="text-end">@Html.DisplayFor(model => lancamentoNivel1.Valor)</td>
-                                                </tr>
-                                            }
-                                        </tbody>
-                                    </table>
-                                </td>
-                            </tr>
+                            @foreach (var categoria in lancamento.Categorias)
+                            {
+                                RenderSublinha(categoria);
+                            }
                         }
                     }
                 </tbody>
@@ -648,136 +568,47 @@
         </div>
     }
 
-    private void Render(ICollection<LancamentoPorContaModel> lancamentos, int i, string subtleColor)
+    private void RenderSelos(CategoriaPorLancamentoModel categoria)
     {
-        @if (lancamentos.Count > 0)
+        @* Em competência, o mês seria sempre o da página. *@
+        @if (Model.RegimeApuracao == RegimeApuracaoEnum.Caixa)
         {
-            <tr>
-                <td class="px-1" colspan="5">
-                    <div class="accordion accordion-@($"{subtleColor}") mx-0">
-                        <div class="accordion-item border-@($"{subtleColor}")-subtle">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapse@($"{i}")" aria-expanded="true" aria-controls="panelsStayOpen-collapse@($"{i}")">
-                                    Detalhes
-                                </button>
-                            </h2>
-                            <div id="panelsStayOpen-collapse@($"{i}")" class="accordion-collapse collapse show">
-                                <div class="accordion-body">
-                                    <table class="table table-striped mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th class="data">Dia</th>
-                                                <th>Descrição</th>
-                                                <th class="text-end valor">Valor</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @{
-                                                var lancamentosNivel0 = lancamentos.Where(x => x.Nivel == 0);
-                                            }
-                                            @foreach (var lancamento in lancamentosNivel0)
-                                            {
-                                                <tr>
-                                                    <td>@Html.DisplayFor(model => lancamento.Data)</td>
-                                                    <td>
-                                                        @if (lancamento.CategoriaNome != null)
-                                                        {
-                                                            <span class="badge text-bg-secondary">@lancamento.CategoriaNome</span>
-                                                        }
-                                                        @lancamento.Descricao
-                                                        @if (lancamento.EhPrevisao)
-                                                        {
-                                                            <i class="bi bi-stars"></i>
-                                                        }
-                                                        @if (lancamento.ValorOriginal != null)
-                                                        {
-                                                            <span class="badge text-bg-light">@Html.DisplayFor(model => lancamento.ValorOriginal)</span>
-                                                        }
-                                                    </td>
-                                                    @if (lancamento.EhPrevisao)
-                                                    {
-                                                        if (lancamento.TipoFinancaId == TipoFinancaEnum.Despesa)
-                                                        {
-                                                            if (lancamento.ValorExcedente == null)
-                                                            {
-                                                                <td class="text-end">
-                                                                    @Html.DisplayFor(model => lancamento.Valor)
-                                                                    <i class="bi bi-hourglass"></i>
-                                                                </td>
-                                                            }
-                                                            else if (lancamento.ValorExcedente > 0)
-                                                            {
-                                                                <td class="text-end text-danger fw-bold">
-                                                                    (+@Html.DisplayFor(model => lancamento.ValorExcedente))
-                                                                    <i class="bi bi-exclamation-circle"></i>
-                                                                </td>
-                                                            }
-                                                            else
-                                                            {
-                                                                <td class="text-end text-success fw-bold">
-                                                                    (@Html.DisplayFor(model => lancamento.ValorExcedente))
-                                                                    <i class="bi bi-check-circle"></i>
-                                                                </td>
-                                                            }
-                                                        }
-                                                    }
-                                                    else
-                                                    {
-                                                        <td class="text-end">
-                                                            @Html.DisplayFor(model => lancamento.Valor)
-                                                            <i class="bi bi-dot"></i>
-                                                        </td>
-                                                    }
-                                                </tr>
-                                                @if (lancamento.CategoriaNome == null)
-                                                {
-                                                    var lancamentosNivel1 = lancamentos.Where(x => x.LancamentoPaiId == lancamento.LancamentoId);
-                                                    <tr>
-                                                        <td colspan="3">
-                                                            <table class="table table-striped mb-0">
-                                                                <thead>
-                                                                    <tr>
-                                                                        <th class="data">Dia</th>
-                                                                        <th>Descrição</th>
-                                                                        <th class="text-end valor">Valor</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    @foreach (var lancamentoNivel1 in lancamentosNivel1)
-                                                                    {
-                                                                        <tr>
-                                                                            <td>@Html.DisplayFor(model => lancamentoNivel1.Data)</td>
-                                                                            <td>
-                                                                                @if (lancamentoNivel1.CategoriaNome != null)
-                                                                                {
-                                                                                    <span class="badge text-bg-secondary">@lancamentoNivel1.CategoriaNome</span>
-                                                                                }
-                                                                                @lancamentoNivel1.Descricao
-                                                                            </td>
-                                                                            <td class="text-end">@Html.DisplayFor(model => lancamentoNivel1.Valor)</td>
-                                                                        </tr>
-                                                                    }
-                                                                </tbody>
-                                                            </table>
-                                                        </td>
-                                                    </tr>
-                                                }
-                                            }
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </td>
-            </tr>
+            <span class="badge text-bg-light">@Html.DisplayFor(model => categoria.Competencia)</span>
         }
-        else
+        <span class="badge text-bg-secondary">
+            <i class="bi bi-@(categoria.BiIcon)"></i>
+            @categoria.Nome
+        </span>
+    }
+
+    private void RenderDescricao(LancamentoPorContaModel lancamento)
+    {
+        @lancamento.Descricao
+        @if (lancamento.EhRecorrente)
         {
-            <tr>
-                <td colspan="5"></td>
-            </tr>
+            <i class="bi bi-arrow-repeat"></i>
         }
+        @if (lancamento.ValorAntesDoRateio != null)
+        {
+            <span class="badge text-bg-light">rateado de @Html.DisplayFor(model => lancamento.ValorAntesDoRateio)</span>
+        }
+    }
+
+    private void RenderSublinha(CategoriaPorLancamentoModel categoria)
+    {
+        <tr class="Sublinha">
+            <td class="fixed"></td>
+            <td class="ps-4">
+                <i class="bi bi-arrow-return-right text-secondary"></i>
+                @{
+                    RenderSelos(categoria);
+                }
+            </td>
+            <td class="text-end text-secondary fixed">
+                @Html.DisplayFor(model => categoria.Valor)
+                <i class="bi bi-dot"></i>
+            </td>
+        </tr>
     }
 }
 

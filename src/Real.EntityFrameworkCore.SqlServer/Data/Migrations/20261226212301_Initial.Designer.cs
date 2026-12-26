@@ -2,6 +2,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Real.Data;
@@ -11,72 +12,77 @@ using Real.Data;
 namespace Real.Data.Migrations
 {
     [DbContext(typeof(RealDbContext))]
-    [Migration("20261225164342_Initial")]
+    [Migration("20261226212301_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.1");
+            modelBuilder
+                .HasDefaultSchema("dbo")
+                .HasAnnotation("ProductVersion", "10.0.1")
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
+
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("Real.Models.Apuracao", b =>
                 {
                     b.Property<DateOnly>("Competencia")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("date");
 
                     b.Property<string>("Observacao")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("StatusId")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("ValorPorCompetencia")
                         .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("ValorPorData")
                         .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Competencia");
 
-                    b.ToTable("Apuracoes");
+                    b.ToTable("Apuracoes", "dbo");
                 });
 
             modelBuilder.Entity("Real.Models.Categoria", b =>
                 {
                     b.Property<string>("Id")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<bool>("AplicaDespesa")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("bit");
 
                     b.Property<bool>("AplicaReceita")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("bit");
 
                     b.Property<bool?>("Ativa")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("bit");
 
                     b.Property<string>("CategoriaPaiId")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("IconId")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Nome")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Ordem")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("BLOB");
+                        .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
@@ -84,7 +90,7 @@ namespace Real.Data.Migrations
 
                     b.HasIndex("IconId");
 
-                    b.ToTable("Categorias");
+                    b.ToTable("Categorias", "dbo");
 
                     b.HasData(
                         new
@@ -807,35 +813,35 @@ namespace Real.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("Ativa")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Nome")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Ordem")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<string>("Pessoa")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TipoContaId")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("BLOB");
+                        .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Contas");
+                    b.ToTable("Contas", "dbo");
 
                     b.HasData(
                         new
@@ -848,34 +854,78 @@ namespace Real.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Real.Models.Icon", b =>
+            modelBuilder.Entity("Real.Models.Financa", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("BiClass")
+                    b.Property<string>("CategoriaId")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("BiUnicode")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<DateOnly>("Competencia")
+                        .HasColumnType("date");
 
-                    b.Property<string>("FaClass")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("FaUnicode")
+                    b.Property<string>("Descricao")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("TipoFinancaId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TransacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Icons");
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("TransacaoId");
+
+                    b.ToTable("Financas", "dbo");
+                });
+
+            modelBuilder.Entity("Real.Models.Icon", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("BiClass")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BiUnicode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FaClass")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FaUnicode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Icons", "dbo");
 
                     b.HasData(
                         new
@@ -1217,121 +1267,126 @@ namespace Real.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("ContaId")
-                        .HasColumnType("TEXT");
+                    b.Property<Guid>("ContaId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("Data")
-                        .HasColumnType("TEXT");
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
 
                     b.Property<string>("Descricao")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("TEXT");
+                    b.Property<string>("ExtratoDescricao")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("EhGrupo")
-                        .HasColumnType("INTEGER");
+                    b.Property<string>("ExtratoId")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("EhRecorrente")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<Guid?>("GrupoId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Nivel")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("Ordem")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<Guid?>("RecorrenciaId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("TipoLancamentoId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("TipoRegistroId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Transacao")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("TransacaoId")
-                        .HasColumnType("TEXT");
+                    b.Property<Guid>("TransacaoId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Valor")
                         .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("BLOB");
+                        .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ContaId");
 
-                    b.HasIndex("GrupoId");
+                    b.HasIndex("TransacaoId");
 
-                    b.ToTable("Lancamentos");
+                    b.ToTable("Lancamentos", "dbo");
+                });
 
-                    b.HasDiscriminator().HasValue("Lancamento");
+            modelBuilder.Entity("Real.Models.Previsao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
-                    b.UseTphMappingStrategy();
+                    b.Property<string>("CategoriaId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("Mes")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TipoFinancaId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId", "Mes")
+                        .IsUnique();
+
+                    b.ToTable("Previsoes", "dbo");
                 });
 
             modelBuilder.Entity("Real.Models.Recorrencia", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CategoriaId")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateOnly>("Competencia")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("date");
 
                     b.Property<Guid?>("ContaId")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Data")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Descricao")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Nivel")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<int?>("Ordem")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<int>("Quantidade")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<int>("TipoFinancaId")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<int>("TipoLancamentoId")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<int>("TipoRecorrenciaId")
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("int");
 
                     b.Property<decimal>("Valor")
                         .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -1339,56 +1394,38 @@ namespace Real.Data.Migrations
 
                     b.HasIndex("ContaId");
 
-                    b.ToTable("Recorrencias");
+                    b.ToTable("Recorrencias", "dbo");
                 });
 
-            modelBuilder.Entity("Real.Models.Financa", b =>
+            modelBuilder.Entity("Real.Models.Transacao", b =>
                 {
-                    b.HasBaseType("Real.Models.Lancamento");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("CategoriaId")
-                        .HasColumnType("TEXT");
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("datetime2");
 
-                    b.Property<DateOnly>("Competencia")
-                        .HasColumnType("TEXT");
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
 
-                    b.Property<bool>("EhPrevisao")
-                        .HasColumnType("INTEGER");
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("TipoFinancaId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid?>("RecorrenciaId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.HasIndex("CategoriaId");
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("RecorrenciaId");
 
-                    b.HasDiscriminator().HasValue("Financa");
-                });
-
-            modelBuilder.Entity("Real.Models.Grupo", b =>
-                {
-                    b.HasBaseType("Real.Models.Lancamento");
-
-                    b.HasIndex("RecorrenciaId");
-
-                    b.HasDiscriminator().HasValue("Grupo");
-                });
-
-            modelBuilder.Entity("Real.Models.Movimento", b =>
-                {
-                    b.HasBaseType("Real.Models.Lancamento");
-
-                    b.Property<Guid?>("FinancaId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Numero")
-                        .HasColumnType("INTEGER");
-
-                    b.HasIndex("FinancaId");
-
-                    b.HasIndex("RecorrenciaId");
-
-                    b.HasDiscriminator().HasValue("Movimento");
+                    b.ToTable("Transacoes", "dbo");
                 });
 
             modelBuilder.Entity("Real.Models.Categoria", b =>
@@ -1407,19 +1444,53 @@ namespace Real.Data.Migrations
                     b.Navigation("Icon");
                 });
 
+            modelBuilder.Entity("Real.Models.Financa", b =>
+                {
+                    b.HasOne("Real.Models.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Real.Models.Transacao", "Transacao")
+                        .WithMany("Financas")
+                        .HasForeignKey("TransacaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
+
+                    b.Navigation("Transacao");
+                });
+
             modelBuilder.Entity("Real.Models.Lancamento", b =>
                 {
                     b.HasOne("Real.Models.Conta", "Conta")
-                        .WithMany("Lancamentos")
-                        .HasForeignKey("ContaId");
+                        .WithMany()
+                        .HasForeignKey("ContaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.HasOne("Real.Models.Grupo", "Grupo")
+                    b.HasOne("Real.Models.Transacao", "Transacao")
                         .WithMany("Lancamentos")
-                        .HasForeignKey("GrupoId");
+                        .HasForeignKey("TransacaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Conta");
 
-                    b.Navigation("Grupo");
+                    b.Navigation("Transacao");
+                });
+
+            modelBuilder.Entity("Real.Models.Previsao", b =>
+                {
+                    b.HasOne("Real.Models.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
                 });
 
             modelBuilder.Entity("Real.Models.Recorrencia", b =>
@@ -1437,48 +1508,13 @@ namespace Real.Data.Migrations
                     b.Navigation("Conta");
                 });
 
-            modelBuilder.Entity("Real.Models.Financa", b =>
+            modelBuilder.Entity("Real.Models.Transacao", b =>
                 {
-                    b.HasOne("Real.Models.Categoria", "Categoria")
-                        .WithMany()
-                        .HasForeignKey("CategoriaId");
-
                     b.HasOne("Real.Models.Recorrencia", "Recorrencia")
                         .WithMany("Repeticoes")
                         .HasForeignKey("RecorrenciaId");
 
-                    b.Navigation("Categoria");
-
                     b.Navigation("Recorrencia");
-                });
-
-            modelBuilder.Entity("Real.Models.Grupo", b =>
-                {
-                    b.HasOne("Real.Models.Recorrencia", "Recorrencia")
-                        .WithMany()
-                        .HasForeignKey("RecorrenciaId");
-
-                    b.Navigation("Recorrencia");
-                });
-
-            modelBuilder.Entity("Real.Models.Movimento", b =>
-                {
-                    b.HasOne("Real.Models.Financa", "Financa")
-                        .WithMany("Movimentos")
-                        .HasForeignKey("FinancaId");
-
-                    b.HasOne("Real.Models.Recorrencia", "Recorrencia")
-                        .WithMany()
-                        .HasForeignKey("RecorrenciaId");
-
-                    b.Navigation("Financa");
-
-                    b.Navigation("Recorrencia");
-                });
-
-            modelBuilder.Entity("Real.Models.Conta", b =>
-                {
-                    b.Navigation("Lancamentos");
                 });
 
             modelBuilder.Entity("Real.Models.Recorrencia", b =>
@@ -1486,13 +1522,10 @@ namespace Real.Data.Migrations
                     b.Navigation("Repeticoes");
                 });
 
-            modelBuilder.Entity("Real.Models.Financa", b =>
+            modelBuilder.Entity("Real.Models.Transacao", b =>
                 {
-                    b.Navigation("Movimentos");
-                });
+                    b.Navigation("Financas");
 
-            modelBuilder.Entity("Real.Models.Grupo", b =>
-                {
                     b.Navigation("Lancamentos");
                 });
 #pragma warning restore 612, 618

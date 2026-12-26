@@ -21,8 +21,10 @@ public static class SqlServerDbModule
             options
                 .UseSqlServer(connectionString, b => b.MigrationsAssembly("Real.EntityFrameworkCore.SqlServer"))
                 .UseSqlServerModel()
-                .UseSeedData());
+                .UseSeedData(configuration.GetSeedMode()));
 
+        services.AddScoped<TransacoesRepositoryInterface, TransacoesDbService>();
+        services.AddScoped<PrevisoesRepositoryInterface, PrevisoesDbService>();
         services.AddScoped<ContasRepositoryInterface, ContasSqlServerService>();
         services.AddScoped<ApuracoesRepositoryInterface, ApuracoesSqlServerService>();
         services.AddScoped<CategoriasRepositoryInterface, CategoriasSqlServerService>();

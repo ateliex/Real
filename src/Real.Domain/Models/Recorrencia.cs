@@ -6,6 +6,16 @@ using System.Threading.Tasks;
 
 namespace Real.Models;
 
+public enum TipoLancamentoEnum
+{
+    Financa,
+    Boleto,
+    FinancaComum,
+    PrevisaoIndeterminada,
+    PrevisaoInteligente,
+    PagamentoFatura
+}
+
 public enum TipoRecorrenciaEnum
 {
     Mensal = 1,
@@ -63,7 +73,7 @@ public class Recorrencia
 
     public int Quantidade { get; set; }
 
-    public virtual ICollection<Financa> Repeticoes { get; set; }
+    public virtual ICollection<Transacao> Repeticoes { get; set; }
 }
 
 //public class FinancaRecorr : Financa

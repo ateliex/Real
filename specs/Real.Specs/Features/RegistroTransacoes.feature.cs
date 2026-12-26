@@ -120,29 +120,29 @@ namespace Real.Features
         {
 #line 7
 #line hidden
-            global::Reqnroll.Table table108 = new global::Reqnroll.Table(new string[] {
+            global::Reqnroll.Table table125 = new global::Reqnroll.Table(new string[] {
                         "Nome",
                         "Tipo"});
-            table108.AddRow(new string[] {
+            table125.AddRow(new string[] {
                         "Mercado",
                         "Despesa"});
-            table108.AddRow(new string[] {
+            table125.AddRow(new string[] {
                         "Roupa",
                         "Despesa"});
 #line 8
- await testRunner.GivenAsync("que existem as seguintes categorias:", ((string)(null)), table108, "Dado ");
+ await testRunner.GivenAsync("que existem as seguintes categorias:", ((string)(null)), table125, "Dado ");
 #line hidden
-            global::Reqnroll.Table table109 = new global::Reqnroll.Table(new string[] {
+            global::Reqnroll.Table table126 = new global::Reqnroll.Table(new string[] {
                         "Nome",
                         "Tipo"});
-            table109.AddRow(new string[] {
+            table126.AddRow(new string[] {
                         "Carteira",
                         "Débito"});
-            table109.AddRow(new string[] {
+            table126.AddRow(new string[] {
                         "Cartão",
                         "Crédito a pagar"});
 #line 12
- await testRunner.AndAsync("que existem as seguintes contas:", ((string)(null)), table109, "E ");
+ await testRunner.AndAsync("que existem as seguintes contas:", ((string)(null)), table126, "E ");
 #line hidden
         }
         
@@ -154,17 +154,15 @@ namespace Real.Features
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Somas iguais")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Somas iguais")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Registro de Transações")]
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.IgnoreAttribute()]
         public async global::System.Threading.Tasks.Task SomasIguais()
         {
-            string[] tagsOfScenario = new string[] {
-                    "ignore"};
+            string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Somas iguais", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("A soma das finanças é igual à soma dos lançamentos", null, tagsOfRule);
-#line 20
+#line 19
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -177,43 +175,43 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 7
 await this.FeatureBackgroundAsync();
 #line hidden
-                global::Reqnroll.Table table110 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table127 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor"});
-                table110.AddRow(new string[] {
+                table127.AddRow(new string[] {
                             "Comida",
                             "Mercado",
                             "02/2025",
                             "-80,00"});
-                table110.AddRow(new string[] {
+                table127.AddRow(new string[] {
                             "Camiseta",
                             "Roupa",
                             "02/2025",
                             "-40,00"});
-#line 21
- await testRunner.GivenAsync("que vou registrar a transação \'Compra no atacado\' com as seguintes finanças:", ((string)(null)), table110, "Dado ");
+#line 20
+ await testRunner.GivenAsync("que vou registrar a transação \'Compra no atacado\' com as seguintes finanças:", ((string)(null)), table127, "Dado ");
 #line hidden
-                global::Reqnroll.Table table111 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table128 = new global::Reqnroll.Table(new string[] {
                             "Conta",
                             "Data",
                             "Valor"});
-                table111.AddRow(new string[] {
+                table128.AddRow(new string[] {
                             "Cartão",
                             "10/03/2025",
                             "-60,00"});
-                table111.AddRow(new string[] {
+                table128.AddRow(new string[] {
                             "Cartão",
                             "10/04/2025",
                             "-60,00"});
-#line 25
- await testRunner.AndAsync("que a transação \'Compra no atacado\' tem os seguintes lançamentos:", ((string)(null)), table111, "E ");
+#line 24
+ await testRunner.AndAsync("que a transação \'Compra no atacado\' tem os seguintes lançamentos:", ((string)(null)), table128, "E ");
 #line hidden
-#line 29
+#line 28
  await testRunner.WhenAsync("eu registrar a transação \'Compra no atacado\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-#line 30
+#line 29
  await testRunner.ThenAsync("a transação deverá ser aceita", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
             }
@@ -223,17 +221,15 @@ await this.FeatureBackgroundAsync();
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Somas diferentes")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Somas diferentes")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Registro de Transações")]
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.IgnoreAttribute()]
         public async global::System.Threading.Tasks.Task SomasDiferentes()
         {
-            string[] tagsOfScenario = new string[] {
-                    "ignore"};
+            string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "1";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Somas diferentes", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("A soma das finanças é igual à soma dos lançamentos", null, tagsOfRule);
-#line 33
+#line 31
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -246,39 +242,39 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 7
 await this.FeatureBackgroundAsync();
 #line hidden
-                global::Reqnroll.Table table112 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table129 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor"});
-                table112.AddRow(new string[] {
+                table129.AddRow(new string[] {
                             "Comida",
                             "Mercado",
                             "02/2025",
                             "-80,00"});
-                table112.AddRow(new string[] {
+                table129.AddRow(new string[] {
                             "Camiseta",
                             "Roupa",
                             "02/2025",
                             "-40,00"});
-#line 34
- await testRunner.GivenAsync("que vou registrar a transação \'Compra no atacado\' com as seguintes finanças:", ((string)(null)), table112, "Dado ");
+#line 32
+ await testRunner.GivenAsync("que vou registrar a transação \'Compra no atacado\' com as seguintes finanças:", ((string)(null)), table129, "Dado ");
 #line hidden
-                global::Reqnroll.Table table113 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table130 = new global::Reqnroll.Table(new string[] {
                             "Conta",
                             "Data",
                             "Valor"});
-                table113.AddRow(new string[] {
+                table130.AddRow(new string[] {
                             "Cartão",
                             "10/03/2025",
                             "-110,00"});
-#line 38
- await testRunner.AndAsync("que a transação \'Compra no atacado\' tem os seguintes lançamentos:", ((string)(null)), table113, "E ");
+#line 36
+ await testRunner.AndAsync("que a transação \'Compra no atacado\' tem os seguintes lançamentos:", ((string)(null)), table130, "E ");
 #line hidden
-#line 41
+#line 39
  await testRunner.WhenAsync("eu registrar a transação \'Compra no atacado\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-#line 42
+#line 40
  await testRunner.ThenAsync("a transação deverá ser recusada, porque as finanças somam -120,00 e os lançamento" +
                         "s, -110,00", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
@@ -289,17 +285,15 @@ await this.FeatureBackgroundAsync();
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Compra com desconto no caixa")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Compra com desconto no caixa")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Registro de Transações")]
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.IgnoreAttribute()]
         public async global::System.Threading.Tasks.Task CompraComDescontoNoCaixa()
         {
-            string[] tagsOfScenario = new string[] {
-                    "ignore"};
+            string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "2";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Compra com desconto no caixa", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("O lançamento vale o que está na conta; a diferença vira uma finança", null, tagsOfRule);
-#line 47
+#line 44
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -312,39 +306,39 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 7
 await this.FeatureBackgroundAsync();
 #line hidden
-                global::Reqnroll.Table table114 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table131 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor"});
-                table114.AddRow(new string[] {
+                table131.AddRow(new string[] {
                             "Comida",
                             "Mercado",
                             "02/2025",
                             "-200,00"});
-                table114.AddRow(new string[] {
+                table131.AddRow(new string[] {
                             "Desconto",
                             "Mercado",
                             "02/2025",
                             "10,00"});
-#line 48
- await testRunner.GivenAsync("que vou registrar a transação \'Compra do mês\' com as seguintes finanças:", ((string)(null)), table114, "Dado ");
+#line 45
+ await testRunner.GivenAsync("que vou registrar a transação \'Compra do mês\' com as seguintes finanças:", ((string)(null)), table131, "Dado ");
 #line hidden
-                global::Reqnroll.Table table115 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table132 = new global::Reqnroll.Table(new string[] {
                             "Conta",
                             "Data",
                             "Valor"});
-                table115.AddRow(new string[] {
+                table132.AddRow(new string[] {
                             "Carteira",
                             "10/02/2025",
                             "-190,00"});
-#line 52
- await testRunner.AndAsync("que a transação \'Compra do mês\' tem os seguintes lançamentos:", ((string)(null)), table115, "E ");
+#line 49
+ await testRunner.AndAsync("que a transação \'Compra do mês\' tem os seguintes lançamentos:", ((string)(null)), table132, "E ");
 #line hidden
-#line 55
+#line 52
  await testRunner.WhenAsync("eu registrar a transação \'Compra do mês\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-#line 56
+#line 53
  await testRunner.ThenAsync("a transação deverá ser aceita", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
             }
@@ -354,17 +348,15 @@ await this.FeatureBackgroundAsync();
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Pagamento da fatura só com a linha do banco")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Pagamento da fatura só com a linha do banco")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Registro de Transações")]
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.IgnoreAttribute()]
         public async global::System.Threading.Tasks.Task PagamentoDaFaturaSoComALinhaDoBanco()
         {
-            string[] tagsOfScenario = new string[] {
-                    "ignore"};
+            string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "3";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Pagamento da fatura só com a linha do banco", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Sem finanças, os lançamentos somam zero", null, tagsOfRule);
-#line 61
+#line 57
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -377,19 +369,19 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 7
 await this.FeatureBackgroundAsync();
 #line hidden
-                global::Reqnroll.Table table116 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table133 = new global::Reqnroll.Table(new string[] {
                             "Conta",
                             "Data",
                             "Valor"});
-                table116.AddRow(new string[] {
+                table133.AddRow(new string[] {
                             "Carteira",
                             "10/03/2025",
                             "-130,00"});
-#line 62
+#line 58
  await testRunner.WhenAsync("eu registrar a transação \'Pagamento da fatura\' sem finanças e com os seguintes la" +
-                        "nçamentos:", ((string)(null)), table116, "Quando ");
+                        "nçamentos:", ((string)(null)), table133, "Quando ");
 #line hidden
-#line 65
+#line 61
  await testRunner.ThenAsync("a transação deverá ser recusada, porque as finanças somam 0,00 e os lançamentos, " +
                         "-130,00", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden

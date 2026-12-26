@@ -47,12 +47,15 @@ public class ApuracaoCategoriaDataModel
     public decimal ValorRealizado { get; set; }
 
     [Author("Claude Opus 5.6")]
+    public decimal ValorTransacoesPrevistas { get; set; }
+
+    [Author("Claude Opus 5.6")]
     public decimal ValorRestante { get; set; }
 
     [Author("Claude Opus 5.6")]
     public decimal ValorExcedente { get; set; }
 
-    public ICollection<FinancaDataModel> Financas { get; set; }
+    public required ICollection<FinancaDataModel> Financas { get; set; }
 }
 
 [Author("Claude Opus 5.6")]
@@ -70,6 +73,8 @@ public class ApuracaoContasDataModel
 
     public decimal ValorSaldoComDebitos { get; set; }
 
+    public decimal ValorSemConta { get; set; }
+
     public decimal ValorAcumuladoAnterior { get; set; }
 
     public decimal ValorAcumulado { get; set; }
@@ -79,6 +84,11 @@ public class ApuracaoContasDataModel
     public required ICollection<ApuracaoContaDataModel> CreditosAPagar { get; set; }
 
     public required ICollection<ApuracaoContaDataModel> Debitos { get; set; }
+
+    /// <summary>
+    /// Categorias em que ainda resta previsão.
+    /// </summary>
+    public required ICollection<ApuracaoCategoriaDataModel> SemConta { get; set; }
 }
 
 [Author("Claude Opus 5.6")]
@@ -89,6 +99,10 @@ public class ApuracaoContaDataModel
     public Guid ContaId { get; set; }
 
     public decimal Valor { get; set; }
+
+    public decimal ValorRealizado { get; set; }
+
+    public decimal ValorTransacoesPrevistas { get; set; }
 
     public required ICollection<LancamentoDataModel> Lancamentos { get; set; }
 }

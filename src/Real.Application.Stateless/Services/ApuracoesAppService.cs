@@ -34,14 +34,14 @@ public class ApuracoesAppService :
     [Author("Claude Opus 5.6")]
     public async Task<ApuracaoCategoriasDataModel> ApurarCategoriasDoAno(int ano, RegimeApuracaoEnum regimeApuracaoId)
     {
-        var apuracaoCategorias = await _apuracaoService.ApurarCategoriasPorCompetenciaAnual(new DateOnly(ano, 1, 1), regimeApuracaoId);
+        var apuracaoCategorias = await _apuracaoService.ApurarCategoriasDoAno(ano, regimeApuracaoId);
 
         return apuracaoCategorias.ToModel();
     }
 
     public async Task<ApuracaoCategoriasDataModel> ApurarCategoriasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId)
     {
-        var apuracaoCategorias = await _apuracaoService.ApurarCategoriasPorCompetencia(competencia, regimeApuracaoId);
+        var apuracaoCategorias = await _apuracaoService.ApurarCategoriasDoMes(competencia, regimeApuracaoId);
 
         return apuracaoCategorias.ToModel();
     }
@@ -49,7 +49,7 @@ public class ApuracoesAppService :
     [Author("Claude Opus 5.6")]
     public async Task<ApuracaoContasDataModel> ApurarContasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId)
     {
-        var apuracaoContas = await _apuracaoService.ApurarContasPorCompetencia(competencia, regimeApuracaoId);
+        var apuracaoContas = await _apuracaoService.ApurarContasDoMes(competencia, regimeApuracaoId);
 
         return apuracaoContas.ToModel();
     }

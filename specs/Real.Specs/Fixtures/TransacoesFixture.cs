@@ -13,8 +13,7 @@ public class TransacoesFixture
 
     private readonly ContasFixture _contasFixture;
 
-    // Enquanto o domínio não tem a transação, ela é só um nome com as suas finanças.
-    private readonly Dictionary<string, ICollection<Financa>> _transacoes = [];
+    private readonly Dictionary<string, Transacao> _transacoes = [];
 
     public TransacoesFixture(RealDbContext db, CategoriasFixture categoriasFixture, ContasFixture contasFixture)
     {
@@ -27,77 +26,58 @@ public class TransacoesFixture
 
     public void AdicionaTransacoes(IEnumerable<TransacaoData> transacoes)
     {
-        _db.AddRange(transacoes.Select(x =>
+        _db.AddRange(transacoes.Select(x => new Transacao
         {
-            var financa = CriaFinanca(x.Descricao, x.Categoria, x.Competencia, x.Valor);
-
-            financa.ContaId = _contasFixture.ObtemConta(x.Conta).Id;
-            financa.Data = x.Data;
-
-            return financa;
+            Descricao = x.Descricao,
+            Data = x.Data,
+            Financas = [CriaFinanca(x.Descricao, x.Categoria, x.Competencia, x.Valor)],
+            Lancamentos = [CriaLancamento(x.Conta, x.Data, x.Valor)]
         }));
 
         _db.SaveChanges();
     }
 
-    public void AdicionaTransacao(string transacao, IEnumerable<FinancaData> financas)
+    public void AdicionaTransacao(string transacao, DateOnly data, IEnumerable<FinancaData> financas)
     {
-        _transacoes.Add(transacao, financas.Select(x => CriaFinanca(x.Descricao, x.Categoria, x.Competencia, x.Valor)).ToList());
+        PreparaTransacao(transacao, data, financas);
 
-        _db.AddRange(_transacoes[transacao]);
+        _db.Add(ObtemTransacao(transacao));
 
         _db.SaveChanges();
     }
 
+    // Só em memória, à espera do passo que registra.
+    public void PreparaTransacao(string transacao, DateOnly data, IEnumerable<FinancaData> financas)
+    {
+        _transacoes.Add(transacao, new Transacao
+        {
+            Descricao = transacao,
+            Data = data,
+            Financas = financas.Select(x => CriaFinanca(x.Descricao, x.Categoria, x.Competencia, x.Valor)).ToList()
+        });
+    }
+
+    // A transação só preparada não está no DbContext, e o SaveChanges não a grava.
     public void AdicionaLancamentos(string transacao, IEnumerable<LancamentoData> lancamentos)
     {
-        var financas = FinancasDe(transacao);
-
-        LigaAoPrimeiroLancamento(financas, lancamentos.First());
-
-        // Com um lançamento só, a própria finança faz o papel dele.
-        if (financas.Count == 0 || lancamentos.Count() > 1)
+        foreach (var lancamento in lancamentos)
         {
-            AdicionaMovimentos(transacao, financas, lancamentos);
+            ObtemTransacao(transacao).Lancamentos.Add(CriaLancamento(lancamento.Conta, lancamento.Data, lancamento.Valor));
         }
 
         _db.SaveChanges();
     }
 
-    // A finança guarda uma conta só: fica com a do primeiro lançamento.
-    private void LigaAoPrimeiroLancamento(ICollection<Financa> financas, LancamentoData lancamento)
+    public Transacao ObtemTransacao(string transacao)
     {
-        foreach (var financa in financas)
-        {
-            financa.ContaId = _contasFixture.ObtemConta(lancamento.Conta).Id;
-            financa.Data = lancamento.Data;
-        }
+        return _transacoes.TryGetValue(transacao, out var encontrada)
+            ? encontrada
+            : throw new ArgumentException($"O cenário não tem a transação '{transacao}'.");
     }
 
-    private void AdicionaMovimentos(string descricao, ICollection<Financa> financas, IEnumerable<LancamentoData> lancamentos)
+    public bool EstaGravada(string transacao)
     {
-        if (financas.Count > 1)
-        {
-            throw new NotSupportedException("O domínio ainda não guarda várias finanças com vários lançamentos.");
-        }
-
-        var financa = financas.SingleOrDefault();
-
-        if (financa is not null)
-        {
-            financa.TipoRegistroId = TipoRegistroEnum.DeCompetencia;
-        }
-
-        _db.AddRange(lancamentos.Select((x, i) => new Movimento
-        {
-            Id = Guid.NewGuid(),
-            Numero = i + 1,
-            Descricao = descricao,
-            FinancaId = financa?.Id,
-            ContaId = _contasFixture.ObtemConta(x.Conta).Id,
-            Data = x.Data,
-            Valor = x.Valor
-        }));
+        return _db.Transacoes.Any(x => x.Descricao == transacao);
     }
 
     private Financa CriaFinanca(string descricao, string nomeCategoria, DateOnly competencia, decimal valor)
@@ -106,19 +86,21 @@ public class TransacoesFixture
 
         return new Financa
         {
-            Id = Guid.NewGuid(),
             Descricao = descricao,
-            CategoriaId = categoria.Id,
-            TipoFinancaId = categoria.AplicaReceita ? TipoFinancaEnum.Receita : TipoFinancaEnum.Despesa,
             Competencia = competencia,
-            Valor = valor
+            Valor = valor,
+            TipoFinancaId = categoria.AplicaReceita ? TipoFinancaEnum.Receita : TipoFinancaEnum.Despesa,
+            CategoriaId = categoria.Id!
         };
     }
 
-    private ICollection<Financa> FinancasDe(string transacao)
+    private Lancamento CriaLancamento(string nomeConta, DateOnly data, decimal valor)
     {
-        return _transacoes.TryGetValue(transacao, out var financas)
-            ? financas
-            : throw new ArgumentException($"O cenário não tem a transação '{transacao}'.");
+        return new Lancamento
+        {
+            Data = data,
+            Valor = valor,
+            ContaId = _contasFixture.ObtemConta(nomeConta).Id
+        };
     }
 }

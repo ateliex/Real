@@ -18,7 +18,6 @@ Cenário de Fundo:
 
 Regra: Sem previsão na categoria, a transação prevista entra pelo próprio valor
 
-@ignore
 Cenário: Salário no fim do mês
 	Dado que hoje é 15/02/2025
 	E que existem as seguintes transações:
@@ -31,7 +30,6 @@ Cenário: Salário no fim do mês
 
 Regra: Com previsão na categoria, ela consome a previsão antes de ser realizada
 
-@ignore
 Esquema do Cenário: Aluguel no fim do mês
 	Dado que hoje é <hoje>
 	E que existem as seguintes previsões:
@@ -55,7 +53,6 @@ Esquema do Cenário: Aluguel no fim do mês
 
 Regra: Cada conta mostra o que já se moveu e o que ainda vai se mover
 
-@ignore
 Cenário: Conserto pago e aluguel a pagar
 	Dado que hoje é 15/02/2025
 	E que existem as seguintes transações:
@@ -70,7 +67,6 @@ Cenário: Conserto pago e aluguel a pagar
 
 Regra: Em competência vale a data da transação; em caixa, a do lançamento
 
-@ignore
 Esquema do Cenário: Compra no cartão que ainda vai vencer
 	Dado que hoje é 15/02/2025
 	E que existe a transação 'Compra do mês', de 05/02/2025, com as seguintes finanças:

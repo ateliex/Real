@@ -23,6 +23,7 @@ public class CategoriasSqliteService : CategoriasRepositoryInterface
     public async Task<ICollection<Categoria>> ObtemCategorias()
     {
         var categorias = await _db.Categorias
+            .Include(x => x.Icon)
             .ToListAsync();
 
         return categorias;

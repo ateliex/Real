@@ -13,13 +13,16 @@ public static class SqliteDbModule
 {
     public static IServiceCollection AddSqliteDbServices(this IServiceCollection services, IConfiguration configuration)
     {
+        var seedMode = configuration.GetSeedMode();
+
         var appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 
-        var dataSource = Path.Combine(appDataPath, "Real.db");
+        // A demonstração tem um banco só dela, para não se misturar com os dados do usuário.
+        var dataSource = Path.Combine(appDataPath, seedMode == SeedMode.Cenario1 ? "Real.Demo.db" : "Real.db");
 
         services.AddSqliteDbServices($"Data Source={dataSource}");
 
-        services.ConfigureDbContext<RealDbContext>(options => options.UseSeedData());
+        services.ConfigureDbContext<RealDbContext>(options => options.UseSeedData(seedMode));
 
         return services;
     }
@@ -34,6 +37,8 @@ public static class SqliteDbModule
                 .UseSqlite(connectionString, b => b.MigrationsAssembly("Real.EntityFrameworkCore.Sqlite"))
                 .UseSqliteModel());
 
+        services.AddScoped<TransacoesRepositoryInterface, TransacoesDbService>();
+        services.AddScoped<PrevisoesRepositoryInterface, PrevisoesDbService>();
         services.AddScoped<ContasRepositoryInterface, ContasSqliteService>();
         services.AddScoped<ApuracoesRepositoryInterface, ApuracoesSqliteService>();
         services.AddScoped<CategoriasRepositoryInterface, CategoriasSqliteService>();

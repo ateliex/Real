@@ -58,6 +58,8 @@ public class CategoriaApuradaModel
     public decimal Valor { get; set; }
 
     public ICollection<FinancaPorCategoriaModel> Financas { get; set; } = new HashSet<FinancaPorCategoriaModel>();
+
+    public PrevisaoPorCategoriaModel? Previsao { get; set; }
 }
 
 public class ApuracaoAnualFinancasPorCategoriaModel
@@ -306,30 +308,54 @@ public class FinancaPorCategoriaModel
 {
     public Guid FinancaId { get; set; }
 
-    public TipoFinancaEnum TipoFinancaId { get; set; }
-
-    public TipoContaEnum ContaTipoId { get; set; }
-
-    public required string ContaNome { get; set; }
-
     [DisplayFormat(DataFormatString = "{0:MM/yyyy}")]
     public DateOnly Competencia { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:dd/MMM}")]
-    public DateTime Data { get; set; }
+    public DateOnly Data { get; set; }
 
     public required string Descricao { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:n}")]
     public decimal Valor { get; set; }
 
+    /// <summary>
+    /// Valor inteiro da finança, quando só uma parte dela conta no mês.
+    /// </summary>
     [DisplayFormat(DataFormatString = "{0:n}")]
-    public decimal? ValorOriginal { get; set; }
-
-    [DisplayFormat(DataFormatString = "{0:n}")]
-    public decimal? ValorExcedente { get; set; }
-
-    public bool EhPrevisao { get; set; }
+    public decimal? ValorAntesDoRateio { get; set; }
 
     public bool EhRecorrente { get; set; }
+
+    /// <summary>
+    /// Quanto da finança passou por cada conta.
+    /// </summary>
+    public ICollection<ContaPorFinancaModel> Contas { get; set; } = new HashSet<ContaPorFinancaModel>();
+}
+
+public class ContaPorFinancaModel
+{
+    public required string Nome { get; set; }
+
+    public TipoContaEnum TipoContaId { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal Valor { get; set; }
+}
+
+public class PrevisaoPorCategoriaModel
+{
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal ValorPrevisto { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal ValorRestante { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal ValorExcedente { get; set; }
+
+    /// <summary>
+    /// Gastou até o previsto ou recebeu pelo menos o previsto.
+    /// </summary>
+    public bool EstaDentroPrevisto { get; set; }
 }

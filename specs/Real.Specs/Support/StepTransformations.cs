@@ -17,4 +17,16 @@ public class StepTransformations
     {
         return regime == "caixa" ? RegimeApuracaoEnum.Caixa : RegimeApuracaoEnum.Competencia;
     }
+
+    [StepArgumentTransformation(@"(\d{2})/(\d{4})", Name = "competencia")]
+    public static DateOnly ToCompetencia(int month, int year)
+    {
+        return new DateOnly(year, month, 1);
+    }
+
+    [StepArgumentTransformation("(.+)", Name = "motivo")]
+    public static string ToMotivo(string motivo)
+    {
+        return motivo;
+    }
 }

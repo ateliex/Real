@@ -106,7 +106,14 @@ public class StatelessHook
 
         // Para os passos Quando (usando _actScope)
 
-        _objectContainer.RegisterInstanceAs(_actScope!.ServiceProvider.GetRequiredService<ApuracaoInterface>());
+        RegisterFromApplication<ApuracaoInterface>();
+        RegisterFromApplication<RegistroTransacaoInterface>();
+        RegisterFromApplication<RegistroPrevisaoInterface>();
+    }
+
+    private void RegisterFromApplication<T>() where T : class
+    {
+        _objectContainer.RegisterInstanceAs(_actScope!.ServiceProvider.GetRequiredService<T>());
     }
 
     private RealDbContext Db => _arrangeScope!.ServiceProvider.GetRequiredService<RealDbContext>();

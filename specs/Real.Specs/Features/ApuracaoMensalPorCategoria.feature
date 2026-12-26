@@ -125,7 +125,6 @@ Esquema do Cenário: Compra em três parcelas
 
 Regra: Em caixa, cada parcela entra no mês em que é paga
 
-@ignore
 Esquema do Cenário: Três parcelas em meses seguidos
 	Dado que existe a transação 'Casaco' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor   |
@@ -151,7 +150,6 @@ Regra: Em caixa, cada parcela é dividida entre os itens da compra
 A divisão é proporcional ao valor de cada item e feita sobre o total já pago, descontando o que já foi dividido.
 O centavo que sobra vai para o item mais caro.
 
-@ignore
 Esquema do Cenário: Compra com três itens em duas parcelas
 	Dado que existe a transação 'Compra no atacado' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor  |
@@ -175,7 +173,29 @@ Esquema do Cenário: Compra com três itens em duas parcelas
 		| março |
 		| abril |
 
-@ignore
+Esquema do Cenário: Compra com estorno no mês seguinte
+	Dado que existe a transação 'Compra no atacado' com as seguintes finanças:
+		| Descrição           | Categoria | Competência | Valor   |
+		| Comida              | Mercado   | 02/2025     | -100,00 |
+		| Camiseta            | Roupa     | 02/2025     | -90,00  |
+		| Estorno da camiseta | Roupa     | 02/2025     | 90,00   |
+	E que a transação 'Compra no atacado' tem os seguintes lançamentos:
+		| Conta  | Data       | Valor   |
+		| Cartão | 10/03/2025 | -190,00 |
+		| Cartão | 10/04/2025 | 90,00   |
+	Quando eu apurar <mês> de 2025 por categoria, em regime de caixa
+	Então a apuração de cada categoria deverá ser:
+		| Categoria | Valor     |
+		| Salário   | 0,00      |
+		| Mercado   | <mercado> |
+		| Refeição  | 0,00      |
+		| Roupa     | <roupa>   |
+
+	Exemplos:
+		| mês   | mercado | roupa  |
+		| março | -100,00 | -90,00 |
+		| abril | 0,00    | 90,00  |
+
 Esquema do Cenário: Compra que não se divide em centavos exatos
 	Dado que existe a transação 'Compra no atacado' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor  |
@@ -198,7 +218,6 @@ Esquema do Cenário: Compra que não se divide em centavos exatos
 		| março | -39,98  | -10,02 |
 		| abril | -39,97  | -10,03 |
 
-@ignore
 Esquema do Cenário: Item barato numa compra em doze parcelas
 	Dado que existe a transação 'Compra no atacado' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor   |

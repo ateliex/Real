@@ -19,7 +19,10 @@ public class ApuracoesTests
     [DataRow("/?Ano=" + TestData.Ano, TestData.Categoria, DisplayName = "Por categoria, no ano")]
     [DataRow("/Categorias?Competencia=" + TestData.Mes, TestData.Categoria, DisplayName = "Por categoria, no mês")]
     [DataRow("/Contas?Competencia=" + TestData.Mes, TestData.Conta, DisplayName = "Por conta, no mês")]
-    public async Task Pagina_de_apuracao_abre_sem_erros(string pagina, string textoEsperado)
+    [DataRow("/Categorias?ModoVisualizacao=Lista&RegimeApuracao=Caixa&Competencia=" + TestData.Mes, TestData.Categoria, DisplayName = "Por categoria, no mês, em lista")]
+    [DataRow("/Contas?ModoVisualizacao=Lista&Competencia=" + TestData.Mes, TestData.Conta, DisplayName = "Por conta, no mês, em lista")]
+    [DataRow("/Contas?Competencia=" + TestData.Mes, "Sem Conta", DisplayName = "Por conta, com o que resta das previsões")]
+    public async Task Deve_abrir_as_paginas_de_apuracao_sem_erros(string pagina, string textoEsperado)
     {
         var aba = await _browser.NewPageAsync();
 
@@ -34,6 +37,127 @@ public class ApuracoesTests
         await aba.CloseAsync();
 
         conteudo.Should().Contain(textoEsperado);
+    }
+
+    [TestMethod]
+    public async Task Deve_mostrar_uma_sublinha_para_cada_categoria_do_lancamento()
+    {
+        var sublinhas = await ObtemSublinhas("/Contas?ModoVisualizacao=Lista&RegimeApuracao=Caixa&Competencia=" + TestData.Mes);
+
+        sublinhas.Should().BeEquivalentTo(
+            $"01/{TestData.Ano} {TestData.Categoria} -50,01",
+            $"01/{TestData.Ano} {TestData.OutraCategoria} -11,72");
+    }
+
+    [TestMethod]
+    public async Task Deve_mostrar_uma_sublinha_para_cada_conta_da_financa()
+    {
+        var sublinhas = await ObtemSublinhas("/Categorias?ModoVisualizacao=Lista&RegimeApuracao=Competencia&Competencia=" + TestData.Mes);
+
+        sublinhas.Should().BeEquivalentTo(
+            $"{TestData.Conta} -50,01",
+            $"{TestData.OutraConta} -49,99",
+            $"{TestData.OutraConta} -11,73",
+            $"{TestData.Conta} -11,72");
+    }
+
+    [TestMethod]
+    public async Task Deve_mostrar_em_caixa_so_a_conta_de_cada_pagamento()
+    {
+        var aba = await _browser.NewPageAsync();
+
+        await aba.GotoAsync(new Uri(_endereco, "/Categorias?ModoVisualizacao=Lista&RegimeApuracao=Caixa&Competencia=" + TestData.Mes).ToString());
+
+        var conteudo = await aba.TextContentAsync("main");
+
+        await aba.CloseAsync();
+
+        conteudo.Should().Contain(TestData.Conta).And.NotContain(TestData.OutraConta);
+    }
+
+    [TestMethod]
+    public async Task Deve_mostrar_em_caixa_a_categoria_que_estourou_antes_de_ser_paga()
+    {
+        var aba = await _browser.NewPageAsync();
+
+        await aba.GotoAsync(new Uri(_endereco, "/Categorias?ModoVisualizacao=Lista&RegimeApuracao=Caixa&Competencia=" + TestData.Mes).ToString());
+
+        var conteudo = await aba.TextContentAsync("main");
+
+        await aba.CloseAsync();
+
+        conteudo.Should().Contain(TestData.CategoriaEstourada).And.Contain("(+30,00)");
+    }
+
+    [TestMethod]
+    [DataRow("Competencia")]
+    [DataRow("Caixa")]
+    public async Task Deve_mostrar_no_ano_a_categoria_que_teve_a_compra_estornada_em_outro_mes(string regime)
+    {
+        var linhas = await ObtemTextos($"/?Ano={TestData.Ano}&RegimeApuracao={regime}", "tbody tr");
+
+        linhas.Should().Contain($"{TestData.CategoriaEstornada} 0,00 0,00 0,00 0,00 -80,00 80,00 0,00 0,00 0,00 0,00 0,00 0,00 0,00");
+    }
+
+    [TestMethod]
+    [DataRow("/Categorias")]
+    [DataRow("/Contas")]
+    public async Task Deve_mostrar_em_caixa_o_mes_de_competencia_de_cada_financa(string pagina)
+    {
+        var selos = await ObtemSelos($"{pagina}?ModoVisualizacao=Lista&RegimeApuracao=Caixa&Competencia={TestData.Ano}-02");
+
+        selos.Where(x => x == "01/" + TestData.Ano).Should().HaveCount(3);
+    }
+
+    [TestMethod]
+    [DataRow("/Categorias")]
+    [DataRow("/Contas")]
+    public async Task Deve_omitir_em_competencia_o_mes_que_ja_e_o_da_pagina(string pagina)
+    {
+        var selos = await ObtemSelos($"{pagina}?ModoVisualizacao=Lista&RegimeApuracao=Competencia&Competencia={TestData.Mes}");
+
+        selos.Should().NotBeEmpty().And.NotContain("01/" + TestData.Ano);
+    }
+
+    [TestMethod]
+    public async Task Deve_mostrar_por_conta_o_dia_de_cada_lancamento_em_competencia()
+    {
+        var aba = await _browser.NewPageAsync();
+
+        await aba.GotoAsync(new Uri(_endereco, "/Contas?ModoVisualizacao=Lista&RegimeApuracao=Competencia&Competencia=" + TestData.Mes).ToString());
+
+        var conta = aba.Locator(".accordion-item").Filter(new LocatorFilterOptions { HasText = TestData.OutraConta });
+
+        var dias = await conta.Locator("tbody tr:not(.Sublinha) td:first-child").AllTextContentsAsync();
+
+        await aba.CloseAsync();
+
+        dias.Should().Equal("05/fev.", "10/fev.");
+    }
+
+    private static Task<List<string>> ObtemSublinhas(string pagina)
+    {
+        return ObtemTextos(pagina, "tr.Sublinha");
+    }
+
+    private static Task<List<string>> ObtemSelos(string pagina)
+    {
+        return ObtemTextos(pagina, "tbody .badge");
+    }
+
+    private static async Task<List<string>> ObtemTextos(string pagina, string seletor)
+    {
+        var aba = await _browser.NewPageAsync();
+
+        await aba.GotoAsync(new Uri(_endereco, pagina).ToString());
+
+        var textos = await aba.Locator(seletor).AllTextContentsAsync();
+
+        await aba.CloseAsync();
+
+        return textos
+            .Select(x => string.Join(" ", x.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)))
+            .ToList();
     }
 
     private static List<string> ColetaErros(IPage aba)

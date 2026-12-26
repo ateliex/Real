@@ -23,6 +23,7 @@ public class CategoriasSqlServerService : CategoriasRepositoryInterface
     public async Task<ICollection<Categoria>> ObtemCategorias()
     {
         var categorias = await _db.Categorias
+            .Include(x => x.Icon)
             .ToListAsync();
 
         return categorias;

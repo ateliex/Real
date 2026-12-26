@@ -396,9 +396,9 @@
             </h2>
             <div id="panelsStayOpen-collapse@($"{i}")" class="accordion-collapse collapse">
                 <div class="accordion-body">
-                    @if (categoria.Financas.Count > 0)
+                    @if (categoria.Financas.Count > 0 || categoria.Previsao != null)
                     {
-                        Render(categoria.Financas, i, isCompacto, isDebug);
+                        Render(categoria, i, isCompacto, isDebug);
                     }
                     else
                     {
@@ -412,7 +412,7 @@
         </div>
     }
 
-    private void Render(ICollection<FinancaPorCategoriaModel> financas, int i, bool isCompacto, bool isDebug)
+    private void Render(CategoriaApuradaModel categoria, int i, bool isCompacto, bool isDebug)
     {
         <div class="table-responsive">
             <table class="table table-striped mb-0">
@@ -424,9 +424,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var financa in financas)
+                    @foreach (var financa in categoria.Financas)
                     {
                         Render(financa, i, isCompacto, isDebug);
+                    }
+                    @if (categoria.Previsao != null)
+                    {
+                        Render(categoria.Previsao);
                     }
                 </tbody>
             </table>
@@ -439,87 +443,115 @@
         <tr>
             <td class="fixed">@Html.DisplayFor(model => financa.Data)</td>
             <td>
-                @if (financa.ContaNome != null)
+                @* Em competência, o mês seria sempre o da página. *@
+                @if (Model.RegimeApuracao == RegimeApuracaoEnum.Caixa)
                 {
-                    <span class="badge text-bg-secondary">@Html.DisplayFor(model => financa.Competencia)</span>
-                    <span class="badge text-@(financa.ContaTipoId == TipoContaEnum.ContaCreditoAPagar ? "danger" : (financa.ContaTipoId == TipoContaEnum.ContaCreditoAReceber ? "primary": "dark"))-emphasis  bg-@(financa.ContaTipoId == TipoContaEnum.ContaCreditoAPagar ? "danger" : (financa.ContaTipoId == TipoContaEnum.ContaCreditoAReceber ? "primary": "dark"))-subtle border border-@(financa.ContaTipoId == TipoContaEnum.ContaCreditoAPagar ? "danger" : (financa.ContaTipoId == TipoContaEnum.ContaCreditoAReceber ? "primary": "dark"))">@financa.ContaNome</span>
-                    @if (isDebug)
-                    {
-
-                    }
+                    <span class="badge text-bg-light">@Html.DisplayFor(model => financa.Competencia)</span>
+                }
+                @if (financa.Contas.Count == 1)
+                {
+                    RenderSelo(financa.Contas.Single());
                 }
                 @if (!isCompacto)
                 {
-                    @financa.Descricao
-                    @if (financa.EhPrevisao)
-                    {
-                        <i class="bi bi-stars"></i>
-                    }
-                    @if (financa.EhRecorrente)
-                    {
-                        <i class="bi bi-arrow-repeat"></i>
-                    }
-                    @if (financa.ValorOriginal != null)
-                    {
-                        <span class="badge text-bg-light">@Html.DisplayFor(model => financa.ValorOriginal)</span>
-                    }
+                    RenderDescricao(financa);
                 }
             </td>
-            @if (financa.EhPrevisao)
-            {
-                if (financa.TipoFinancaId == TipoFinancaEnum.Despesa)
-                {
-                    if (financa.ValorExcedente == null)
-                    {
-                        <td class="text-end fixed">
-                            @Html.DisplayFor(model => financa.Valor)
-                            <i class="bi bi-hourglass"></i>
-                        </td>
-                    }
-                    else if (financa.ValorExcedente > 0)
-                    {
-                        <td class="text-end text-danger fw-bold fixed">
-                            (+@Html.DisplayFor(model => financa.ValorExcedente))
-                            <i class="bi bi-exclamation-circle"></i>
-                        </td>
-                    }
-                    else
-                    {
-                        <td class="text-end text-success fw-bold fixed">
-                            (@Html.DisplayFor(model => financa.ValorExcedente))
-                            <i class="bi bi-check-circle"></i>
-                        </td>
-                    }
-                }
-            }
-            else
-            {
-                <td class="text-end fixed">
-                    @Html.DisplayFor(model => financa.Valor)
-                    <i class="bi bi-dot"></i>
-                </td>
-            }
+            <td class="text-end fixed">
+                @Html.DisplayFor(model => financa.Valor)
+                <i class="bi bi-dot"></i>
+            </td>
         </tr>
         @if (isCompacto)
         {
             <tr>
                 <td colspan="3" class="text-overflow-ellipsis">
-                    @financa.Descricao
-                    @if (financa.EhPrevisao)
-                    {
-                        <i class="bi bi-stars"></i>
-                    }
-                    @if (financa.EhRecorrente)
-                    {
-                        <i class="bi bi-arrow-repeat"></i>
-                    }
-                    @if (financa.ValorOriginal != null)
-                    {
-                        <span class="badge text-bg-light">@Html.DisplayFor(model => financa.ValorOriginal)</span>
+                    @{
+                        RenderDescricao(financa);
                     }
                 </td>
             </tr>
         }
+        @if (financa.Contas.Count > 1)
+        {
+            @foreach (var conta in financa.Contas)
+            {
+                RenderSublinha(conta);
+            }
+        }
+    }
+
+    private void Render(PrevisaoPorCategoriaModel previsao)
+    {
+        <tr class="Previsao">
+            <td class="fixed"></td>
+            <td>
+                Previsão
+                <i class="bi bi-stars"></i>
+                <span class="badge text-bg-light">@Html.DisplayFor(model => previsao.ValorPrevisto)</span>
+            </td>
+            @if (previsao.ValorRestante != 0)
+            {
+                <td class="text-end fixed">
+                    @Html.DisplayFor(model => previsao.ValorRestante)
+                    <i class="bi bi-hourglass"></i>
+                </td>
+            }
+            else
+            {
+                <td class="text-end text-@(previsao.EstaDentroPrevisto ? "success" : "danger") fw-bold fixed">
+                    (@(previsao.ValorExcedente > 0 ? "+" : "")@Html.DisplayFor(model => previsao.ValorExcedente))
+                    <i class="bi bi-@(previsao.EstaDentroPrevisto ? "check-circle" : "exclamation-circle")"></i>
+                </td>
+            }
+        </tr>
+    }
+
+    private void RenderSelo(ContaPorFinancaModel conta)
+    {
+        var cor = CorDaConta(conta.TipoContaId);
+
+        <span class="badge text-@(cor)-emphasis bg-@(cor)-subtle border border-@(cor)">@conta.Nome</span>
+    }
+
+    private void RenderDescricao(FinancaPorCategoriaModel financa)
+    {
+        @financa.Descricao
+        @if (financa.EhRecorrente)
+        {
+            <i class="bi bi-arrow-repeat"></i>
+        }
+        @if (financa.ValorAntesDoRateio != null)
+        {
+            <span class="badge text-bg-light">rateado de @Html.DisplayFor(model => financa.ValorAntesDoRateio)</span>
+        }
+    }
+
+    private void RenderSublinha(ContaPorFinancaModel conta)
+    {
+        <tr class="Sublinha">
+            <td class="fixed"></td>
+            <td class="ps-4">
+                <i class="bi bi-arrow-return-right text-secondary"></i>
+                @{
+                    RenderSelo(conta);
+                }
+            </td>
+            <td class="text-end text-secondary fixed">
+                @Html.DisplayFor(model => conta.Valor)
+                <i class="bi bi-dot"></i>
+            </td>
+        </tr>
+    }
+
+    private static string CorDaConta(TipoContaEnum tipoContaId)
+    {
+        return tipoContaId switch
+        {
+            TipoContaEnum.ContaCreditoAPagar => "danger",
+            TipoContaEnum.ContaCreditoAReceber => "primary",
+            _ => "dark"
+        };
     }
 }
 

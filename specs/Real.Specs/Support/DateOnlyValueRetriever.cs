@@ -3,15 +3,15 @@
 namespace Real.Support;
 
 /// <summary>
-/// Lê meses das tabelas, como 02/2025. O Reqnroll não converte DateOnly.
+/// Lê das tabelas os meses, como 02/2025, e os dias, como 10/02/2025. O Reqnroll não converte DateOnly.
 /// </summary>
 [Binding]
-public class MonthValueRetriever : IValueRetriever
+public class DateOnlyValueRetriever : IValueRetriever
 {
     [BeforeTestRun]
     public static void Register()
     {
-        Service.Instance.ValueRetrievers.Register(new MonthValueRetriever());
+        Service.Instance.ValueRetrievers.Register(new DateOnlyValueRetriever());
     }
 
     public bool CanRetrieve(KeyValuePair<string, string> cell, Type targetType, Type propertyType)
@@ -21,6 +21,6 @@ public class MonthValueRetriever : IValueRetriever
 
     public object Retrieve(KeyValuePair<string, string> cell, Type targetType, Type propertyType)
     {
-        return DateOnly.ParseExact(cell.Value, "MM/yyyy");
+        return DateOnly.ParseExact(cell.Value, ["MM/yyyy", "dd/MM/yyyy"]);
     }
 }

@@ -17,41 +17,28 @@ public class ContaDataModel
     public string? Pessoa { get; set; }
 }
 
+[Author("Claude Opus 5.6")]
 public class LancamentoDataModel
 {
     public Guid Id { get; set; }
 
-    public TipoLancamentoEnum TipoLancamentoId { get; set; }
-
-    public TipoRegistroEnum TipoRegistroId { get; set; }
-
-    public virtual ContaDataModel Conta { get; set; }
-
-    public Guid? ContaId { get; set; }
-
-    public virtual DateOnly Competencia { get; set; }
-
-    /// <summary>
-    /// Data que vai ocorrer ou ocorreu o lançamento.
-    /// </summary>
-    public virtual DateTime Data { get; set; }
+    public Guid TransacaoId { get; set; }
 
     public required string Descricao { get; set; }
 
     /// <summary>
-    /// Valor previsto ou realizado do lançamento.
+    /// Dia do lançamento, nos dois regimes.
     /// </summary>
-    public virtual decimal Valor { get; set; }
+    public DateOnly Data { get; set; }
 
-    public int Nivel { get; set; }
+    /// <summary>
+    /// Valor que conta no mês. Em competência, é a parte do lançamento nas finanças do mês.
+    /// </summary>
+    public decimal Valor { get; set; }
 
-    public LancamentoDataModel? LancamentoPai { get; set; }
+    public decimal ValorOriginal { get; set; }
 
-    public Guid? LancamentoPaiId { get; set; }
+    public required ContaDataModel Conta { get; set; }
 
-    public int? Ordem { get; set; }
-
-    //public Recorrencia__? Recorrencia { get; set; }
-
-    public Guid? RecorrenciaId { get; set; }
+    public Guid ContaId { get; set; }
 }

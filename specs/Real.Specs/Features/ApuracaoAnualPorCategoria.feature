@@ -101,7 +101,6 @@ Esquema do Cenário: Compra em três parcelas, com a última no ano seguinte
 
 Regra: Em caixa, cada parcela entra no ano em que é paga
 
-@ignore
 Esquema do Cenário: Três parcelas, com a última no ano seguinte
 	Dado que existe a transação 'Casaco' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor   |

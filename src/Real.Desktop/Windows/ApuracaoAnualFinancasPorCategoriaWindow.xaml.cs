@@ -104,9 +104,7 @@ public partial class ApuracaoAnualFinancasPorCategoriaWindow : Window
             Ano = hoje.Year;
         }
 
-        var competencia = new DateOnly(Ano.Value, 1, 1);
-
-        var apuracaoAnualCategorias = await _apuracaoService.ApurarCategoriasPorCompetenciaAnual(competencia, RegimeApuracao);
+        var apuracaoAnualCategorias = await _apuracaoService.ApurarCategoriasDoAno(Ano.Value, RegimeApuracao);
 
         //var apuracaoAnualCategoriasModel = await MapFrom(apuracaoAnualCategorias);
 
@@ -248,9 +246,8 @@ public partial class ApuracaoAnualFinancasPorCategoriaWindow : Window
 
             //var valorTotal = apuracoesCategoria.Sum(y => y.Valor);
 
-            var valorTotalAbsoluto = Math.Abs(valorTotal);
-
-            if (Math.Abs(valorTotalAbsoluto) > 0 || ExibirTodasCategorias)
+            // O total do ano pode ser zero com valores nos meses, como na compra estornada em outro mês.
+            if (apuracaoCategoria.Any(x => x.Valor != 0) || ExibirTodasCategorias)
             {
                 //var valorMeta = controleCategoria.Sum(y => y.ValorMeta);
 
@@ -318,20 +315,8 @@ public partial class ApuracaoAnualFinancasPorCategoriaWindow : Window
                     //ValorNovembro = valorPrevistoNovembro,
                     //ValorDezembro = valorPrevistoDezembro,
                     ValorTotal = valorTotal,
-                    Financas = new ObservableCollection<FinancaPorCategoriaModel>(apuracaoCategoria.SelectMany(y => y.Financas.Select(x => new FinancaPorCategoriaModel
-                    {
-                        FinancaId = x.Id,
-                        TipoFinancaId = x.TipoFinancaId,
-                        ContaTipoId = x.Conta.TipoContaId,
-                        ContaNome = x.Conta.Nome,
-                        Competencia = x.Competencia,
-                        Data = x.Data,
-                        Descricao = x.Descricao,
-                        Valor = x.Valor,
-                        ValorOriginal = (x as PrevisaoInteligente)?.ValorOriginal,
-                        ValorExcedente = (x as PrevisaoInteligente)?.ValorExcedente,
-                        EhPrevisao = x.EhPrevisao
-                    })).ToList())
+                    Financas = new ObservableCollection<FinancaPorCategoriaModel>(apuracaoCategoria.SelectMany(y => y.Financas).Select(MapFrom)),
+                    Previsoes = new ObservableCollection<PrevisaoPorCategoriaModel>(apuracaoCategoria.Where(x => x.Previsao is not null).Select(MapPrevisaoFrom))
                 };
 
                 apuracaoAnualCategoriaList.Add(item);
@@ -339,6 +324,32 @@ public partial class ApuracaoAnualFinancasPorCategoriaWindow : Window
         }
 
         return apuracaoAnualCategoriaList;
+    }
+
+    private static FinancaPorCategoriaModel MapFrom(ApuracaoFinanca apuracaoFinanca)
+    {
+        var financa = apuracaoFinanca.Financa;
+
+        return new FinancaPorCategoriaModel
+        {
+            FinancaId = financa.Id,
+            Competencia = financa.Competencia,
+            Data = apuracaoFinanca.Data,
+            Descricao = financa.Descricao,
+            Valor = apuracaoFinanca.Valor,
+            ValorAntesDoRateio = financa.Transacao.TemRateio && apuracaoFinanca.Valor != financa.Valor ? financa.Valor : null
+        };
+    }
+
+    private static PrevisaoPorCategoriaModel MapPrevisaoFrom(ApuracaoCategoria apuracaoCategoria)
+    {
+        return new PrevisaoPorCategoriaModel
+        {
+            Competencia = apuracaoCategoria.Competencia,
+            ValorPrevisto = apuracaoCategoria.ValorPrevisto,
+            ValorRestante = apuracaoCategoria.ValorRestante,
+            ValorExcedente = apuracaoCategoria.ValorExcedente
+        };
     }
 
     private void Contas_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)

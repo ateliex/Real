@@ -151,7 +151,7 @@ public partial class ApuracaoCategoriasPage : ContentPage
 
             var competencia = DateOnly.FromDateTime(Competencia);
 
-            var apuracaoCategorias = await _apuracaoService.ApurarCategoriasPorCompetencia(competencia, RegimeApuracao);
+            var apuracaoCategorias = await _apuracaoService.ApurarCategoriasDoMes(competencia, RegimeApuracao);
 
             var categorias = new List<ApuracaoCategoriasModel>();
 
@@ -210,7 +210,7 @@ public partial class ApuracaoCategoriasPage : ContentPage
 
         foreach (var apuracaoCategoria in apuracoesCategoriaOrdered)
         {
-            if (Math.Abs(apuracaoCategoria.Valor) > 0 || ExibirTodasCategorias)
+            if (apuracaoCategoria.TemMovimento || ExibirTodasCategorias)
             {
                 var item = new ApuracaoCategoriaModel
                 {
@@ -223,20 +223,8 @@ public partial class ApuracaoCategoriasPage : ContentPage
                     Ordem = apuracaoCategoria.Categoria.Ordem.Value,
                     IconFaUnicode = apuracaoCategoria.Categoria.Icon.FaUnicode,
                     Valor = apuracaoCategoria.Valor,
-                    Financas = new ObservableCollection<FinancaPorCategoriaModel>(apuracaoCategoria.Financas.Select(x => new FinancaPorCategoriaModel
-                    {
-                        FinancaId = x.Id,
-                        TipoFinancaId = x.TipoFinancaId,
-                        ContaTipoId = x.Conta.TipoContaId,
-                        ContaNome = x.Conta.Nome,
-                        Competencia = x.Competencia,
-                        Data = x.Data,
-                        Descricao = x.Descricao,
-                        Valor = x.Valor,
-                        ValorOriginal = (x as PrevisaoInteligente)?.ValorOriginal,
-                        ValorExcedente = (x as PrevisaoInteligente)?.ValorExcedente,
-                        EhPrevisao = x.EhPrevisao
-                    }))
+                    Financas = new ObservableCollection<FinancaPorCategoriaModel>(apuracaoCategoria.Financas.Select(MapFrom)),
+                    Previsao = apuracaoCategoria.Previsao is null ? null : MapPrevisaoFrom(apuracaoCategoria)
                 };
 
                 apuracaoCategoriaList.Add(item);
@@ -248,6 +236,34 @@ public partial class ApuracaoCategoriasPage : ContentPage
         var apuracaoCategorias = new ApuracaoCategoriasModel(groupName, valorGrupo, apuracaoCategoriaList);
 
         return apuracaoCategorias;
+    }
+
+    private static FinancaPorCategoriaModel MapFrom(ApuracaoFinanca apuracaoFinanca)
+    {
+        var financa = apuracaoFinanca.Financa;
+
+        var transacao = financa.Transacao;
+
+        return new FinancaPorCategoriaModel
+        {
+            FinancaId = financa.Id,
+            ContaNome = string.Join(", ", apuracaoFinanca.ValoresPorConta.Select(x => x.Conta.Nome)),
+            Competencia = financa.Competencia,
+            Data = apuracaoFinanca.Data,
+            Descricao = financa.Descricao,
+            Valor = apuracaoFinanca.Valor,
+            ValorAntesDoRateio = transacao.TemRateio && apuracaoFinanca.Valor != financa.Valor ? financa.Valor : null
+        };
+    }
+
+    private static PrevisaoPorCategoriaModel MapPrevisaoFrom(ApuracaoCategoria apuracaoCategoria)
+    {
+        return new PrevisaoPorCategoriaModel
+        {
+            ValorPrevisto = apuracaoCategoria.ValorPrevisto,
+            ValorRestante = apuracaoCategoria.ValorRestante,
+            ValorExcedente = apuracaoCategoria.ValorExcedente
+        };
     }
 
     private async void AddNew()

@@ -29,6 +29,7 @@ public static class ApuracaoMapper
             Valor = apuracaoCategoria.Valor,
             ValorPrevisto = apuracaoCategoria.ValorPrevisto,
             ValorRealizado = apuracaoCategoria.ValorRealizado,
+            ValorTransacoesPrevistas = apuracaoCategoria.ValorTransacoesPrevistas,
             ValorRestante = apuracaoCategoria.ValorRestante,
             ValorExcedente = apuracaoCategoria.ValorExcedente,
             Financas = apuracaoCategoria.Financas.Select(f => f.ToModel()).ToList()
@@ -46,11 +47,13 @@ public static class ApuracaoMapper
             ValorSaldo = apuracaoContas.ValorSaldo,
             ValorDebitos = apuracaoContas.ValorDebitos,
             ValorSaldoComDebitos = apuracaoContas.ValorSaldoComDebitos,
+            ValorSemConta = apuracaoContas.ValorSemConta,
             ValorAcumuladoAnterior = apuracaoContas.ValorAcumuladoAnterior,
             ValorAcumulado = apuracaoContas.ValorAcumulado,
             CreditosAReceber = apuracaoContas.CreditosAReceber.Select(x => x.ToModel()).ToList(),
             CreditosAPagar = apuracaoContas.CreditosAPagar.Select(x => x.ToModel()).ToList(),
-            Debitos = apuracaoContas.Debitos.Select(x => x.ToModel()).ToList()
+            Debitos = apuracaoContas.Debitos.Select(x => x.ToModel()).ToList(),
+            SemConta = apuracaoContas.SemConta.Select(x => x.ToModel()).ToList()
         };
     }
 
@@ -62,6 +65,8 @@ public static class ApuracaoMapper
             ContaId = apuracaoConta.ContaId,
             Conta = apuracaoConta.Conta.ToModel(),
             Valor = apuracaoConta.Valor,
+            ValorRealizado = apuracaoConta.ValorRealizado,
+            ValorTransacoesPrevistas = apuracaoConta.ValorTransacoesPrevistas,
             Lancamentos = apuracaoConta.Lancamentos.Select(x => x.ToModel()).ToList()
         };
     }

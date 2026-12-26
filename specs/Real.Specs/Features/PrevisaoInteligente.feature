@@ -44,6 +44,20 @@ Cenário: Depois de três compras, em contas diferentes
 		| Previsto | Realizado | Restante | Excedente | Valor   |
 		| -120,00  | -20,00    | -100,00  | 0,00      | -120,00 |
 
+Cenário: Estorno de uma compra devolve saldo à previsão
+	Dado que hoje é 15/02/2025
+	E que existem as seguintes previsões:
+		| Categoria | Mês     | Valor     |
+		| Mercado   | 02/2025 | -1.000,00 |
+	E que existem as seguintes transações:
+		| Descrição     | Categoria | Competência | Valor   | Conta    | Data       |
+		| Compra do mês | Mercado   | 02/2025     | -200,00 | Carteira | 10/02/2025 |
+		| Estorno       | Mercado   | 02/2025     | 50,00   | Carteira | 12/02/2025 |
+	Quando eu apurar fevereiro de 2025 por categoria, em regime de competência
+	Então a apuração da categoria 'Mercado' deverá ser:
+		| Previsto  | Realizado | Restante | Excedente | Valor     |
+		| -1.000,00 | -150,00   | -850,00  | 0,00      | -1.000,00 |
+
 Cenário: Compra de outra categoria ou de outro mês não consome a previsão
 	Dado que hoje é 15/02/2025
 	E que existem as seguintes previsões:
@@ -119,9 +133,72 @@ Cenário: Receita menor que a prevista, em mês encerrado
 		| Previsto | Realizado | Restante | Excedente | Valor  |
 		| 1.000,00 | 700,00    | 0,00     | -300,00   | 700,00 |
 
+Regra: Nos dois regimes, a previsão é consumida no mês da competência
+
+Esquema do Cenário: Compra no cartão que só vence no mês seguinte
+	Dado que hoje é 15/02/2025
+	E que existem as seguintes previsões:
+		| Categoria | Mês     | Valor   |
+		| Padaria   | 02/2025 | -120,00 |
+	E que existem as seguintes transações:
+		| Descrição | Categoria | Competência | Valor   | Conta  | Data       |
+		| Bolo      | Padaria   | 02/2025     | -100,00 | Cartão | 10/03/2025 |
+	Quando eu apurar <mês> de 2025 por categoria, em regime de <regime>
+	Então a apuração da categoria 'Padaria' deverá ser:
+		| Previsto   | Restante   | Valor   |
+		| <previsto> | <restante> | <valor> |
+	E a apuração por categoria deverá ser:
+		| Acumulado   | Total   |
+		| <acumulado> | <total> |
+
+	Exemplos:
+		| regime      | mês       | previsto | restante | valor   | acumulado | total   |
+		| competência | fevereiro | -120,00  | -20,00   | -120,00 | 0,00      | -120,00 |
+		| competência | março     | 0,00     | 0,00     | 0,00    | -120,00   | -120,00 |
+		| caixa       | fevereiro | -120,00  | -20,00   | -20,00  | 0,00      | -20,00  |
+		| caixa       | março     | 0,00     | 0,00     | -100,00 | -20,00    | -120,00 |
+
+Esquema do Cenário: Compra do mês anterior, com a fatura vencendo no mês da previsão
+	Dado que hoje é 15/02/2025
+	E que existem as seguintes previsões:
+		| Categoria | Mês     | Valor   |
+		| Padaria   | 02/2025 | -120,00 |
+	E que existem as seguintes transações:
+		| Descrição | Categoria | Competência | Valor   | Conta  | Data       |
+		| Bolo      | Padaria   | 01/2025     | -100,00 | Cartão | 10/02/2025 |
+	Quando eu apurar fevereiro de 2025 por categoria, em regime de <regime>
+	Então a apuração da categoria 'Padaria' deverá ser:
+		| Previsto | Realizado   | Restante | Valor   |
+		| -120,00  | <realizado> | -120,00  | <valor> |
+	E a apuração por categoria deverá ser:
+		| Acumulado   | Total   |
+		| <acumulado> | -220,00 |
+
+	Exemplos:
+		| regime      | realizado | valor   | acumulado |
+		| competência | 0,00      | -120,00 | -100,00   |
+		| caixa       | -100,00   | -220,00 | 0,00      |
+
+Esquema do Cenário: Mês encerrado, com a fatura ainda por vencer
+	Dado que hoje é 01/03/2025
+	E que existem as seguintes previsões:
+		| Categoria | Mês     | Valor   |
+		| Padaria   | 02/2025 | -120,00 |
+	E que existem as seguintes transações:
+		| Descrição | Categoria | Competência | Valor   | Conta  | Data       |
+		| Bolo      | Padaria   | 02/2025     | -100,00 | Cartão | 10/03/2025 |
+	Quando eu apurar fevereiro de 2025 por categoria, em regime de <regime>
+	Então a apuração da categoria 'Padaria' deverá ser:
+		| Previsto | Restante | Excedente | Valor   |
+		| -120,00  | 0,00     | -20,00    | <valor> |
+
+	Exemplos:
+		| regime      | valor   |
+		| competência | -100,00 |
+		| caixa       | 0,00    |
+
 Regra: Cada categoria tem uma só previsão no mês
 
-@ignore
 Cenário: Segunda previsão para a mesma categoria e o mesmo mês
 	Dado que existem as seguintes previsões:
 		| Categoria | Mês     | Valor   |

@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Real.Models;
-using Real.Models;
 using System.ComponentModel;
 
 namespace Real.Pages.Categorias;
@@ -13,7 +12,7 @@ public class IndexModel : PageModel
     private readonly ILogger<IndexModel> _logger;
 
     [BindProperty(SupportsGet = true)]
-    [DisplayName("Competência")]
+    [DisplayName("CompetÃªncia")]
     public DateOnly? Competencia { get; set; }
 
     [BindProperty(SupportsGet = true)]
@@ -53,7 +52,7 @@ public class IndexModel : PageModel
 
         var competencia = Competencia.Value;
 
-        var apuracaoCategorias = await _apuracaoService.ApurarCategoriasPorCompetencia(competencia, RegimeApuracao);
+        var apuracaoCategorias = await _apuracaoService.ApurarCategoriasDoMes(competencia, RegimeApuracao);
 
         var apuracaoCategoriasModel = await MapFrom(apuracaoCategorias);
 
@@ -116,7 +115,7 @@ public class IndexModel : PageModel
 
         foreach (var apuracaoCategoria in apuracoesCategoria)
         {
-            if (Math.Abs(apuracaoCategoria.Valor) > 0 || ExibirTodasCategorias)
+            if (apuracaoCategoria.TemMovimento || ExibirTodasCategorias)
             {
                 var item = new CategoriaApuradaModel
                 {
@@ -127,22 +126,8 @@ public class IndexModel : PageModel
                     Ordem = apuracaoCategoria.Categoria.Ordem.Value,
                     BiIcon = apuracaoCategoria.Categoria.IconId,
                     Valor = apuracaoCategoria.Valor,
-                    Financas = apuracaoCategoria.Financas.Select(x => new FinancaPorCategoriaModel
-                    {
-                        FinancaId = x.Id,
-                        TipoFinancaId = x.TipoFinancaId,
-                        ContaTipoId = x.Conta.TipoContaId,
-                        ContaNome = x.Conta.Nome,
-                        Competencia = x.Competencia,
-                        Data = x.Data,
-                        Descricao = x.Descricao,
-                        Valor = x.Valor,
-                        ValorOriginal = (x as PrevisaoInteligente)?.ValorOriginal,
-                        ValorExcedente = (x as PrevisaoInteligente)?.ValorExcedente,
-                        EhPrevisao = x.EhPrevisao,
-                        EhRecorrente = x.RecorrenciaId.HasValue
-                    })
-                    .ToList()
+                    Financas = apuracaoCategoria.Financas.Select(MapFrom).ToList(),
+                    Previsao = apuracaoCategoria.Previsao is null ? null : MapPrevisaoFrom(apuracaoCategoria)
                 };
 
                 apuracaoCategoriaList.Add(item);
@@ -150,5 +135,39 @@ public class IndexModel : PageModel
         }
 
         return apuracaoCategoriaList;
+    }
+
+    private static FinancaPorCategoriaModel MapFrom(ApuracaoFinanca apuracaoFinanca)
+    {
+        var financa = apuracaoFinanca.Financa;
+
+        var transacao = financa.Transacao;
+
+        return new FinancaPorCategoriaModel
+        {
+            FinancaId = financa.Id,
+            Competencia = financa.Competencia,
+            Data = apuracaoFinanca.Data,
+            Descricao = financa.Descricao,
+            Valor = apuracaoFinanca.Valor,
+            ValorAntesDoRateio = transacao.TemRateio && apuracaoFinanca.Valor != financa.Valor ? financa.Valor : null,
+            EhRecorrente = transacao.RecorrenciaId.HasValue,
+            Contas = apuracaoFinanca.ValoresPorConta
+                .Select(x => new ContaPorFinancaModel { Nome = x.Conta.Nome, TipoContaId = x.Conta.TipoContaId, Valor = x.Valor })
+                .ToList()
+        };
+    }
+
+    private static PrevisaoPorCategoriaModel MapPrevisaoFrom(ApuracaoCategoria apuracaoCategoria)
+    {
+        return new PrevisaoPorCategoriaModel
+        {
+            ValorPrevisto = apuracaoCategoria.ValorPrevisto,
+            ValorRestante = apuracaoCategoria.ValorRestante,
+            ValorExcedente = apuracaoCategoria.ValorExcedente,
+            EstaDentroPrevisto = apuracaoCategoria.TipoFinancaId == TipoFinancaEnum.Receita
+                ? apuracaoCategoria.ValorExcedente >= 0
+                : apuracaoCategoria.ValorExcedente <= 0
+        };
     }
 }

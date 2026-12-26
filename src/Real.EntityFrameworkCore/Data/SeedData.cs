@@ -1,4 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Logging;
+using Real.Infrastructure;
 using Real.Models;
 
 namespace Real.Data;
@@ -143,18 +146,25 @@ public static partial class SeedData
         modelBuilder.Entity<Conta>().HasData(conta_Carteira);
     }
 
-    public static DbContextOptionsBuilder UseSeedData(this DbContextOptionsBuilder optionsBuilder)
+    public static DbContextOptionsBuilder UseSeedData(this DbContextOptionsBuilder optionsBuilder, SeedMode seedMode)
     {
         return optionsBuilder.UseSeeding((context, seed) =>
         {
             var db = (RealDbContext)context;
 
-            if (db.Financas.Any())
+            if (db.Transacoes.Any())
             {
                 return;
             }
 
-            SeedCenario1(db);
+            if (seedMode == SeedMode.Cenario1)
+            {
+                SeedCenario1(db);
+            }
+            else
+            {
+                SeedCenario2(db);
+            }
 
             // As descrições são preenchidas com espaços só para alinhar o arquivo do cenário.
             foreach (var entry in db.ChangeTracker.Entries())
@@ -167,10 +177,136 @@ public static partial class SeedData
             }
 
             db.SaveChanges();
+
+            LogDivergencias(db);
         });
     }
 
-    static partial void SeedCenario1(RealDbContext db);
+    // Dados fictícios. Partem do mês em que o banco é criado, para a demonstração abrir com o mês atual preenchido.
+    private static void SeedCenario1(RealDbContext db)
+    {
+        var mesAtual = new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var mesAnterior = mesAtual.AddMonths(-1);
+        var mesSeguinte = mesAtual.AddMonths(1);
+
+        var salario = db.Categorias.Single(x => x.Nome == "Salário");
+        var casa = db.Categorias.Single(x => x.Nome == "Casa");
+        var padaria = db.Categorias.Single(x => x.Nome == "Padaria");
+        var lazer = db.Categorias.Single(x => x.Nome == "Lazer");
+        var stream = db.Categorias.Single(x => x.Nome == "Stream");
+        var restaurante = db.Categorias.Single(x => x.Nome == "Restaurante");
+
+        var carteira = db.Contas.Single(x => x.Nome == "Carteira");
+        var empresa = new Conta { Id = NewId(1, 1), Ordem = 1, Ativa = true, TipoContaId = TipoContaEnum.ContaCreditoAReceber, Nome = "Empresa" };
+        var cartao = new Conta { Id = NewId(1, 2), Ordem = 2, Ativa = true, TipoContaId = TipoContaEnum.ContaCreditoAPagar, Nome = "Cartão" };
+
+        db.Contas.AddRange(empresa, cartao);
+
+        db.Transacoes.AddRange(
+            NewTransacao("Pão", mesAnterior.AddDays(4),
+                [NewFinanca("Pão francês", padaria, mesAnterior, -90)],
+                [NewLancamento(carteira, mesAnterior.AddDays(4), -90)]),
+
+            // Passa da previsão do mês.
+            NewTransacao("Festa", mesAnterior.AddDays(11),
+                [NewFinanca("Ingresso", lazer, mesAnterior, -130)],
+                [NewLancamento(carteira, mesAnterior.AddDays(11), -130)]),
+
+            // Dois itens em duas parcelas: cada parcela é rateada entre as categorias.
+            NewTransacao("Loja", mesAnterior.AddDays(19),
+                [
+                    NewFinanca("Panela", casa, mesAnterior, -112),
+                    NewFinanca("Café", padaria, mesAnterior, -48)
+                ],
+                [
+                    NewLancamento(cartao, mesAtual.AddDays(9), -80, "Loja 1/2"),
+                    NewLancamento(cartao, mesSeguinte.AddDays(9), -80, "Loja 2/2")
+                ]),
+
+            NewTransacao("Geladeira", mesAnterior.AddDays(20),
+                [NewFinanca("Geladeira", casa, mesAnterior, -300)],
+                [
+                    NewLancamento(cartao, mesAtual.AddDays(9), -100, "Geladeira 1/3"),
+                    NewLancamento(cartao, mesSeguinte.AddDays(9), -100, "Geladeira 2/3"),
+                    NewLancamento(cartao, mesSeguinte.AddMonths(1).AddDays(9), -100, "Geladeira 3/3")
+                ]),
+
+            NewTransacao("Mercado", mesAtual.AddDays(2),
+                [
+                    NewFinanca("Bolo", padaria, mesAtual, -20),
+                    NewFinanca("Vassoura", casa, mesAtual, -30)
+                ],
+                [NewLancamento(carteira, mesAtual.AddDays(2), -50)]),
+
+            NewTransacao("Salário", mesAtual.AddDays(4),
+                [NewFinanca("Salário", salario, mesAtual, 1000)],
+                [NewLancamento(empresa, mesAtual.AddDays(4), 1000)]),
+
+            // Um pagamento só, por dois meses: em competência, cada mês fica com a sua parte.
+            NewTransacao("Filmes, 2 meses", mesAtual.AddDays(6),
+                [
+                    NewFinanca("Filmes", stream, mesAtual, -30),
+                    NewFinanca("Filmes", stream, mesSeguinte, -30)
+                ],
+                [NewLancamento(carteira, mesAtual.AddDays(6), -60)]),
+
+            // Pago com duas contas: parte na hora, parte na próxima fatura.
+            NewTransacao("Jantar", mesAtual.AddDays(7),
+                [NewFinanca("Jantar", restaurante, mesAtual, -100)],
+                [
+                    NewLancamento(carteira, mesAtual.AddDays(7), -40),
+                    NewLancamento(cartao, mesSeguinte.AddDays(9), -60)
+                ]),
+
+            // Só muda o dinheiro de conta, por isso não tem finança.
+            NewTransacao("Pagamento da fatura", mesAtual.AddDays(9),
+                [],
+                [
+                    NewLancamento(carteira, mesAtual.AddDays(9), -180),
+                    NewLancamento(cartao, mesAtual.AddDays(9), 180)
+                ]));
+
+        db.Previsoes.AddRange(
+            NewPrevisao(mesAnterior, padaria, -120),
+            NewPrevisao(mesAnterior, lazer, -100),
+            NewPrevisao(mesAtual, salario, 1500),
+            NewPrevisao(mesAtual, padaria, -120),
+            NewPrevisao(mesAtual, casa, -250));
+    }
+
+    // Dados do usuário, no SeedData.Cenarios.cs. Sem esse arquivo, a chamada não faz nada.
+    static partial void SeedCenario2(RealDbContext db);
+
+    // Só avisa: o que não fecha entra como está, para ser corrigido no arquivo do cenário.
+    private static void LogDivergencias(RealDbContext db)
+    {
+        var logger = db.GetService<ILoggerFactory>().CreateLogger(typeof(SeedData));
+
+        foreach (var divergencia in new ConferenciaService().ConferirTransacoes(db.Transacoes.Local))
+        {
+            logger.LogWarning("A transação '{Descricao}' não fecha: {Motivo}.", divergencia.Transacao.Descricao, divergencia.Motivo);
+        }
+    }
+
+    private static Transacao NewTransacao(string descricao, DateOnly data, Financa[] financas, Lancamento[] lancamentos)
+    {
+        return new Transacao { Descricao = descricao, Data = data, Financas = financas, Lancamentos = lancamentos };
+    }
+
+    private static Financa NewFinanca(string descricao, Categoria categoria, DateOnly competencia, decimal valor)
+    {
+        return new Financa { Descricao = descricao, CategoriaId = categoria.Id!, Competencia = competencia, TipoFinancaId = categoria.ObtemTipoFinanca(valor), Valor = valor };
+    }
+
+    private static Lancamento NewLancamento(Conta conta, DateOnly data, decimal valor, string? descricao = null)
+    {
+        return new Lancamento { ContaId = conta.Id, Data = data, Valor = valor, Descricao = descricao };
+    }
+
+    private static Previsao NewPrevisao(DateOnly mes, Categoria categoria, decimal valor)
+    {
+        return new Previsao { Mes = mes, CategoriaId = categoria.Id!, TipoFinancaId = categoria.ObtemTipoFinanca(valor), Valor = valor };
+    }
 
     private static Guid NewId(int t, int r)
     {

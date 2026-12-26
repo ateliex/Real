@@ -19,10 +19,19 @@ public class TransacoesStepDefinitions
         _transacoesFixture.AdicionaTransacoes(table.CreateItemsOf<TransacaoData>());
     }
 
+    // Sem dizer o dia, vale o primeiro do mês da competência, como no Seed.
     [Given("que existe a transação {string} com as seguintes finanças:")]
     public void GivenQueExisteATransacaoComAsSeguintesFinancas(string transacao, DataTable table)
     {
-        _transacoesFixture.AdicionaTransacao(transacao, table.CreateItemsOf<FinancaData>());
+        var financas = table.CreateItemsOf<FinancaData>().ToList();
+
+        _transacoesFixture.AdicionaTransacao(transacao, financas.First().Competencia, financas);
+    }
+
+    [Given("que existe a transação {string}, de {DateTime}, com as seguintes finanças:")]
+    public void GivenQueExisteATransacaoDoDiaComAsSeguintesFinancas(string transacao, DateTime data, DataTable table)
+    {
+        _transacoesFixture.AdicionaTransacao(transacao, DateOnly.FromDateTime(data), table.CreateItemsOf<FinancaData>());
     }
 
     [Given("que a transação {string} tem os seguintes lançamentos:")]
@@ -34,8 +43,10 @@ public class TransacoesStepDefinitions
     [Given("que existe a transação {string} sem finanças e com os seguintes lançamentos:")]
     public void GivenQueExisteATransacaoSemFinancas(string transacao, DataTable table)
     {
-        _transacoesFixture.AdicionaTransacao(transacao, []);
+        var lancamentos = table.CreateItemsOf<LancamentoData>().ToList();
 
-        _transacoesFixture.AdicionaLancamentos(transacao, table.CreateItemsOf<LancamentoData>());
+        _transacoesFixture.AdicionaTransacao(transacao, lancamentos.First().Data, financas: []);
+
+        _transacoesFixture.AdicionaLancamentos(transacao, lancamentos);
     }
 }

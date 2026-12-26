@@ -16,7 +16,6 @@ Cenário de Fundo:
 
 Regra: A soma das finanças é igual à soma dos lançamentos
 
-@ignore
 Cenário: Somas iguais
 	Dado que vou registrar a transação 'Compra no atacado' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor  |
@@ -29,7 +28,6 @@ Cenário: Somas iguais
 	Quando eu registrar a transação 'Compra no atacado'
 	Então a transação deverá ser aceita
 
-@ignore
 Cenário: Somas diferentes
 	Dado que vou registrar a transação 'Compra no atacado' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor  |
@@ -43,7 +41,6 @@ Cenário: Somas diferentes
 
 Regra: O lançamento vale o que está na conta; a diferença vira uma finança
 
-@ignore
 Cenário: Compra com desconto no caixa
 	Dado que vou registrar a transação 'Compra do mês' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor   |
@@ -57,7 +54,6 @@ Cenário: Compra com desconto no caixa
 
 Regra: Sem finanças, os lançamentos somam zero
 
-@ignore
 Cenário: Pagamento da fatura só com a linha do banco
 	Quando eu registrar a transação 'Pagamento da fatura' sem finanças e com os seguintes lançamentos:
 		| Conta    | Data       | Valor   |

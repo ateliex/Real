@@ -94,25 +94,29 @@ Esquema do Cenário: Compras no cartão e na carteira
 
 Regra: As previsões ficam numa linha sem conta, e o total é o mesmo da apuração por categoria
 
-@ignore
-Cenário: Previsão com parte já gasta no cartão
+Esquema do Cenário: Previsão com parte já gasta no cartão
 	Dado que hoje é 15/02/2025
 	E que existem as seguintes previsões:
 		| Categoria | Mês     | Valor     |
 		| Mercado   | 02/2025 | -1.000,00 |
 	E que existem as seguintes transações:
 		| Descrição        | Categoria | Competência | Valor   | Conta  | Data       |
-		| Compra da semana | Mercado   | 02/2025     | -200,00 | Cartão | 10/02/2025 |
-	Quando eu apurar fevereiro de 2025 por conta, em regime de competência
+		| Compra da semana | Mercado   | 02/2025     | -200,00 | Cartão | 10/03/2025 |
+	Quando eu apurar fevereiro de 2025 por conta, em regime de <regime>
 	Então a apuração por conta deverá ser:
-		| Créditos a Pagar | Débitos | Sem Conta | Acumulado | Total     |
-		| -200,00          | 0,00    | -800,00   | 0,00      | -1.000,00 |
+		| Créditos a Pagar | Débitos | Sem Conta | Acumulado | Total   |
+		| <cartão>         | 0,00    | -800,00   | 0,00      | <total> |
 	E a apuração de cada conta deverá ser:
-		| Conta     | Valor   |
-		| Empresa   | 0,00    |
-		| Cartão    | -200,00 |
-		| Carteira  | 0,00    |
-		| Sem conta | -800,00 |
+		| Conta     | Valor    |
+		| Empresa   | 0,00     |
+		| Cartão    | <cartão> |
+		| Carteira  | 0,00     |
+		| Sem conta | -800,00  |
+
+	Exemplos:
+		| regime      | cartão  | total     |
+		| competência | -200,00 | -1.000,00 |
+		| caixa       | 0,00    | -800,00   |
 
 Regra: Cada conta recebe a sua parte da compra
 
@@ -174,7 +178,6 @@ Cenário: Compra paga com duas contas
 		| Cartão   | -150,00 |
 		| Carteira | -50,00  |
 
-@ignore
 Cenário: Compra paga com duas contas, em competência
 	Dado que existe a transação 'Jantar' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor   |
@@ -190,7 +193,6 @@ Cenário: Compra paga com duas contas, em competência
 		| Cartão   | -150,00 |
 		| Carteira | -50,00  |
 
-@ignore
 Esquema do Cenário: Compra com três itens em duas parcelas
 	Dado que existe a transação 'Compra no atacado' com as seguintes finanças:
 		| Descrição | Categoria | Competência | Valor  |

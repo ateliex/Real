@@ -34,6 +34,10 @@ public class ApuracaoFinancasPorContaModel
     [DisplayFormat(DataFormatString = "{0:n}")]
     public decimal ValorSaldoComDebitosTotal { get; set; }
 
+    [DisplayName("Sem Conta")]
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal ValorSemContaTotal { get; set; }
+
     [DisplayName("Acumulado")]
     [DisplayFormat(DataFormatString = "{0:n}")]
     public decimal ValorAcumuladoAnterior { get; set; }
@@ -70,42 +74,37 @@ public class LancamentoPorContaModel
 {
     public Guid LancamentoId { get; set; }
 
-    public TipoFinancaEnum? TipoFinancaId { get; set; }
-
-    public string? CategoriaNome { get; set; }
-
-    public string? CategoriaBiIcon { get; set; }
-
-    [DisplayFormat(DataFormatString = "{0:MM/yyyy}")]
-    public DateOnly Competencia { get; set; }
-
     [DisplayFormat(DataFormatString = "{0:dd/MMM}")]
-    public DateTime Data { get; set; }
+    public DateOnly Data { get; set; }
 
     public required string Descricao { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:n}")]
     public decimal Valor { get; set; }
 
+    /// <summary>
+    /// Valor inteiro do lançamento, quando só uma parte dele conta no mês.
+    /// </summary>
     [DisplayFormat(DataFormatString = "{0:n}")]
-    public decimal? ValorOriginal { get; set; }
-
-    [DisplayFormat(DataFormatString = "{0:n}")]
-    public decimal? ValorExcedente { get; set; }
-
-    public bool EhPrevisao { get; set; }
-
-    public bool? EstaDentroPrevisto { get; set; }
-
-    public bool? EstaForaPrevisto { get; set; }
-
-    public bool EhFinanca { get; set; }
-
-    public bool EhGrupo { get; set; }
-
-    public int Nivel { get; set; }
-
-    public Guid? LancamentoPaiId { get; set; }
+    public decimal? ValorAntesDoRateio { get; set; }
 
     public bool EhRecorrente { get; set; }
+
+    /// <summary>
+    /// Quanto do lançamento foi de cada categoria e competência.
+    /// </summary>
+    public ICollection<CategoriaPorLancamentoModel> Categorias { get; set; } = new HashSet<CategoriaPorLancamentoModel>();
+}
+
+public class CategoriaPorLancamentoModel
+{
+    public required string Nome { get; set; }
+
+    public string? BiIcon { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:MM/yyyy}")]
+    public DateOnly Competencia { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal Valor { get; set; }
 }

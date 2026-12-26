@@ -28,6 +28,17 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Database": "Local"
       }
+    },
+    "Demo": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5229",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Database": "Local",
+        "Seed": "Cenario1"
+      }
     }
   }
 }

@@ -25,21 +25,16 @@ public class PrevisoesFixture
         _db.SaveChanges();
     }
 
-    // Enquanto o domínio não tem a previsão, ela é uma finança marcada e sem conta.
-    private Financa CriaPrevisao(PrevisaoData previsao)
+    public Previsao CriaPrevisao(PrevisaoData previsao)
     {
         var categoria = _categoriasFixture.ObtemCategoria(previsao.Categoria);
 
-        return new Financa
+        return new Previsao
         {
-            Id = Guid.NewGuid(),
-            Descricao = "Previsão",
-            CategoriaId = categoria.Id,
-            TipoFinancaId = categoria.AplicaReceita ? TipoFinancaEnum.Receita : TipoFinancaEnum.Despesa,
-            Competencia = previsao.Mes,
-            Data = previsao.Mes.ToDateTime(TimeOnly.MinValue),
+            Mes = previsao.Mes,
             Valor = previsao.Valor,
-            EhPrevisao = true
+            TipoFinancaId = categoria.AplicaReceita ? TipoFinancaEnum.Receita : TipoFinancaEnum.Despesa,
+            CategoriaId = categoria.Id!
         };
     }
 }

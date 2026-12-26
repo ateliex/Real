@@ -91,6 +91,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="48" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
@@ -139,9 +140,27 @@
             HeightRequest="{OnPlatform 1,
                                        WinUI=1}"
             VerticalOptions="End" />
+        <FlexLayout
+            Grid.Row="1"
+            Grid.ColumnSpan="3"
+            Margin="16,8"
+            JustifyContent="SpaceBetween"
+            Wrap="Wrap">
+            <FlexLayout.Triggers>
+                <DataTrigger
+                    Binding="{Binding ApuracaoCategoria.Previsao}"
+                    TargetType="FlexLayout"
+                    Value="{x:Null}">
+                    <Setter Property="IsVisible" Value="False" />
+                </DataTrigger>
+            </FlexLayout.Triggers>
+            <Label Text="{Binding ApuracaoCategoria.Previsao.ValorPrevisto, StringFormat='Previsto: {0:N2}'}" />
+            <Label Text="{Binding ApuracaoCategoria.Previsao.ValorRestante, StringFormat='Restante: {0:N2}'}" />
+            <Label Text="{Binding ApuracaoCategoria.Previsao.ValorExcedente, StringFormat='Excedente: {0:N2}'}" />
+        </FlexLayout>
         <CollectionView
             x:Name="collectionView"
-            Grid.Row="1"
+            Grid.Row="2"
             Grid.ColumnSpan="3"
             ItemsSource="{Binding ApuracaoCategoria.Financas}">
             <CollectionView.ItemTemplate>
@@ -194,6 +213,7 @@
                                         LineHeight="1.2"
                                         Text="{Binding Descricao}"
                                         TextColor="Gray" />
+                                    <Span Text="{Binding Rateio}" TextColor="Gray" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>

@@ -120,32 +120,32 @@ namespace Real.Features
         {
 #line 8
 #line hidden
-            global::Reqnroll.Table table117 = new global::Reqnroll.Table(new string[] {
+            global::Reqnroll.Table table134 = new global::Reqnroll.Table(new string[] {
                         "Nome",
                         "Tipo"});
-            table117.AddRow(new string[] {
+            table134.AddRow(new string[] {
                         "Salário",
                         "Receita"});
-            table117.AddRow(new string[] {
+            table134.AddRow(new string[] {
                         "Mercado",
                         "Despesa"});
-            table117.AddRow(new string[] {
+            table134.AddRow(new string[] {
                         "Moradia",
                         "Despesa"});
 #line 9
- await testRunner.GivenAsync("que existem as seguintes categorias:", ((string)(null)), table117, "Dado ");
+ await testRunner.GivenAsync("que existem as seguintes categorias:", ((string)(null)), table134, "Dado ");
 #line hidden
-            global::Reqnroll.Table table118 = new global::Reqnroll.Table(new string[] {
+            global::Reqnroll.Table table135 = new global::Reqnroll.Table(new string[] {
                         "Nome",
                         "Tipo"});
-            table118.AddRow(new string[] {
+            table135.AddRow(new string[] {
                         "Conta corrente",
                         "Débito"});
-            table118.AddRow(new string[] {
+            table135.AddRow(new string[] {
                         "Cartão",
                         "Crédito a pagar"});
 #line 14
- await testRunner.AndAsync("que existem as seguintes contas:", ((string)(null)), table118, "E ");
+ await testRunner.AndAsync("que existem as seguintes contas:", ((string)(null)), table135, "E ");
 #line hidden
         }
         
@@ -157,17 +157,15 @@ namespace Real.Features
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Salário no fim do mês")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Salário no fim do mês")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Transação Prevista")]
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.IgnoreAttribute()]
         public async global::System.Threading.Tasks.Task SalarioNoFimDoMes()
         {
-            string[] tagsOfScenario = new string[] {
-                    "ignore"};
+            string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Salário no fim do mês", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Sem previsão na categoria, a transação prevista entra pelo próprio valor", null, tagsOfRule);
-#line 22
+#line 21
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -180,45 +178,45 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 8
 await this.FeatureBackgroundAsync();
 #line hidden
-#line 23
+#line 22
  await testRunner.GivenAsync("que hoje é 15/02/2025", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-                global::Reqnroll.Table table119 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table136 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor",
                             "Conta",
                             "Data"});
-                table119.AddRow(new string[] {
+                table136.AddRow(new string[] {
                             "Salário de fevereiro",
                             "Salário",
                             "02/2025",
                             "3.000,00",
                             "Conta corrente",
                             "28/02/2025"});
-#line 24
- await testRunner.AndAsync("que existem as seguintes transações:", ((string)(null)), table119, "E ");
+#line 23
+ await testRunner.AndAsync("que existem as seguintes transações:", ((string)(null)), table136, "E ");
 #line hidden
-#line 27
+#line 26
  await testRunner.WhenAsync("eu apurar fevereiro de 2025 por categoria, em regime de competência", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-                global::Reqnroll.Table table120 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table137 = new global::Reqnroll.Table(new string[] {
                             "Previsto",
                             "Realizado",
                             "Transações Previstas",
                             "Restante",
                             "Excedente",
                             "Valor"});
-                table120.AddRow(new string[] {
+                table137.AddRow(new string[] {
                             "0,00",
                             "0,00",
                             "3.000,00",
                             "0,00",
                             "0,00",
                             "3.000,00"});
-#line 28
- await testRunner.ThenAsync("a apuração da categoria \'Salário\' deverá ser:", ((string)(null)), table120, "Então ");
+#line 27
+ await testRunner.ThenAsync("a apuração da categoria \'Salário\' deverá ser:", ((string)(null)), table137, "Então ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
@@ -227,7 +225,6 @@ await this.FeatureBackgroundAsync();
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Aluguel no fim do mês")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Aluguel no fim do mês")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Transação Prevista")]
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.IgnoreAttribute()]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DataRowAttribute("antes do dia", "15/02/2025", "-200,00", "-200,00", "-1.500,00", "-300,00", "0,00", "-2.000,00", "1", null, DisplayName="Aluguel no fim do mês(antes do dia,15/02/2025,-200,00,-200,00,-1.500,00,-300,00,0" +
             ",00,-2.000,00,1)")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DataRowAttribute("antes do dia, vai passar", "15/02/2025", "-700,00", "-700,00", "-1.500,00", "0,00", "200,00", "-2.200,00", "2", null, DisplayName="Aluguel no fim do mês(antes do dia, vai passar,15/02/2025,-700,00,-700,00,-1.500," +
@@ -238,13 +235,7 @@ await this.FeatureBackgroundAsync();
             "0,-1.700,00,4)")]
         public async global::System.Threading.Tasks.Task AluguelNoFimDoMes(string situacao, string hoje, string conserto, string realizado, string previstas, string restante, string excedente, string valor, string @__pickleIndex, string[] exampleTags)
         {
-            string[] @__tags = new string[] {
-                    "ignore"};
-            if ((exampleTags != null))
-            {
-                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
-            }
-            string[] tagsOfScenario = @__tags;
+            string[] tagsOfScenario = exampleTags;
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("situação", situacao);
             argumentsOfScenario.Add("hoje", hoje);
@@ -258,7 +249,7 @@ await this.FeatureBackgroundAsync();
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Aluguel no fim do mês", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Com previsão na categoria, ela consome a previsão antes de ser realizada", null, tagsOfRule);
-#line 35
+#line 33
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -271,63 +262,63 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 8
 await this.FeatureBackgroundAsync();
 #line hidden
-#line 36
+#line 34
  await testRunner.GivenAsync(string.Format("que hoje é {0}", hoje), ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-                global::Reqnroll.Table table121 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table138 = new global::Reqnroll.Table(new string[] {
                             "Categoria",
                             "Mês",
                             "Valor"});
-                table121.AddRow(new string[] {
+                table138.AddRow(new string[] {
                             "Moradia",
                             "02/2025",
                             "-2.000,00"});
-#line 37
- await testRunner.AndAsync("que existem as seguintes previsões:", ((string)(null)), table121, "E ");
+#line 35
+ await testRunner.AndAsync("que existem as seguintes previsões:", ((string)(null)), table138, "E ");
 #line hidden
-                global::Reqnroll.Table table122 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table139 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor",
                             "Conta",
                             "Data"});
-                table122.AddRow(new string[] {
+                table139.AddRow(new string[] {
                             "Conserto",
                             "Moradia",
                             "02/2025",
                             string.Format("{0}", conserto),
                             "Conta corrente",
                             "05/02/2025"});
-                table122.AddRow(new string[] {
+                table139.AddRow(new string[] {
                             "Aluguel",
                             "Moradia",
                             "02/2025",
                             "-1.500,00",
                             "Conta corrente",
                             "25/02/2025"});
-#line 40
- await testRunner.AndAsync("que existem as seguintes transações:", ((string)(null)), table122, "E ");
+#line 38
+ await testRunner.AndAsync("que existem as seguintes transações:", ((string)(null)), table139, "E ");
 #line hidden
-#line 44
+#line 42
  await testRunner.WhenAsync("eu apurar fevereiro de 2025 por categoria, em regime de competência", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-                global::Reqnroll.Table table123 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table140 = new global::Reqnroll.Table(new string[] {
                             "Previsto",
                             "Realizado",
                             "Transações Previstas",
                             "Restante",
                             "Excedente",
                             "Valor"});
-                table123.AddRow(new string[] {
+                table140.AddRow(new string[] {
                             "-2.000,00",
                             string.Format("{0}", realizado),
                             string.Format("{0}", previstas),
                             string.Format("{0}", restante),
                             string.Format("{0}", excedente),
                             string.Format("{0}", valor)});
-#line 45
- await testRunner.ThenAsync("a apuração da categoria \'Moradia\' deverá ser:", ((string)(null)), table123, "Então ");
+#line 43
+ await testRunner.ThenAsync("a apuração da categoria \'Moradia\' deverá ser:", ((string)(null)), table140, "Então ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
@@ -336,17 +327,15 @@ await this.FeatureBackgroundAsync();
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Conserto pago e aluguel a pagar")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Conserto pago e aluguel a pagar")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Transação Prevista")]
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.IgnoreAttribute()]
         public async global::System.Threading.Tasks.Task ConsertoPagoEAluguelAPagar()
         {
-            string[] tagsOfScenario = new string[] {
-                    "ignore"};
+            string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "5";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Conserto pago e aluguel a pagar", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Cada conta mostra o que já se moveu e o que ainda vai se mover", null, tagsOfRule);
-#line 59
+#line 56
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -359,53 +348,53 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 8
 await this.FeatureBackgroundAsync();
 #line hidden
-#line 60
+#line 57
  await testRunner.GivenAsync("que hoje é 15/02/2025", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-                global::Reqnroll.Table table124 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table141 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor",
                             "Conta",
                             "Data"});
-                table124.AddRow(new string[] {
+                table141.AddRow(new string[] {
                             "Conserto",
                             "Moradia",
                             "02/2025",
                             "-200,00",
                             "Conta corrente",
                             "05/02/2025"});
-                table124.AddRow(new string[] {
+                table141.AddRow(new string[] {
                             "Aluguel",
                             "Moradia",
                             "02/2025",
                             "-1.500,00",
                             "Conta corrente",
                             "25/02/2025"});
-#line 61
- await testRunner.AndAsync("que existem as seguintes transações:", ((string)(null)), table124, "E ");
+#line 58
+ await testRunner.AndAsync("que existem as seguintes transações:", ((string)(null)), table141, "E ");
 #line hidden
-#line 65
+#line 62
  await testRunner.WhenAsync("eu apurar fevereiro de 2025 por conta, em regime de caixa", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-                global::Reqnroll.Table table125 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table142 = new global::Reqnroll.Table(new string[] {
                             "Conta",
                             "Realizado",
                             "Transações Previstas",
                             "Valor"});
-                table125.AddRow(new string[] {
+                table142.AddRow(new string[] {
                             "Cartão",
                             "0,00",
                             "0,00",
                             "0,00"});
-                table125.AddRow(new string[] {
+                table142.AddRow(new string[] {
                             "Conta corrente",
                             "-200,00",
                             "-1.500,00",
                             "-1.700,00"});
-#line 66
- await testRunner.ThenAsync("a apuração de cada conta deverá ser:", ((string)(null)), table125, "Então ");
+#line 63
+ await testRunner.ThenAsync("a apuração de cada conta deverá ser:", ((string)(null)), table142, "Então ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
@@ -414,18 +403,11 @@ await this.FeatureBackgroundAsync();
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Compra no cartão que ainda vai vencer")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Compra no cartão que ainda vai vencer")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Transação Prevista")]
-        [global::Microsoft.VisualStudio.TestTools.UnitTesting.IgnoreAttribute()]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DataRowAttribute("competência", "fevereiro", "-400,00", "0,00", "6", null, DisplayName="Compra no cartão que ainda vai vencer(competência,fevereiro,-400,00,0,00,6)")]
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.DataRowAttribute("caixa", "março", "0,00", "-400,00", "7", null, DisplayName="Compra no cartão que ainda vai vencer(caixa,março,0,00,-400,00,7)")]
         public async global::System.Threading.Tasks.Task CompraNoCartaoQueAindaVaiVencer(string regime, string mes, string realizado, string previstas, string @__pickleIndex, string[] exampleTags)
         {
-            string[] @__tags = new string[] {
-                    "ignore"};
-            if ((exampleTags != null))
-            {
-                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
-            }
-            string[] tagsOfScenario = @__tags;
+            string[] tagsOfScenario = exampleTags;
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("regime", regime);
             argumentsOfScenario.Add("mês", mes);
@@ -435,7 +417,7 @@ await this.FeatureBackgroundAsync();
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Compra no cartão que ainda vai vencer", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Em competência vale a data da transação; em caixa, a do lançamento", null, tagsOfRule);
-#line 74
+#line 70
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -448,47 +430,47 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 8
 await this.FeatureBackgroundAsync();
 #line hidden
-#line 75
+#line 71
  await testRunner.GivenAsync("que hoje é 15/02/2025", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-                global::Reqnroll.Table table126 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table143 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor"});
-                table126.AddRow(new string[] {
+                table143.AddRow(new string[] {
                             "Comida",
                             "Mercado",
                             "02/2025",
                             "-400,00"});
-#line 76
+#line 72
  await testRunner.AndAsync("que existe a transação \'Compra do mês\', de 05/02/2025, com as seguintes finanças:" +
-                        "", ((string)(null)), table126, "E ");
+                        "", ((string)(null)), table143, "E ");
 #line hidden
-                global::Reqnroll.Table table127 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table144 = new global::Reqnroll.Table(new string[] {
                             "Conta",
                             "Data",
                             "Valor"});
-                table127.AddRow(new string[] {
+                table144.AddRow(new string[] {
                             "Cartão",
                             "10/03/2025",
                             "-400,00"});
-#line 79
- await testRunner.AndAsync("que a transação \'Compra do mês\' tem os seguintes lançamentos:", ((string)(null)), table127, "E ");
+#line 75
+ await testRunner.AndAsync("que a transação \'Compra do mês\' tem os seguintes lançamentos:", ((string)(null)), table144, "E ");
 #line hidden
-#line 82
+#line 78
  await testRunner.WhenAsync(string.Format("eu apurar {0} de 2025 por categoria, em regime de {1}", mes, regime), ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
 #line hidden
-                global::Reqnroll.Table table128 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table145 = new global::Reqnroll.Table(new string[] {
                             "Realizado",
                             "Transações Previstas",
                             "Valor"});
-                table128.AddRow(new string[] {
+                table145.AddRow(new string[] {
                             string.Format("{0}", realizado),
                             string.Format("{0}", previstas),
                             "-400,00"});
-#line 83
- await testRunner.ThenAsync("a apuração da categoria \'Mercado\' deverá ser:", ((string)(null)), table128, "Então ");
+#line 79
+ await testRunner.ThenAsync("a apuração da categoria \'Mercado\' deverá ser:", ((string)(null)), table145, "Então ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

@@ -18,6 +18,7 @@
         <ResourceDictionary>
             <CollectionViewSource x:Key="categoriasViewSource" d:DesignSource="{d:DesignInstance {x:Type viewModels:ApuracaoCategoriaModel}, CreateList=True}" />
             <CollectionViewSource x:Key="financasViewSource" Source="{Binding Financas, Source={StaticResource categoriasViewSource}}" />
+            <CollectionViewSource x:Key="previsoesViewSource" Source="{Binding Previsoes, Source={StaticResource categoriasViewSource}}" />
             <!--<CollectionViewSource x:Key="recursoTiposViewSource" d:DesignSource="{d:DesignInstance {x:Type contas:ContaRecursoTipo}, CreateList=False}" />-->
             <Image x:Key="Magnifier" Source="/Resources/Images/magnifier_16xLG.png" />
             <Image x:Key="Save" Source="/Resources/Images/saveHS.png" />
@@ -346,10 +347,44 @@
                                             Binding="{Binding Valor, StringFormat={}{0:n2}}"
                                             CellStyle="{StaticResource RightStyle}"
                                             Header="Valor (R$)" />
+                                        <DataGridTextColumn
+                                            Width="Auto"
+                                            Binding="{Binding ValorAntesDoRateio, StringFormat={}{0:n2}}"
+                                            CellStyle="{StaticResource RightStyle}"
+                                            Header="Rateado de (R$)" />
                                         <!--<DataGridTextColumn
                                             Width="72"
                                             Binding="{Binding State, Mode=OneWay}"
                                             Header="State" />-->
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <Label Content="Previsões" />
+                                <DataGrid
+                                    Height="Auto"
+                                    HorizontalContentAlignment="Stretch"
+                                    AutoGenerateColumns="False"
+                                    IsReadOnly="True"
+                                    ItemsSource="{Binding Source={StaticResource previsoesViewSource}}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="*"
+                                            Binding="{Binding Competencia, StringFormat={}{0:MM/yyyy}}"
+                                            Header="Mês" />
+                                        <DataGridTextColumn
+                                            Width="Auto"
+                                            Binding="{Binding ValorPrevisto, StringFormat={}{0:n2}}"
+                                            CellStyle="{StaticResource RightStyle}"
+                                            Header="Previsto (R$)" />
+                                        <DataGridTextColumn
+                                            Width="Auto"
+                                            Binding="{Binding ValorRestante, StringFormat={}{0:n2}}"
+                                            CellStyle="{StaticResource RightStyle}"
+                                            Header="Restante (R$)" />
+                                        <DataGridTextColumn
+                                            Width="Auto"
+                                            Binding="{Binding ValorExcedente, StringFormat={}{0:n2}}"
+                                            CellStyle="{StaticResource RightStyle}"
+                                            Header="Excedente (R$)" />
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </StackPanel>

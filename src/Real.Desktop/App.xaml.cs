@@ -50,7 +50,18 @@ public partial class App : Application
 
         ServiceProvider = serviceCollection.BuildServiceProvider(validateScopes: true);
 
-        DbModule.EnsureDatabaseExists(ServiceProvider);
+        try
+        {
+            DbModule.EnsureDatabaseExists(ServiceProvider);
+        }
+        catch (OutdatedDatabaseException ex)
+        {
+            MessageBox.Show(ex.Message, "Real", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+            Shutdown();
+
+            return;
+        }
 
         var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
 

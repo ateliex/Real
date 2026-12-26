@@ -48,6 +48,7 @@ public class ApuracoesStatelessDriver
             Mes = apuracao.Competencia.ToString("MMMM"),
             Previsto = apuracao.ValorPrevisto,
             Realizado = apuracao.ValorRealizado,
+            TransacoesPrevistas = apuracao.ValorTransacoesPrevistas,
             Restante = apuracao.ValorRestante,
             Excedente = apuracao.ValorExcedente,
             Valor = apuracao.Valor
@@ -63,9 +64,10 @@ public class ApuracoesStatelessDriver
             Saldo = apuracao.ValorSaldo,
             Debitos = apuracao.ValorDebitos,
             SaldoComDebitos = apuracao.ValorSaldoComDebitos,
+            SemConta = apuracao.ValorSemConta,
             Acumulado = apuracao.ValorAcumuladoAnterior,
             Total = apuracao.ValorAcumulado,
-            Contas = apuracao.CreditosAReceber.Concat(apuracao.CreditosAPagar).Concat(apuracao.Debitos).Select(Converte).ToList()
+            Contas = [.. apuracao.CreditosAReceber.Concat(apuracao.CreditosAPagar).Concat(apuracao.Debitos).Select(Converte), .. LinhaSemConta(apuracao)]
         };
     }
 
@@ -74,7 +76,17 @@ public class ApuracoesStatelessDriver
         return new ApuracaoContaOutput
         {
             Conta = apuracao.Conta.Nome,
+            Realizado = apuracao.ValorRealizado,
+            TransacoesPrevistas = apuracao.ValorTransacoesPrevistas,
             Valor = apuracao.Valor
         };
+    }
+
+    // Só existe quando resta alguma previsão.
+    private static IEnumerable<ApuracaoContaOutput> LinhaSemConta(ApuracaoContasDataModel apuracao)
+    {
+        return apuracao.SemConta.Count > 0
+            ? [new ApuracaoContaOutput { Conta = "Sem conta", Valor = apuracao.ValorSemConta }]
+            : [];
     }
 }

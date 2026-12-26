@@ -11,41 +11,154 @@ public static class TestData
 
     public const string Categoria = "Categoria fictícia";
 
+    public const string OutraCategoria = "Outra categoria fictícia";
+
+    public const string CategoriaEstourada = "Categoria estourada fictícia";
+
+    public const string CategoriaEstornada = "Categoria estornada fictícia";
+
     public const string Conta = "Conta fictícia";
+
+    public const string OutraConta = "Outra conta fictícia";
 
     public static void Adiciona(RealDbContext db)
     {
-        var categoria = new Categoria
+        var categoria = CriaCategoria("ficticia", Categoria);
+
+        var outraCategoria = CriaCategoria("outra-ficticia", OutraCategoria);
+
+        var categoriaEstourada = CriaCategoria("estourada-ficticia", CategoriaEstourada);
+
+        var categoriaEstornada = CriaCategoria("estornada-ficticia", CategoriaEstornada);
+
+        var conta = CriaConta(Conta);
+
+        var outraConta = CriaConta(OutraConta);
+
+        db.Add(new Transacao
         {
-            Id = "ficticia",
-            Nome = Categoria,
+            Id = Guid.NewGuid(),
+            Descricao = "Transação fictícia",
+            Data = DateOnly.Parse(Mes + "-10"),
+            Financas =
+            [
+                CriaFinanca(1, "Finança fictícia", categoria, -100),
+                CriaFinanca(2, "Outra finança fictícia", outraCategoria, -23.45m)
+            ],
+            Lancamentos =
+            [
+                CriaLancamento(Mes + "-10", conta, -61.73m),
+                CriaLancamento(Ano + "-02-10", outraConta, -61.72m)
+            ]
+        });
+
+        // Feita depois da primeira e paga antes dela.
+        db.Add(new Transacao
+        {
+            Id = Guid.NewGuid(),
+            Descricao = "Outra transação fictícia",
+            Data = DateOnly.Parse(Mes + "-15"),
+            Financas = [CriaFinanca(3, "Mais uma finança fictícia", categoria, -20)],
+            Lancamentos = [CriaLancamento(Ano + "-02-05", outraConta, -20)]
+        });
+
+        // Passa da previsão do mês, mas só é paga dois meses depois.
+        db.Add(new Transacao
+        {
+            Id = Guid.NewGuid(),
+            Descricao = "Transação estourada fictícia",
+            Data = DateOnly.Parse(Mes + "-20"),
+            Financas = [CriaFinanca(4, "Finança estourada fictícia", categoriaEstourada, -150)],
+            Lancamentos = [CriaLancamento(Ano + "-03-10", conta, -150)]
+        });
+
+        // O estorno sai no mês seguinte ao da compra, e a categoria soma zero no ano.
+        db.Add(new Transacao
+        {
+            Id = Guid.NewGuid(),
+            Descricao = "Transação estornada fictícia",
+            Data = DateOnly.Parse(Ano + "-05-10"),
+            Financas =
+            [
+                CriaFinanca(5, "Compra fictícia", categoriaEstornada, -80, mes: Ano + "-05"),
+                CriaFinanca(6, "Estorno fictício", categoriaEstornada, 80, mes: Ano + "-06")
+            ],
+            Lancamentos =
+            [
+                CriaLancamento(Ano + "-05-10", conta, -80),
+                CriaLancamento(Ano + "-06-10", conta, 80)
+            ]
+        });
+
+        db.AddRange(
+            CriaPrevisao(categoria, -200),
+            CriaPrevisao(categoriaEstourada, -120));
+
+        db.SaveChanges();
+    }
+
+    private static Categoria CriaCategoria(string id, string nome)
+    {
+        return new Categoria
+        {
+            Id = id,
+            Nome = nome,
             AplicaDespesa = true,
             Ordem = 1000,
             Ativa = true,
             IconId = "shop"
         };
+    }
 
-        var conta = new Conta
+    private static Conta CriaConta(string nome)
+    {
+        return new Conta
         {
             Id = Guid.NewGuid(),
-            Nome = Conta,
+            Nome = nome,
             TipoContaId = TipoContaEnum.ContaDebito,
             Ordem = 1000,
             Ativa = true
         };
+    }
 
-        db.Add(new Financa
+    // O Id é fixo porque desempata a ordem das finanças, que decide onde caem os centavos do rateio.
+    private static Financa CriaFinanca(int id, string descricao, Categoria categoria, decimal valor, string mes = Mes)
+    {
+        return new Financa
+        {
+            Id = new Guid(id, 0, 0, new byte[8]),
+            Descricao = descricao,
+            Competencia = DateOnly.Parse(mes + "-01"),
+            Valor = valor,
+            TipoFinancaId = TipoFinancaEnum.Despesa,
+            Categoria = categoria,
+            CategoriaId = categoria.Id
+        };
+    }
+
+    private static Previsao CriaPrevisao(Categoria categoria, decimal valor)
+    {
+        return new Previsao
         {
             Id = Guid.NewGuid(),
-            Descricao = "Finança fictícia",
+            Mes = DateOnly.Parse(Mes + "-01"),
             Categoria = categoria,
-            Conta = conta,
+            CategoriaId = categoria.Id!,
             TipoFinancaId = TipoFinancaEnum.Despesa,
-            Competencia = DateOnly.Parse(Mes + "-01"),
-            Data = DateTime.Parse(Mes + "-10"),
-            Valor = -123.45m
-        });
+            Valor = valor
+        };
+    }
 
-        db.SaveChanges();
+    private static Lancamento CriaLancamento(string data, Conta conta, decimal valor)
+    {
+        return new Lancamento
+        {
+            Id = Guid.NewGuid(),
+            Data = DateOnly.Parse(data),
+            Valor = valor,
+            Conta = conta,
+            ContaId = conta.Id
+        };
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Real.Data;
@@ -15,6 +16,8 @@ public static class DbModule
             var db = scopedServices.GetRequiredService<RealDbContext>();
             var logger = scopedServices.GetRequiredService<ILogger<RealDbContext>>();
 
+            ThrowIfOutdated(db.Database);
+
             logger.LogDebug("Starting database migration");
 
             try
@@ -30,6 +33,16 @@ public static class DbModule
                 logger.LogError(ex, "An error occurred migrating the database" +
                     "Error: {Message}", ex.Message);
             }
+        }
+    }
+
+    private static void ThrowIfOutdated(DatabaseFacade database)
+    {
+        var unknownMigrations = database.GetAppliedMigrations().Except(database.GetMigrations());
+
+        if (unknownMigrations.Any())
+        {
+            throw new OutdatedDatabaseException(database.GetDbConnection().DataSource);
         }
     }
 }

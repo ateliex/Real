@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Real.Data;
 using Real.Models;
-using Real.Models;
 using Real.Repositories;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -17,7 +16,7 @@ public class IndexModel : PageModel
     private readonly ILogger<IndexModel> _logger;
 
     [BindProperty(SupportsGet = true)]
-    [DisplayName("Competência")]
+    [DisplayName("CompetÃªncia")]
     public DateOnly? Competencia { get; set; }
 
     [BindProperty(SupportsGet = true)]
@@ -59,7 +58,7 @@ public class IndexModel : PageModel
 
         var competencia = Competencia.Value;
 
-        var apuracaoContas = await _apuracaoService.ApurarContasPorCompetencia(competencia, RegimeApuracao); //if (Math.Abs(valorApurado) > 0 || ExibirTodasCategorias)
+        var apuracaoContas = await _apuracaoService.ApurarContasDoMes(competencia, RegimeApuracao); //if (Math.Abs(valorApurado) > 0 || ExibirTodasCategorias)
 
         var apuracaoContasModel = await MapFrom(apuracaoContas);
 
@@ -121,6 +120,7 @@ public class IndexModel : PageModel
             ValorSaldoTotal = apuracaoContas.ValorSaldo,
             ValorDebitosTotal = apuracaoContas.ValorDebitos,
             ValorSaldoComDebitosTotal = apuracaoContas.ValorSaldoComDebitos,
+            ValorSemContaTotal = apuracaoContas.ValorSemConta,
             ValorCreditosAReceberTotal = apuracaoContas.ValorCreditosAReceber,
             ValorCreditosAPagarTotal = apuracaoContas.ValorCreditosAPagar,
         };
@@ -142,28 +142,38 @@ public class IndexModel : PageModel
                 Ordem = apuracaoConta.Conta.Ordem,
                 Valor = apuracaoConta.Valor,
                 Pessoa = apuracaoConta.Conta.Pessoa,
-                Lancamentos = apuracaoConta.Lancamentos.Select(x => new LancamentoPorContaModel
-                {
-                    LancamentoId = x.Id,
-                    TipoFinancaId = (x as Financa)?.TipoFinancaId,
-                    CategoriaNome = (x as Financa)?.Categoria?.Nome,
-                    CategoriaBiIcon = (x as Financa)?.Categoria?.IconId,
-                    Competencia = DateOnly.FromDateTime(x.Data),
-                    Data = x.Data,
-                    Descricao = x.Descricao,
-                    Valor = x.Valor,
-                    ValorOriginal = (x as PrevisaoInteligente)?.ValorOriginal, //ValorOriginal = null,
-                    ValorExcedente = (x as PrevisaoInteligente)?.ValorExcedente,
-                    EhPrevisao = (x as Financa)?.EhPrevisao ?? false,
-                    Nivel = x.Nivel,
-                    LancamentoPaiId = x.GrupoId,
-                    EhRecorrente = x.RecorrenciaId.HasValue
-                }).ToList()
+                Lancamentos = apuracaoConta.Lancamentos.Select(MapFrom).ToList()
             };
 
             apuracaoContaList.Add(apuracaoContaModel);
         }
 
         return apuracaoContaList;
+    }
+
+    private static LancamentoPorContaModel MapFrom(ApuracaoLancamento apuracaoLancamento)
+    {
+        var lancamento = apuracaoLancamento.Lancamento;
+
+        var transacao = lancamento.Transacao;
+
+        return new LancamentoPorContaModel
+        {
+            LancamentoId = lancamento.Id,
+            Data = lancamento.Data,
+            Descricao = lancamento.Descricao ?? transacao.Descricao,
+            Valor = apuracaoLancamento.Valor,
+            ValorAntesDoRateio = transacao.TemRateio && apuracaoLancamento.Valor != lancamento.Valor ? lancamento.Valor : null,
+            EhRecorrente = transacao.RecorrenciaId.HasValue,
+            Categorias = apuracaoLancamento.ValoresPorCategoria
+                .Select(x => new CategoriaPorLancamentoModel
+                {
+                    Nome = x.Categoria.Nome,
+                    BiIcon = x.Categoria.IconId,
+                    Competencia = x.Competencia,
+                    Valor = x.Valor
+                })
+                .ToList()
+        };
     }
 }
