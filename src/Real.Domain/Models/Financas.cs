@@ -41,6 +41,17 @@ public class Financa : Lancamento
 
         TipoRegistroId = tipoRegistroId;
     }
+
+    /// <summary>
+    /// Mês em que a finança é apurada: o da competência ou, em regime de caixa, o da data.
+    /// </summary>
+    [Author("Claude Opus 5.6")]
+    public DateOnly ObtemMes(TipoRegistroEnum tipoRegistroId)
+    {
+        return tipoRegistroId.HasFlag(TipoRegistroEnum.DeCompetencia)
+            ? new DateOnly(Competencia.Year, Competencia.Month, 1)
+            : new DateOnly(Data.Year, Data.Month, 1);
+    }
 }
 
 //public class FinancaAvulsa : Financa

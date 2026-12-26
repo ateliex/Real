@@ -23,6 +23,12 @@ public interface ContasRepositoryInterface
 
     Task<ICollection<Financa>> ConsultaFinancasPorCompetenciaAnual(DateOnly competencia, TipoRegistroEnum tipoRegistroId);
 
+    /// <summary>
+    /// Consulta as finanças do mês de início até o mês anterior ao de fim.
+    /// </summary>
+    [Author("Claude Opus 5.6")]
+    Task<ICollection<Financa>> ConsultaFinancasPorPeriodo(DateOnly inicio, DateOnly fim, TipoRegistroEnum tipoRegistroId);
+
     Task<decimal> ObtemValorTotalPorCompetencia(DateOnly competencia, TipoRegistroEnum tipoRegistroId);
 
     Task<decimal> ObtemValorTotalPorCompetenciaAnual(DateOnly competencia, TipoRegistroEnum tipoRegistroId);

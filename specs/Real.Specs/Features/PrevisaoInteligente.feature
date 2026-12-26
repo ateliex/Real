@@ -106,7 +106,6 @@ Esquema do Cenário: Previsão de receita
 		| superou                 | 15/02/2025 | 1.200,00 | 0,00     | 200,00    | 1.200,00 |
 		| mês encerrado, superou  | 01/03/2025 | 1.200,00 | 0,00     | 200,00    | 1.200,00 |
 
-@ignore
 Cenário: Receita menor que a prevista, em mês encerrado
 	Dado que hoje é 01/03/2025
 	E que existem as seguintes previsões:

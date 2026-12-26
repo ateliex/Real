@@ -35,6 +35,7 @@ public static class ApuracaoMapper
         };
     }
 
+    [Author("Claude Opus 5.6")]
     public static ApuracaoContasDataModel ToModel(this ApuracaoContas apuracaoContas)
     {
         return new ApuracaoContasDataModel
@@ -53,6 +54,7 @@ public static class ApuracaoMapper
         };
     }
 
+    [Author("Claude Opus 5.6")]
     public static ApuracaoContaDataModel ToModel(this ApuracaoConta apuracaoConta)
     {
         return new ApuracaoContaDataModel

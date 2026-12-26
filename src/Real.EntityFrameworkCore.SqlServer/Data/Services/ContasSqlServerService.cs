@@ -103,6 +103,29 @@ public class ContasSqlServerService : ContasRepositoryInterface
         return financas;
     }
 
+    public async Task<ICollection<Financa>> ConsultaFinancasPorPeriodo(DateOnly inicio, DateOnly fim, TipoRegistroEnum tipoRegistroId)
+    {
+        var query = _db.Financas
+            .Where(x => x.TipoRegistroId.HasFlag(tipoRegistroId));
+
+        if (tipoRegistroId.HasFlag(TipoRegistroEnum.DeCompetencia))
+        {
+            query = query
+                .Where(x => x.Competencia >= inicio)
+                .Where(x => x.Competencia < fim);
+        }
+        else
+        {
+            query = query
+                .Where(x => x.Data >= inicio.ToDateTime(TimeOnly.MinValue))
+                .Where(x => x.Data < fim.ToDateTime(TimeOnly.MinValue));
+        }
+
+        var financas = await query.ToListAsync();
+
+        return financas;
+    }
+
     public async Task<decimal> ObtemValorTotalPorCompetencia(DateOnly competencia, TipoRegistroEnum tipoRegistroId)
     {
         var query = _db.Financas
@@ -172,20 +195,7 @@ public class ContasSqlServerService : ContasRepositoryInterface
                         && x.Data.Month < competencia.Month));
         }
 
-        var valorAcumuladoComum = await query.SumAsync(x => x.Valor);
-
-        var valorAcumuladoPrevisto = 0;
-
-        //var valorAcumuladoPrevisto = await _db.Financas
-        //    .Where(x => x.EhPrevisaoInteligente == true)
-        //    .Where(x => false
-        //        || x.Data.Year < competencia.Year
-        //        || (true
-        //            && x.Data.Year == competencia.Year
-        //            && x.Data.Month < competencia.Month))
-        //    .SumAsync(x => x.Valor);
-
-        var valorAcumulado = valorAcumuladoComum + valorAcumuladoPrevisto;
+        var valorAcumulado = await query.SumAsync(x => x.Valor);
 
         return valorAcumulado;
     }
@@ -207,20 +217,7 @@ public class ContasSqlServerService : ContasRepositoryInterface
                 .Where(x => x.Data.Year < competencia.Year);
         }
 
-        var valorAcumuladoComum = await query.SumAsync(x => x.Valor);
-
-        var valorAcumuladoPrevisto = 0;
-
-        //var valorAcumuladoPrevisto = await _db.Financas
-        //    .Where(x => x.EhPrevisaoInteligente == true)
-        //    .Where(x => false
-        //        || x.Data.Year < competencia.Year
-        //        || (true
-        //            && x.Data.Year == competencia.Year
-        //            && x.Data.Month < competencia.Month))
-        //    .SumAsync(x => x.Valor);
-
-        var valorAcumulado = valorAcumuladoComum + valorAcumuladoPrevisto;
+        var valorAcumulado = await query.SumAsync(x => x.Valor);
 
         return valorAcumulado;
     }

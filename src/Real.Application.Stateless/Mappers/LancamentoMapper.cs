@@ -2,6 +2,7 @@
 
 namespace Real.Mappers;
 
+[Author("Claude Opus 5.6")]
 public static class LancamentoMapper
 {
     public static LancamentoDataModel ToModel(this Lancamento lancamento)

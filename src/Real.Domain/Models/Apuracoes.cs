@@ -100,16 +100,21 @@ public class ApuracaoCategoria : ValueObject
 
     public decimal Valor { get; set; }
 
+    [Author("Claude Opus 5.6")]
     public decimal ValorPrevisto => Previsoes.Sum(x => x.ValorPrevisto);
 
+    [Author("Claude Opus 5.6")]
     public decimal ValorRealizado => Financas.Where(x => !x.EhPrevisao).Sum(x => x.Valor);
 
+    [Author("Claude Opus 5.6")]
     public decimal ValorRestante => Previsoes.Sum(x => x.Valor);
 
+    [Author("Claude Opus 5.6")]
     public decimal ValorExcedente => Previsoes.Sum(x => x.ValorExcedente ?? 0);
 
     public ICollection<Financa> Financas { get; set; }
 
+    [Author("Claude Opus 5.6")]
     private IEnumerable<PrevisaoInteligente> Previsoes => Financas.OfType<PrevisaoInteligente>();
 
     protected override IEnumerable<object> GetAtomicValues()
@@ -184,15 +189,18 @@ public class ApuracaoService
     private readonly FinancasInteligentesProcuder _financasInteligentesProcuder;
     private readonly ContasRepositoryInterface _contasRepository;
     private readonly CategoriasRepositoryInterface _categoriasRepository;
+    private readonly DateTimeSnapshot _dateTimeSnapshot;
 
     public ApuracaoService(
         FinancasInteligentesProcuder financasInteligentesProcuder,
         ContasRepositoryInterface contasRepository,
-        CategoriasRepositoryInterface categoriasRepository)
+        CategoriasRepositoryInterface categoriasRepository,
+        DateTimeSnapshot dateTimeSnapshot)
     {
         _financasInteligentesProcuder = financasInteligentesProcuder;
         _contasRepository = contasRepository;
         _categoriasRepository = categoriasRepository;
+        _dateTimeSnapshot = dateTimeSnapshot;
     }
 
     public async Task<ApuracaoCategorias> ApurarCategoriasPorCompetenciaAnual(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId)
@@ -206,7 +214,7 @@ public class ApuracaoService
 
         var lancamentos = await _contasRepository.ConsultaFinancasPorCompetenciaAnual(competencia, tipoRegistroId);
 
-        var financas = await _financasInteligentesProcuder.Procude(lancamentos);
+        var financas = await _financasInteligentesProcuder.Procude(lancamentos, tipoRegistroId);
 
         var categorias = await _categoriasRepository.ObtemCategorias();
 
@@ -214,7 +222,7 @@ public class ApuracaoService
 
         var categoriasReceita = categorias.Where(x => x.AplicaReceita);
 
-        var receitas = ApurarCategoriaPorCompetenciaAnual(competencia, financas, categoriasReceita, TipoFinancaEnum.Receita, tipoRegistroId);
+        var receitas = ApurarCategoriaPorCompetenciaAnual(financas, categoriasReceita, TipoFinancaEnum.Receita, tipoRegistroId);
 
         var valorReceitas = receitas.Sum(x => x.Valor);
 
@@ -222,7 +230,7 @@ public class ApuracaoService
 
         var categoriasDespesa = categorias.Where(x => x.AplicaDespesa);
 
-        var despesas = ApurarCategoriaPorCompetenciaAnual(competencia, financas, categoriasDespesa, TipoFinancaEnum.Despesa, tipoRegistroId);
+        var despesas = ApurarCategoriaPorCompetenciaAnual(financas, categoriasDespesa, TipoFinancaEnum.Despesa, tipoRegistroId);
 
         var valorDespesas = despesas.Sum(x => x.Valor);
 
@@ -230,7 +238,11 @@ public class ApuracaoService
 
         var valorSaldo = valorReceitas + valorDespesas;
 
-        var valorAcumuladoAnterior = await _contasRepository.ObtemValorAcumuladoPorCompetenciaAnual(competencia, tipoRegistroId);
+        var valorRealizadoAnterior = await _contasRepository.ObtemValorAcumuladoPorCompetenciaAnual(competencia, tipoRegistroId);
+
+        var valorRestanteAnterior = await ObtemValorRestanteAntesDe(new DateOnly(competencia.Year, 1, 1), tipoRegistroId);
+
+        var valorAcumuladoAnterior = valorRealizadoAnterior + valorRestanteAnterior;
 
         var valorAcumulado = valorAcumuladoAnterior + valorSaldo;
 
@@ -253,7 +265,6 @@ public class ApuracaoService
     }
 
     private static ICollection<ApuracaoCategoria> ApurarCategoriaPorCompetenciaAnual(
-        DateOnly competencia,
         IEnumerable<Financa> financas,
         IEnumerable<Categoria> categorias,
         TipoFinancaEnum tipoFinancaId,
@@ -263,20 +274,10 @@ public class ApuracaoService
 
         foreach (var categoria in categorias)
         {
-            var query = financas
+            var financasPorCategoriaMensal = financas
                 .Where(x => x.TipoFinancaId == tipoFinancaId)
-                .Where(x => x.CategoriaId == categoria.Id);
-
-            IEnumerable<IGrouping<int, Financa>> financasPorCategoriaMensal;
-
-            if (tipoRegistroId.HasFlag(TipoRegistroEnum.DeCompetencia))
-            {
-                financasPorCategoriaMensal = query.GroupBy(x => x.Competencia.Month);
-            }
-            else
-            {
-                financasPorCategoriaMensal = query.GroupBy(x => x.Data.Month);
-            }
+                .Where(x => x.CategoriaId == categoria.Id)
+                .GroupBy(x => x.ObtemMes(tipoRegistroId));
 
             foreach (var financasPorCategoria in financasPorCategoriaMensal)
             {
@@ -284,7 +285,7 @@ public class ApuracaoService
 
                 var item = new ApuracaoCategoria
                 {
-                    Competencia = new DateOnly(competencia.Year, financasPorCategoria.Key, 1),
+                    Competencia = financasPorCategoria.Key,
                     Categoria = categoria,
                     CategoriaId = categoria.Id,
                     Valor = valorApurado,
@@ -309,7 +310,7 @@ public class ApuracaoService
 
         var lancamentos = await _contasRepository.ConsultaFinancasPorCompetencia(competencia, tipoRegistroId);
 
-        var financas = await _financasInteligentesProcuder.Procude(lancamentos);
+        var financas = await _financasInteligentesProcuder.Procude(lancamentos, tipoRegistroId);
 
         var categorias = await _categoriasRepository.ObtemCategorias();
 
@@ -333,7 +334,11 @@ public class ApuracaoService
 
         var valorSaldo = valorReceitas + valorDespesas;
 
-        var valorAcumuladoAnterior = await _contasRepository.ObtemValorAcumuladoPorCompetencia(competencia, tipoRegistroId);
+        var valorRealizadoAnterior = await _contasRepository.ObtemValorAcumuladoPorCompetencia(competencia, tipoRegistroId);
+
+        var valorRestanteAnterior = await ObtemValorRestanteAntesDe(new DateOnly(competencia.Year, competencia.Month, 1), tipoRegistroId);
+
+        var valorAcumuladoAnterior = valorRealizadoAnterior + valorRestanteAnterior;
 
         var valorAcumulado = valorAcumuladoAnterior + valorSaldo;
 
@@ -383,6 +388,29 @@ public class ApuracaoService
         }
 
         return apuracaoCategoriaList;
+    }
+
+    /// <summary>
+    /// Soma o que ainda resta das previsões nos meses anteriores ao informado.
+    /// </summary>
+    [Author("Claude Opus 5.6")]
+    private async Task<decimal> ObtemValorRestanteAntesDe(DateOnly mes, TipoRegistroEnum tipoRegistroId)
+    {
+        var hoje = _dateTimeSnapshot.GetDateTime();
+
+        var mesAtual = new DateOnly(hoje.Year, hoje.Month, 1);
+
+        // De mês encerrado não resta nada.
+        if (mes <= mesAtual)
+        {
+            return 0;
+        }
+
+        var lancamentos = await _contasRepository.ConsultaFinancasPorPeriodo(mesAtual, mes, tipoRegistroId);
+
+        var financas = await _financasInteligentesProcuder.Procude(lancamentos, tipoRegistroId);
+
+        return financas.OfType<PrevisaoInteligente>().Sum(x => x.Valor);
     }
 
     public async Task<ApuracaoContas> ApurarContasPorCompetencia(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId)
@@ -488,7 +516,7 @@ public class ApuracaoService
 
         var valorAcumuladoAnterior = await _contasRepository.ObtemValorAcumuladoEmContas(competencia, tipoRegistroId);
 
-        var valorAcumulado = valorAcumuladoAnterior + valorSaldo;
+        var valorAcumulado = valorAcumuladoAnterior + valorSaldoComDebitos;
 
         //
 

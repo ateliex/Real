@@ -60,7 +60,6 @@ Esquema do Cenário: Receber e pagar no mês seguinte
 
 Regra: O total de um mês é o acumulado do mês seguinte
 
-@ignore
 Esquema do Cenário: Mês em andamento, com parte da previsão ainda não gasta
 	Dado que hoje é 15/01/2025
 	E que existem as seguintes previsões:

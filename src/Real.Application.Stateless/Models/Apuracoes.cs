@@ -2,10 +2,12 @@
 
 public interface ApuracaoInterface
 {
+    [Author("Claude Opus 5.6")]
     Task<ApuracaoCategoriasDataModel> ApurarCategoriasDoAno(int ano, RegimeApuracaoEnum regimeApuracaoId);
 
     Task<ApuracaoCategoriasDataModel> ApurarCategoriasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
 
+    [Author("Claude Opus 5.6")]
     Task<ApuracaoContasDataModel> ApurarContasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId);
 }
 
@@ -38,17 +40,22 @@ public class ApuracaoCategoriaDataModel
 
     public decimal Valor { get; set; }
 
+    [Author("Claude Opus 5.6")]
     public decimal ValorPrevisto { get; set; }
 
+    [Author("Claude Opus 5.6")]
     public decimal ValorRealizado { get; set; }
 
+    [Author("Claude Opus 5.6")]
     public decimal ValorRestante { get; set; }
 
+    [Author("Claude Opus 5.6")]
     public decimal ValorExcedente { get; set; }
 
     public ICollection<FinancaDataModel> Financas { get; set; }
 }
 
+[Author("Claude Opus 5.6")]
 public class ApuracaoContasDataModel
 {
     public DateOnly Competencia { get; set; }
@@ -74,6 +81,7 @@ public class ApuracaoContasDataModel
     public required ICollection<ApuracaoContaDataModel> Debitos { get; set; }
 }
 
+[Author("Claude Opus 5.6")]
 public class ApuracaoContaDataModel
 {
     public required ContaDataModel Conta { get; set; }

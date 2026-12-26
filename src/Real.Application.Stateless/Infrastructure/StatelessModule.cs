@@ -4,6 +4,7 @@ using Real.Services;
 
 namespace Real.Infrastructure;
 
+[Author("Claude Opus 5.6")]
 public static class StatelessModule
 {
     public static IServiceCollection AddStatelessServices(this IServiceCollection services)

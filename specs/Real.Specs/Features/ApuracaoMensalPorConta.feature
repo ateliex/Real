@@ -77,7 +77,6 @@ Esquema do Cenário: Dois meses de compras no cartão
 		| janeiro   | -200,00 | 0,00      | -200,00 |
 		| fevereiro | -50,00  | -200,00   | -250,00 |
 
-@ignore
 Esquema do Cenário: Compras no cartão e na carteira
 	Dado que existem as seguintes transações:
 		| Descrição     | Categoria | Competência | Valor   | Conta    | Data       |

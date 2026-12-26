@@ -31,6 +31,7 @@ public class ApuracoesAppService :
         _apuracaoService = apuracaoService;
     }
 
+    [Author("Claude Opus 5.6")]
     public async Task<ApuracaoCategoriasDataModel> ApurarCategoriasDoAno(int ano, RegimeApuracaoEnum regimeApuracaoId)
     {
         var apuracaoCategorias = await _apuracaoService.ApurarCategoriasPorCompetenciaAnual(new DateOnly(ano, 1, 1), regimeApuracaoId);
@@ -45,6 +46,7 @@ public class ApuracoesAppService :
         return apuracaoCategorias.ToModel();
     }
 
+    [Author("Claude Opus 5.6")]
     public async Task<ApuracaoContasDataModel> ApurarContasDoMes(DateOnly competencia, RegimeApuracaoEnum regimeApuracaoId)
     {
         var apuracaoContas = await _apuracaoService.ApurarContasPorCompetencia(competencia, regimeApuracaoId);

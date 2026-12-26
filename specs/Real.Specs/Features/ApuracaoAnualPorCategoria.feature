@@ -58,6 +58,26 @@ Esquema do Cenário: Receber e pagar no ano seguinte
 		| caixa       | 2024 | 0,00     | 0,00     | 0,00     | 0,00      | 0,00     |
 		| caixa       | 2025 | 3.000,00 | -750,00  | 2.250,00 | 0,00      | 2.250,00 |
 
+Regra: O total de um ano é o acumulado do ano seguinte
+
+Esquema do Cenário: Ano em andamento, com parte da previsão ainda não gasta
+	Dado que hoje é 15/12/2024
+	E que existem as seguintes previsões:
+		| Categoria | Mês     | Valor     |
+		| Mercado   | 12/2024 | -1.000,00 |
+	E que existem as seguintes transações:
+		| Descrição     | Categoria | Competência | Valor   | Conta    | Data       |
+		| Compra do mês | Mercado   | 12/2024     | -800,00 | Carteira | 10/12/2024 |
+	Quando eu apurar o ano de <ano> por categoria, em regime de competência
+	Então a apuração por categoria deverá ser:
+		| Despesas   | Acumulado   | Total   |
+		| <despesas> | <acumulado> | <total> |
+
+	Exemplos:
+		| ano  | despesas  | acumulado | total     |
+		| 2024 | -1.000,00 | 0,00      | -1.000,00 |
+		| 2025 | 0,00      | -1.000,00 | -1.000,00 |
+
 Regra: Em competência, a compra parcelada entra inteira no ano da compra
 
 Esquema do Cenário: Compra em três parcelas, com a última no ano seguinte
@@ -103,7 +123,6 @@ Esquema do Cenário: Três parcelas, com a última no ano seguinte
 
 Regra: Cada mês consome só a sua previsão
 
-@ignore
 Cenário: Previsão em dois meses, com gasto só no primeiro
 	Dado que hoje é 15/01/2025
 	E que existem as seguintes previsões:
