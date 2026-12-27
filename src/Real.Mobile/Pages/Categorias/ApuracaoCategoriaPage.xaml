@@ -12,6 +12,20 @@
     Title="Apur. Categoria"
     Loaded="ContentPage_Loaded"
     MaximumWidthRequest="1200">
+    <ContentPage.Resources>
+        <Style x:Key="ContaBorder" TargetType="Border">
+            <Setter Property="Background" Value="LightGrey" />
+            <Setter Property="HorizontalOptions" Value="Start" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 5" />
+            <Setter Property="StrokeThickness" Value="0" />
+        </Style>
+        <Style x:Key="ContaLabel" TargetType="Label">
+            <Setter Property="Margin" Value="6,0" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+        </Style>
+    </ContentPage.Resources>
     <ContentPage.ToolbarItems>
         <ToolbarItem
             Command="{Binding CriarNovoCommand}"
@@ -169,6 +183,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="28" />
                             <RowDefinition Height="60" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="56" />
@@ -186,17 +201,10 @@
                         <Border
                             Grid.Column="1"
                             Margin="16,12,0,0"
-                            Background="LightGrey"
-                            HorizontalOptions="Start"
-                            StrokeShape="RoundRectangle 5"
-                            StrokeThickness="0"
+                            IsVisible="{Binding TemContaUnica}"
+                            Style="{StaticResource ContaBorder}"
                             VerticalOptions="End">
-                            <Label
-                                Margin="6,0"
-                                FontAttributes="Bold"
-                                FontSize="12"
-                                LineBreakMode="TailTruncation"
-                                Text="{Binding ContaNome}" />
+                            <Label Style="{StaticResource ContaLabel}" Text="{Binding ContaNome}" />
                         </Border>
                         <Label
                             Grid.Row="1"
@@ -207,8 +215,7 @@
                             VerticalOptions="Start">
                             <Label.FormattedText>
                                 <FormattedString>
-                                    <Span Text="{Binding Competencia, StringFormat='{0:MM/yyyy}'}" />
-                                    <Span Text=" &#x2014; " />
+                                    <Span Text="{Binding Mes}" />
                                     <Span
                                         LineHeight="1.2"
                                         Text="{Binding Descricao}"
@@ -244,8 +251,28 @@
                             Margin="16,10,16,0"
                             Text="{Binding Valor, StringFormat='{0:N2}'}"
                             VerticalOptions="End" />
+                        <VerticalStackLayout
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Grid.ColumnSpan="2"
+                            Margin="16,0"
+                            BindableLayout.ItemsSource="{Binding Sublinhas}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:ContaPorFinancaModel">
+                                    <Grid Margin="0,0,0,8" ColumnDefinitions="*,Auto">
+                                        <Border Style="{StaticResource ContaBorder}">
+                                            <Label Style="{StaticResource ContaLabel}" Text="{Binding Nome}" />
+                                        </Border>
+                                        <Label
+                                            Grid.Column="1"
+                                            Text="{Binding Valor, StringFormat='{0:N2}'}"
+                                            TextColor="Gray" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
                         <BoxView
-                            Grid.RowSpan="2"
+                            Grid.RowSpan="3"
                             Grid.Column="0"
                             Grid.ColumnSpan="3"
                             BackgroundColor="#E0E0E0"

@@ -16,9 +16,22 @@ public static class LancamentoMapper
             Descricao = lancamento.Descricao ?? lancamento.Transacao.Descricao,
             Data = lancamento.Data,
             Valor = apuracaoLancamento.Valor,
-            ValorOriginal = lancamento.Valor,
+            ValorAntesDoRateio = apuracaoLancamento.ValorAntesDoRateio,
+            EhRecorrente = lancamento.Transacao.RecorrenciaId.HasValue,
             ContaId = lancamento.ContaId,
-            Conta = lancamento.Conta.ToModel()
+            Conta = lancamento.Conta.ToModel(),
+            ValoresPorCategoria = apuracaoLancamento.ValoresPorCategoria.Select(x => x.ToModel()).ToList()
+        };
+    }
+
+    private static ValorPorCategoriaDataModel ToModel(this (Categoria Categoria, DateOnly Competencia, decimal Valor) valorPorCategoria)
+    {
+        return new ValorPorCategoriaDataModel
+        {
+            CategoriaId = valorPorCategoria.Categoria.Id,
+            Categoria = valorPorCategoria.Categoria.ToModel(),
+            Competencia = valorPorCategoria.Competencia,
+            Valor = valorPorCategoria.Valor
         };
     }
 }

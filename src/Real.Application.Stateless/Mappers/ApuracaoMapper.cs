@@ -32,6 +32,9 @@ public static class ApuracaoMapper
             ValorTransacoesPrevistas = apuracaoCategoria.ValorTransacoesPrevistas,
             ValorRestante = apuracaoCategoria.ValorRestante,
             ValorExcedente = apuracaoCategoria.ValorExcedente,
+            TemPrevisao = apuracaoCategoria.Previsao is not null,
+            EstaDentroPrevisto = apuracaoCategoria.EstaDentroPrevisto,
+            TemMovimento = apuracaoCategoria.TemMovimento,
             Financas = apuracaoCategoria.Financas.Select(f => f.ToModel()).ToList()
         };
     }

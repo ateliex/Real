@@ -8,7 +8,7 @@ namespace Real.Pages;
 
 public class IndexModel : PageModel
 {
-    private readonly ApuracaoService _apuracaoService;
+    private readonly ApuracaoInterface _apuracaoInterface;
 
     private readonly ILogger<IndexModel> _logger;
 
@@ -35,10 +35,10 @@ public class IndexModel : PageModel
     public List<CategoriaApuradaPorAnoModel> Despesas { get; set; }
 
     public IndexModel(
-        ApuracaoService apuracaoService,
+        ApuracaoInterface apuracaoInterface,
         ILogger<IndexModel> logger)
     {
-        _apuracaoService = apuracaoService;
+        _apuracaoInterface = apuracaoInterface;
         _logger = logger;
     }
 
@@ -51,14 +51,14 @@ public class IndexModel : PageModel
             Ano = hoje.Year;
         }
 
-        var apuracaoAnualCategorias = await _apuracaoService.ApurarCategoriasDoAno(Ano.Value, RegimeApuracao);
+        var apuracaoAnualCategorias = await _apuracaoInterface.ApurarCategoriasDoAno(Ano.Value, RegimeApuracao);
 
         var apuracaoAnualCategoriasModel = await MapFrom(apuracaoAnualCategorias);
 
         Apuracao = apuracaoAnualCategoriasModel;
     }
 
-    private async Task<ApuracaoAnualFinancasPorCategoriaModel> MapFrom(ApuracaoCategorias apuracaoCategorias)
+    private async Task<ApuracaoAnualFinancasPorCategoriaModel> MapFrom(ApuracaoCategoriasDataModel apuracaoCategorias)
     {
         var receitas = MapFrom(apuracaoCategorias.Receitas);
 
@@ -215,7 +215,7 @@ public class IndexModel : PageModel
         return apuracao;
     }
 
-    private List<CategoriaApuradaPorAnoModel> MapFrom(IEnumerable<ApuracaoCategoria> apuracoesMensaisCategoria)
+    private List<CategoriaApuradaPorAnoModel> MapFrom(IEnumerable<ApuracaoCategoriaDataModel> apuracoesMensaisCategoria)
     {
         var apuracaoAnualCategoriaList = new List<CategoriaApuradaPorAnoModel>();
 
@@ -227,7 +227,7 @@ public class IndexModel : PageModel
                 x.Categoria.AplicaReceita,
                 x.Categoria.AplicaDespesa,
                 x.Categoria.Ordem,
-                x.Categoria.IconId
+                x.Categoria.BiIcon
             });
 
         foreach (var apuracaoCategoria in apuracoesCategoria)
@@ -302,11 +302,11 @@ public class IndexModel : PageModel
                 var item = new CategoriaApuradaPorAnoModel
                 {
                     CategoriaId = apuracaoCategoria.Key.CategoriaId,
-                    CategoriaNome = apuracaoCategoria.Key.CategoriaNome,
+                    CategoriaNome = apuracaoCategoria.Key.CategoriaNome!,
                     AplicaReceita = apuracaoCategoria.Key.AplicaReceita,
                     AplicaDespesa = apuracaoCategoria.Key.AplicaDespesa,
                     Ordem = apuracaoCategoria.Key.Ordem.Value,
-                    IconId = apuracaoCategoria.Key.IconId,
+                    IconId = apuracaoCategoria.Key.BiIcon!,
                     //ValorPrevistoAnual = categoria.ValorPrevistoAnual,
                     //ValorPrevistoMensal = categoria.ValorPrevistoMensal,
                     //ValorJaneiro = calculaValor(valorJaneiro, valorPrevistoJaneiro),
@@ -348,12 +348,12 @@ public class IndexModel : PageModel
                     ValorTotal = valorTotal,
                     Financas = apuracaoCategoria.SelectMany(y => y.Financas.Select(x => new FinancaPorCategoriaModel
                     {
-                        FinancaId = x.Financa.Id,
-                        Competencia = x.Financa.Competencia,
+                        FinancaId = x.Id,
+                        Competencia = x.Competencia,
                         Data = x.Data,
-                        Descricao = x.Financa.Descricao,
+                        Descricao = x.Descricao,
                         Valor = x.Valor,
-                        EhRecorrente = x.Financa.Transacao.RecorrenciaId.HasValue
+                        EhRecorrente = x.EhRecorrente
                     })).ToList()
                 };
 

@@ -11,7 +11,7 @@ namespace Real.Pages.Contas;
 
 public class IndexModel : PageModel
 {
-    private readonly ApuracaoService _apuracaoService;
+    private readonly ApuracaoInterface _apuracaoInterface;
 
     private readonly ILogger<IndexModel> _logger;
 
@@ -40,10 +40,10 @@ public class IndexModel : PageModel
     public List<ContaApuradaModel> Debitos { get; set; }
 
     public IndexModel(
-        ApuracaoService apuracaoService,
+        ApuracaoInterface apuracaoInterface,
         ILogger<IndexModel> logger)
     {
-        _apuracaoService = apuracaoService;
+        _apuracaoInterface = apuracaoInterface;
         _logger = logger;
     }
 
@@ -58,14 +58,14 @@ public class IndexModel : PageModel
 
         var competencia = Competencia.Value;
 
-        var apuracaoContas = await _apuracaoService.ApurarContasDoMes(competencia, RegimeApuracao); //if (Math.Abs(valorApurado) > 0 || ExibirTodasCategorias)
+        var apuracaoContas = await _apuracaoInterface.ApurarContasDoMes(competencia, RegimeApuracao); //if (Math.Abs(valorApurado) > 0 || ExibirTodasCategorias)
 
         var apuracaoContasModel = await MapFrom(apuracaoContas);
 
         Apuracao = apuracaoContasModel;
     }
 
-    private async Task<ApuracaoFinancasPorContaModel> MapFrom(ApuracaoContas apuracaoContas)
+    private async Task<ApuracaoFinancasPorContaModel> MapFrom(ApuracaoContasDataModel apuracaoContas)
     {
         var creditosAReceber = MapFrom(apuracaoContas.CreditosAReceber);
 
@@ -128,7 +128,7 @@ public class IndexModel : PageModel
         return await Task.FromResult(apuracao);
     }
 
-    private static List<ContaApuradaModel> MapFrom(IEnumerable<ApuracaoConta> apuracoesConta)
+    private static List<ContaApuradaModel> MapFrom(IEnumerable<ApuracaoContaDataModel> apuracoesConta)
     {
         var apuracaoContaList = new List<ContaApuradaModel>();
 
@@ -151,25 +151,21 @@ public class IndexModel : PageModel
         return apuracaoContaList;
     }
 
-    private static LancamentoPorContaModel MapFrom(ApuracaoLancamento apuracaoLancamento)
+    private static LancamentoPorContaModel MapFrom(LancamentoDataModel lancamento)
     {
-        var lancamento = apuracaoLancamento.Lancamento;
-
-        var transacao = lancamento.Transacao;
-
         return new LancamentoPorContaModel
         {
             LancamentoId = lancamento.Id,
             Data = lancamento.Data,
-            Descricao = lancamento.Descricao ?? transacao.Descricao,
-            Valor = apuracaoLancamento.Valor,
-            ValorAntesDoRateio = transacao.TemRateio && apuracaoLancamento.Valor != lancamento.Valor ? lancamento.Valor : null,
-            EhRecorrente = transacao.RecorrenciaId.HasValue,
-            Categorias = apuracaoLancamento.ValoresPorCategoria
+            Descricao = lancamento.Descricao,
+            Valor = lancamento.Valor,
+            ValorAntesDoRateio = lancamento.ValorAntesDoRateio,
+            EhRecorrente = lancamento.EhRecorrente,
+            Categorias = lancamento.ValoresPorCategoria
                 .Select(x => new CategoriaPorLancamentoModel
                 {
-                    Nome = x.Categoria.Nome,
-                    BiIcon = x.Categoria.IconId,
+                    Nome = x.Categoria.Nome!,
+                    BiIcon = x.Categoria.BiIcon,
                     Competencia = x.Competencia,
                     Valor = x.Valor
                 })

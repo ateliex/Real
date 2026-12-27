@@ -7,7 +7,7 @@ namespace Real.Pages.Categorias;
 
 public class IndexModel : PageModel
 {
-    private readonly ApuracaoService _apuracaoService;
+    private readonly ApuracaoInterface _apuracaoInterface;
 
     private readonly ILogger<IndexModel> _logger;
 
@@ -34,10 +34,10 @@ public class IndexModel : PageModel
     public List<CategoriaApuradaModel> Despesas { get; set; }
 
     public IndexModel(
-        ApuracaoService apuracaoService,
+        ApuracaoInterface apuracaoInterface,
         ILogger<IndexModel> logger)
     {
-        _apuracaoService = apuracaoService;
+        _apuracaoInterface = apuracaoInterface;
         _logger = logger;
     }
 
@@ -52,14 +52,14 @@ public class IndexModel : PageModel
 
         var competencia = Competencia.Value;
 
-        var apuracaoCategorias = await _apuracaoService.ApurarCategoriasDoMes(competencia, RegimeApuracao);
+        var apuracaoCategorias = await _apuracaoInterface.ApurarCategoriasDoMes(competencia, RegimeApuracao);
 
         var apuracaoCategoriasModel = await MapFrom(apuracaoCategorias);
 
         Apuracao = apuracaoCategoriasModel;
     }
 
-    private async Task<ApuracaoFinancasPorCategoriaModel> MapFrom(ApuracaoCategorias apuracaoCategorias)
+    private async Task<ApuracaoFinancasPorCategoriaModel> MapFrom(ApuracaoCategoriasDataModel apuracaoCategorias)
     {
         var receitas = MapFrom(apuracaoCategorias.Receitas);
 
@@ -109,7 +109,7 @@ public class IndexModel : PageModel
         return await Task.FromResult(apuracao);
     }
 
-    private List<CategoriaApuradaModel> MapFrom(IEnumerable<ApuracaoCategoria> apuracoesCategoria)
+    private List<CategoriaApuradaModel> MapFrom(IEnumerable<ApuracaoCategoriaDataModel> apuracoesCategoria)
     {
         var apuracaoCategoriaList = new List<CategoriaApuradaModel>();
 
@@ -120,14 +120,14 @@ public class IndexModel : PageModel
                 var item = new CategoriaApuradaModel
                 {
                     CategoriaId = apuracaoCategoria.CategoriaId,
-                    CategoriaNome = apuracaoCategoria.Categoria.Nome,
+                    CategoriaNome = apuracaoCategoria.Categoria.Nome!,
                     AplicaReceita = apuracaoCategoria.Categoria.AplicaReceita,
                     AplicaDespesa = apuracaoCategoria.Categoria.AplicaDespesa,
                     Ordem = apuracaoCategoria.Categoria.Ordem.Value,
-                    BiIcon = apuracaoCategoria.Categoria.IconId,
+                    BiIcon = apuracaoCategoria.Categoria.BiIcon!,
                     Valor = apuracaoCategoria.Valor,
                     Financas = apuracaoCategoria.Financas.Select(MapFrom).ToList(),
-                    Previsao = apuracaoCategoria.Previsao is null ? null : MapPrevisaoFrom(apuracaoCategoria)
+                    Previsao = apuracaoCategoria.TemPrevisao ? MapPrevisaoFrom(apuracaoCategoria) : null
                 };
 
                 apuracaoCategoriaList.Add(item);
@@ -137,37 +137,31 @@ public class IndexModel : PageModel
         return apuracaoCategoriaList;
     }
 
-    private static FinancaPorCategoriaModel MapFrom(ApuracaoFinanca apuracaoFinanca)
+    private static FinancaPorCategoriaModel MapFrom(FinancaDataModel financa)
     {
-        var financa = apuracaoFinanca.Financa;
-
-        var transacao = financa.Transacao;
-
         return new FinancaPorCategoriaModel
         {
             FinancaId = financa.Id,
             Competencia = financa.Competencia,
-            Data = apuracaoFinanca.Data,
+            Data = financa.Data,
             Descricao = financa.Descricao,
-            Valor = apuracaoFinanca.Valor,
-            ValorAntesDoRateio = transacao.TemRateio && apuracaoFinanca.Valor != financa.Valor ? financa.Valor : null,
-            EhRecorrente = transacao.RecorrenciaId.HasValue,
-            Contas = apuracaoFinanca.ValoresPorConta
+            Valor = financa.Valor,
+            ValorAntesDoRateio = financa.ValorAntesDoRateio,
+            EhRecorrente = financa.EhRecorrente,
+            Contas = financa.ValoresPorConta
                 .Select(x => new ContaPorFinancaModel { Nome = x.Conta.Nome, TipoContaId = x.Conta.TipoContaId, Valor = x.Valor })
                 .ToList()
         };
     }
 
-    private static PrevisaoPorCategoriaModel MapPrevisaoFrom(ApuracaoCategoria apuracaoCategoria)
+    private static PrevisaoPorCategoriaModel MapPrevisaoFrom(ApuracaoCategoriaDataModel apuracaoCategoria)
     {
         return new PrevisaoPorCategoriaModel
         {
             ValorPrevisto = apuracaoCategoria.ValorPrevisto,
             ValorRestante = apuracaoCategoria.ValorRestante,
             ValorExcedente = apuracaoCategoria.ValorExcedente,
-            EstaDentroPrevisto = apuracaoCategoria.TipoFinancaId == TipoFinancaEnum.Receita
-                ? apuracaoCategoria.ValorExcedente >= 0
-                : apuracaoCategoria.ValorExcedente <= 0
+            EstaDentroPrevisto = apuracaoCategoria.EstaDentroPrevisto
         };
     }
 }

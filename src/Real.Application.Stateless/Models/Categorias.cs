@@ -30,6 +30,12 @@ public class CategoriaDataModel
 
     public string? BiIcon { get; set; }
 
+    /// <summary>
+    /// Ícone da categoria no Font Awesome, para quem não usa o Bootstrap Icons. Só vem quando o ícone é lido junto.
+    /// </summary>
+    [Author("Claude Opus 5.6")]
+    public string? FaUnicode { get; set; }
+
     //public Categoria? CategoriaPai { get; set; }
 
     public string? CategoriaPaiId { get; set; }

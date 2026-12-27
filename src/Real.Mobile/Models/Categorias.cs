@@ -247,12 +247,10 @@ public class FinancaPorCategoriaModel : ObservableObject
     public Guid FinancaId { get; set; }
 
     /// <summary>
-    /// Contas em que a transação da finança se move, separadas por vírgula.
+    /// Mês a que a finança pertence. Só vem preenchido quando é para mostrar.
     /// </summary>
-    public required string ContaNome { get; set; }
-
     [DisplayFormat(DataFormatString = "{0:MM/yyyy}")]
-    public DateOnly Competencia { get; set; }
+    public DateOnly? Competencia { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:dd/MMM}")]
     public DateOnly Data { get; set; }
@@ -268,7 +266,31 @@ public class FinancaPorCategoriaModel : ObservableObject
     [DisplayFormat(DataFormatString = "{0:n}")]
     public decimal? ValorAntesDoRateio { get; set; }
 
+    /// <summary>
+    /// Quanto da finança passou por cada conta.
+    /// </summary>
+    public ICollection<ContaPorFinancaModel> Contas { get; set; } = new List<ContaPorFinancaModel>();
+
+    public bool TemContaUnica => Contas.Count == 1;
+
+    public string? ContaNome => TemContaUnica ? Contas.Single().Nome : null;
+
+    /// <summary>
+    /// Com mais de uma conta, cada uma tem a sua linha.
+    /// </summary>
+    public IEnumerable<ContaPorFinancaModel> Sublinhas => Contas.Count > 1 ? Contas : [];
+
+    public string? Mes => Competencia is null ? null : $"{Competencia:MM/yyyy} — ";
+
     public string? Rateio => ValorAntesDoRateio is null ? null : $" (rateado de {ValorAntesDoRateio:N2})";
+}
+
+public class ContaPorFinancaModel
+{
+    public required string Nome { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal Valor { get; set; }
 }
 
 public class PrevisaoPorCategoriaModel

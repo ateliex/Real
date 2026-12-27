@@ -15,6 +15,7 @@ public static class CategoriaMapper
             Ordem = categoria.Ordem,
             Ativa = categoria.Ativa,
             BiIcon = categoria.IconId,
+            FaUnicode = categoria.Icon?.FaUnicode,
             CategoriaPaiId = categoria.CategoriaPaiId
         };
     }

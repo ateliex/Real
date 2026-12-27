@@ -55,6 +55,21 @@ public class ApuracaoCategoriaDataModel
     [Author("Claude Opus 5.6")]
     public decimal ValorExcedente { get; set; }
 
+    [Author("Claude Opus 5.6")]
+    public bool TemPrevisao { get; set; }
+
+    /// <summary>
+    /// Gastou até o previsto ou recebeu pelo menos o previsto.
+    /// </summary>
+    [Author("Claude Opus 5.6")]
+    public bool EstaDentroPrevisto { get; set; }
+
+    /// <summary>
+    /// Tem finança ou previsão no mês, mesmo que o valor seja zero.
+    /// </summary>
+    [Author("Claude Opus 5.6")]
+    public bool TemMovimento { get; set; }
+
     public required ICollection<FinancaDataModel> Financas { get; set; }
 }
 

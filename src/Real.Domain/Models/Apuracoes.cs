@@ -329,6 +329,11 @@ public class ApuracaoCategoria : ValueObject
 
     public decimal ValorExcedente => Previsao?.CalculaExcedente(ValorConsumido, Hoje) ?? 0;
 
+    /// <summary>
+    /// Gastou até o previsto ou recebeu pelo menos o previsto.
+    /// </summary>
+    public bool EstaDentroPrevisto => TipoFinancaId == TipoFinancaEnum.Receita ? ValorExcedente >= 0 : ValorExcedente <= 0;
+
     public bool TemMovimento => Financas.Count > 0 || Previsao is not null;
 
     public bool CategoriaAplicaTipo => TipoFinancaId == TipoFinancaEnum.Receita ? Categoria.AplicaReceita : Categoria.AplicaDespesa;
@@ -447,6 +452,11 @@ public class ApuracaoFinanca : ValueObject
 
     public required decimal Valor { get; init; }
 
+    /// <summary>
+    /// Valor inteiro da finança, quando só uma parte dela conta no mês.
+    /// </summary>
+    public decimal? ValorAntesDoRateio => Financa.Transacao.TemRateio && Valor != Financa.Valor ? Financa.Valor : null;
+
     protected override IEnumerable<object> GetAtomicValues()
     {
         yield return Financa;
@@ -493,6 +503,11 @@ public class ApuracaoLancamento : ValueObject
     public required DateOnly Data { get; init; }
 
     public required decimal Valor { get; init; }
+
+    /// <summary>
+    /// Valor inteiro do lançamento, quando só uma parte dele conta no mês.
+    /// </summary>
+    public decimal? ValorAntesDoRateio => Lancamento.Transacao.TemRateio && Valor != Lancamento.Valor ? Lancamento.Valor : null;
 
     protected override IEnumerable<object> GetAtomicValues()
     {

@@ -92,6 +92,36 @@ public class ApuracoesTests
     [TestMethod]
     [DataRow("Competencia")]
     [DataRow("Caixa")]
+    public async Task Deve_destacar_a_categoria_que_passou_do_previsto(string regime)
+    {
+        var destaques = await ObtemTextos($"/Categorias?ModoVisualizacao=Lista&RegimeApuracao={regime}&Competencia={TestData.Mes}", "tr.Previsao .text-danger");
+
+        destaques.Should().Equal("(+30,00)");
+    }
+
+    [TestMethod]
+    [DataRow("/Categorias", "Caixa", "-80,00")]
+    [DataRow("/Contas", "Competencia", "-60,00")]
+    public async Task Deve_mostrar_o_valor_inteiro_do_que_foi_rateado(string pagina, string regime, string valorInteiro)
+    {
+        var selos = await ObtemSelos($"{pagina}?ModoVisualizacao=Lista&RegimeApuracao={regime}&Competencia={TestData.MesRateado}");
+
+        selos.Should().Contain("rateado de " + valorInteiro);
+    }
+
+    [TestMethod]
+    [DataRow("/Categorias")]
+    [DataRow("/Contas")]
+    public async Task Deve_marcar_a_transacao_recorrente(string pagina)
+    {
+        var marcas = await ObtemTextos($"{pagina}?ModoVisualizacao=Lista&RegimeApuracao=Competencia&Competencia={TestData.MesRateado}", "tbody .bi-arrow-repeat");
+
+        marcas.Should().NotBeEmpty();
+    }
+
+    [TestMethod]
+    [DataRow("Competencia")]
+    [DataRow("Caixa")]
     public async Task Deve_mostrar_no_ano_a_categoria_que_teve_a_compra_estornada_em_outro_mes(string regime)
     {
         var linhas = await ObtemTextos($"/?Ano={TestData.Ano}&RegimeApuracao={regime}", "tbody tr");

@@ -337,7 +337,7 @@ public partial class ApuracaoAnualFinancasPorCategoriaWindow : Window
             Data = apuracaoFinanca.Data,
             Descricao = financa.Descricao,
             Valor = apuracaoFinanca.Valor,
-            ValorAntesDoRateio = financa.Transacao.TemRateio && apuracaoFinanca.Valor != financa.Valor ? financa.Valor : null
+            ValorAntesDoRateio = apuracaoFinanca.ValorAntesDoRateio
         };
     }
 

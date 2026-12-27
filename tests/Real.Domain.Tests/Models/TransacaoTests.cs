@@ -184,6 +184,57 @@ public class TransacaoTests
     }
 
     [TestMethod]
+    public void Deve_dizer_o_valor_inteiro_da_financa_quando_so_uma_parte_dela_foi_paga_no_mes()
+    {
+        var transacao = TransacaoMother.Cria(financas: [-100, -20], lancamentos: [-60, -60]);
+
+        var financas = transacao.ApuraFinancas(RegimeApuracaoEnum.Caixa);
+
+        financas.Select(x => (x.Mes, x.Valor, x.ValorAntesDoRateio)).Should().BeEquivalentTo(new (DateOnly, decimal, decimal?)[]
+        {
+            (Dia(1, 3), -50, -100),
+            (Dia(1, 3), -10, -20),
+            (Dia(1, 4), -50, -100),
+            (Dia(1, 4), -10, -20)
+        });
+    }
+
+    [TestMethod]
+    public void Deve_dizer_o_valor_inteiro_do_lancamento_quando_so_uma_parte_dele_e_do_mes()
+    {
+        var transacao = TransacaoMother.Cria(financas: [-80, -40], lancamentos: [-60, -60]);
+
+        transacao.Financas.Last().Competencia = Dia(1, 3);
+
+        var lancamentos = transacao.ApuraLancamentos(RegimeApuracaoEnum.Competencia);
+
+        lancamentos.Select(x => (x.Mes, x.Valor, x.ValorAntesDoRateio)).Should().BeEquivalentTo(new (DateOnly, decimal, decimal?)[]
+        {
+            (Dia(1, 2), -40, -60),
+            (Dia(1, 2), -40, -60),
+            (Dia(1, 3), -20, -60),
+            (Dia(1, 3), -20, -60)
+        });
+    }
+
+    [TestMethod]
+    public void Deve_deixar_vazio_o_valor_antes_do_rateio_quando_o_item_ou_o_lancamento_conta_inteiro()
+    {
+        var transacao = TransacaoMother.Cria(financas: [-100, -20], lancamentos: [-60, -60]);
+
+        transacao.ApuraFinancas(RegimeApuracaoEnum.Competencia).Should().OnlyContain(x => x.ValorAntesDoRateio == null);
+        transacao.ApuraLancamentos(RegimeApuracaoEnum.Caixa).Should().OnlyContain(x => x.ValorAntesDoRateio == null);
+    }
+
+    [TestMethod]
+    public void Deve_deixar_vazio_o_valor_antes_do_rateio_quando_um_item_so_e_pago_em_parcelas()
+    {
+        var transacao = TransacaoMother.Cria(financas: [-100], lancamentos: [-50, -50]);
+
+        transacao.ApuraFinancas(RegimeApuracaoEnum.Caixa).Should().OnlyContain(x => x.Valor == -50 && x.ValorAntesDoRateio == null);
+    }
+
+    [TestMethod]
     public void Deve_apurar_so_as_contas_quando_a_transacao_nao_tem_financas()
     {
         var transacao = TransacaoMother.Cria(financas: [], lancamentos: [-130, 130]);

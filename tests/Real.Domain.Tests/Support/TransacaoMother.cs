@@ -9,13 +9,31 @@ internal static class TransacaoMother
 {
     public static Transacao Cria(decimal[] financas, decimal[] lancamentos, string descricao = "Compra")
     {
-        return new Transacao
+        var transacao = new Transacao
         {
             Descricao = descricao,
             Data = new DateOnly(2025, 2, 10),
             Financas = financas.Select(CriaFinanca).ToList(),
             Lancamentos = lancamentos.Select(CriaLancamento).ToList()
         };
+
+        LigaDeVolta(transacao);
+
+        return transacao;
+    }
+
+    // Ao ler do banco, quem faz isso é o EF.
+    private static void LigaDeVolta(Transacao transacao)
+    {
+        foreach (var financa in transacao.Financas)
+        {
+            financa.Transacao = transacao;
+        }
+
+        foreach (var lancamento in transacao.Lancamentos)
+        {
+            lancamento.Transacao = transacao;
+        }
     }
 
     private static Financa CriaFinanca(decimal valor)

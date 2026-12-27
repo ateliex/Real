@@ -9,6 +9,8 @@ public static class TestData
 
     public const string Mes = Ano + "-01";
 
+    public const string MesRateado = Ano + "-08";
+
     public const string Categoria = "Categoria fictícia";
 
     public const string OutraCategoria = "Outra categoria fictícia";
@@ -88,6 +90,25 @@ public static class TestData
                 CriaLancamento(Ano + "-05-10", conta, -80),
                 CriaLancamento(Ano + "-06-10", conta, 80)
             ]
+        });
+
+        // Os itens são de meses diferentes, e as parcelas, iguais: cada mês fica só com uma parte de cada parcela.
+        db.Add(new Transacao
+        {
+            Id = Guid.NewGuid(),
+            Descricao = "Transação rateada fictícia",
+            Data = DateOnly.Parse(MesRateado + "-10"),
+            Financas =
+            [
+                CriaFinanca(7, "Finança rateada fictícia", categoria, -80, mes: MesRateado),
+                CriaFinanca(8, "Outra finança rateada fictícia", outraCategoria, -40, mes: Ano + "-09")
+            ],
+            Lancamentos =
+            [
+                CriaLancamento(MesRateado + "-10", conta, -60),
+                CriaLancamento(Ano + "-09-10", conta, -60)
+            ],
+            Recorrencia = new Recorrencia { Id = Guid.NewGuid(), Descricao = "Recorrência fictícia" }
         });
 
         db.AddRange(

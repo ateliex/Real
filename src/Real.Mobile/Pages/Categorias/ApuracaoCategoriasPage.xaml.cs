@@ -14,7 +14,7 @@ namespace Real.Pages.Categorias;
 
 public partial class ApuracaoCategoriasPage : ContentPage
 {
-    private readonly ApuracaoService _apuracaoService;
+    private readonly ApuracaoInterface _apuracaoInterface;
 
     private readonly RealDbContext _db;
 
@@ -52,12 +52,12 @@ public partial class ApuracaoCategoriasPage : ContentPage
     public ObservableRangeCollection<ApuracaoCategoriasModel> Categorias { get; set; }
 
     public ApuracaoCategoriasPage(
-        ApuracaoService apuracaoService,
+        ApuracaoInterface apuracaoInterface,
         RealDbContext db)
     {
         InitializeComponent();
 
-        _apuracaoService = apuracaoService;
+        _apuracaoInterface = apuracaoInterface;
         _db = db;
 
         //Categorias = _db.Categorias.Local.ToObservableCollection();
@@ -151,7 +151,7 @@ public partial class ApuracaoCategoriasPage : ContentPage
 
             var competencia = DateOnly.FromDateTime(Competencia);
 
-            var apuracaoCategorias = await _apuracaoService.ApurarCategoriasDoMes(competencia, RegimeApuracao);
+            var apuracaoCategorias = await _apuracaoInterface.ApurarCategoriasDoMes(competencia, RegimeApuracao);
 
             var categorias = new List<ApuracaoCategoriasModel>();
 
@@ -182,11 +182,11 @@ public partial class ApuracaoCategoriasPage : ContentPage
         }, null);
     }
 
-    private ApuracaoCategoriasModel MapFrom(string groupName, IEnumerable<ApuracaoCategoria> apuracoesCategoria)
+    private ApuracaoCategoriasModel MapFrom(string groupName, IEnumerable<ApuracaoCategoriaDataModel> apuracoesCategoria)
     {
         var apuracaoCategoriaList = new List<ApuracaoCategoriaModel>();
 
-        var apuracoesCategoriaOrdered = new List<ApuracaoCategoria>();
+        var apuracoesCategoriaOrdered = new List<ApuracaoCategoriaDataModel>();
 
         switch (Ordem)
         {
@@ -216,15 +216,15 @@ public partial class ApuracaoCategoriasPage : ContentPage
                 {
                     GroupName = groupName,
                     CategoriaId = apuracaoCategoria.CategoriaId,
-                    Nome = apuracaoCategoria.Categoria.Nome,
-                    CategoriaNome = apuracaoCategoria.Categoria.Nome,
+                    Nome = apuracaoCategoria.Categoria.Nome!,
+                    CategoriaNome = apuracaoCategoria.Categoria.Nome!,
                     AplicaReceita = apuracaoCategoria.Categoria.AplicaReceita,
                     AplicaDespesa = apuracaoCategoria.Categoria.AplicaDespesa,
                     Ordem = apuracaoCategoria.Categoria.Ordem.Value,
-                    IconFaUnicode = apuracaoCategoria.Categoria.Icon.FaUnicode,
+                    IconFaUnicode = apuracaoCategoria.Categoria.FaUnicode!,
                     Valor = apuracaoCategoria.Valor,
                     Financas = new ObservableCollection<FinancaPorCategoriaModel>(apuracaoCategoria.Financas.Select(MapFrom)),
-                    Previsao = apuracaoCategoria.Previsao is null ? null : MapPrevisaoFrom(apuracaoCategoria)
+                    Previsao = apuracaoCategoria.TemPrevisao ? MapPrevisaoFrom(apuracaoCategoria) : null
                 };
 
                 apuracaoCategoriaList.Add(item);
@@ -238,25 +238,24 @@ public partial class ApuracaoCategoriasPage : ContentPage
         return apuracaoCategorias;
     }
 
-    private static FinancaPorCategoriaModel MapFrom(ApuracaoFinanca apuracaoFinanca)
+    private FinancaPorCategoriaModel MapFrom(FinancaDataModel financa)
     {
-        var financa = apuracaoFinanca.Financa;
-
-        var transacao = financa.Transacao;
-
         return new FinancaPorCategoriaModel
         {
             FinancaId = financa.Id,
-            ContaNome = string.Join(", ", apuracaoFinanca.ValoresPorConta.Select(x => x.Conta.Nome)),
-            Competencia = financa.Competencia,
-            Data = apuracaoFinanca.Data,
+            // Em competência, o mês seria sempre o da página.
+            Competencia = RegimeApuracao == RegimeApuracaoEnum.Caixa ? financa.Competencia : null,
+            Data = financa.Data,
             Descricao = financa.Descricao,
-            Valor = apuracaoFinanca.Valor,
-            ValorAntesDoRateio = transacao.TemRateio && apuracaoFinanca.Valor != financa.Valor ? financa.Valor : null
+            Valor = financa.Valor,
+            ValorAntesDoRateio = financa.ValorAntesDoRateio,
+            Contas = financa.ValoresPorConta
+                .Select(x => new ContaPorFinancaModel { Nome = x.Conta.Nome, Valor = x.Valor })
+                .ToList()
         };
     }
 
-    private static PrevisaoPorCategoriaModel MapPrevisaoFrom(ApuracaoCategoria apuracaoCategoria)
+    private static PrevisaoPorCategoriaModel MapPrevisaoFrom(ApuracaoCategoriaDataModel apuracaoCategoria)
     {
         return new PrevisaoPorCategoriaModel
         {
