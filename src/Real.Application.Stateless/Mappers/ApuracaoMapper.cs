@@ -70,6 +70,9 @@ public static class ApuracaoMapper
             Valor = apuracaoConta.Valor,
             ValorRealizado = apuracaoConta.ValorRealizado,
             ValorTransacoesPrevistas = apuracaoConta.ValorTransacoesPrevistas,
+            ValorPago = apuracaoConta.ValorPago,
+            ValorPagamentosPrevistos = apuracaoConta.ValorPagamentosPrevistos,
+            ValorAntesDosPagamentos = apuracaoConta.ValorAntesDosPagamentos,
             Lancamentos = apuracaoConta.Lancamentos.Select(x => x.ToModel()).ToList()
         };
     }

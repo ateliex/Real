@@ -119,6 +119,21 @@ public class ApuracaoContaDataModel
 
     public decimal ValorTransacoesPrevistas { get; set; }
 
+    /// <summary>
+    /// O que já foi pago de uma conta a pagar ou recebido de uma conta a receber.
+    /// </summary>
+    public decimal ValorPago { get; set; }
+
+    /// <summary>
+    /// Soma dos pagamentos com data futura.
+    /// </summary>
+    public decimal ValorPagamentosPrevistos { get; set; }
+
+    /// <summary>
+    /// Quanto havia a pagar ou a receber no mês, quando os pagamentos não fecham a conta.
+    /// </summary>
+    public decimal? ValorAntesDosPagamentos { get; set; }
+
     public required ICollection<LancamentoDataModel> Lancamentos { get; set; }
 }
 

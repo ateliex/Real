@@ -415,12 +415,49 @@ public class ApuracaoConta : ValueObject
     /// </summary>
     public decimal ValorTransacoesPrevistas => Lancamentos.Where(x => x.Data > Hoje).Sum(x => x.Valor);
 
+    /// <summary>
+    /// O que já foi pago de uma conta a pagar ou recebido de uma conta a receber.
+    /// </summary>
+    public decimal ValorPago => Pagamentos.Where(x => x.Data <= Hoje).Sum(x => x.Valor);
+
+    /// <summary>
+    /// Soma dos pagamentos com data futura.
+    /// </summary>
+    public decimal ValorPagamentosPrevistos => Pagamentos.Where(x => x.Data > Hoje).Sum(x => x.Valor);
+
+    /// <summary>
+    /// Quanto havia a pagar ou a receber no mês, quando os pagamentos não fecham a conta.
+    /// </summary>
+    public decimal? ValorAntesDosPagamentos
+    {
+        get
+        {
+            var valor = Valor - ValorPago - ValorPagamentosPrevistos;
+
+            var haviaDivida = Math.Sign(valor) == -SinalDoPagamento;
+
+            return Pagamentos.Any() && haviaDivida && Valor != 0 ? valor : null;
+        }
+    }
+
     protected override IEnumerable<object> GetAtomicValues()
     {
         yield return Competencia;
         yield return ContaId;
         yield return Valor;
     }
+
+    // Pagamento é a transação sem finança que abate a dívida. A que aumenta a dívida, como a retirada no cartão, não é.
+    private IEnumerable<ApuracaoLancamento> Pagamentos => Lancamentos
+        .Where(x => x.Lancamento.Transacao.Financas.Count == 0 && Math.Sign(x.Valor) == SinalDoPagamento);
+
+    // Na conta de débito não há dívida a abater, e nenhum valor tem esse sinal.
+    private int? SinalDoPagamento => Conta.TipoContaId switch
+    {
+        TipoContaEnum.ContaCreditoAPagar => 1,
+        TipoContaEnum.ContaCreditoAReceber => -1,
+        _ => null
+    };
 }
 
 /// <summary>

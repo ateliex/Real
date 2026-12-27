@@ -11,6 +11,10 @@ public static class TestData
 
     public const string MesRateado = Ano + "-08";
 
+    public const string MesPago = "2020-03";
+
+    public const string MesAPagar = Ano + "-10";
+
     public const string Categoria = "Categoria fictícia";
 
     public const string OutraCategoria = "Outra categoria fictícia";
@@ -22,6 +26,12 @@ public static class TestData
     public const string Conta = "Conta fictícia";
 
     public const string OutraConta = "Outra conta fictícia";
+
+    public const string Cartao = "Cartão fictício";
+
+    public const string OutroCartao = "Outro cartão fictício";
+
+    public const string Cliente = "Cliente fictício";
 
     public static void Adiciona(RealDbContext db)
     {
@@ -36,6 +46,12 @@ public static class TestData
         var conta = CriaConta(Conta);
 
         var outraConta = CriaConta(OutraConta);
+
+        var cartao = CriaConta(Cartao, TipoContaEnum.ContaCreditoAPagar);
+
+        var outroCartao = CriaConta(OutroCartao, TipoContaEnum.ContaCreditoAPagar);
+
+        var cliente = CriaConta(Cliente, TipoContaEnum.ContaCreditoAReceber);
 
         db.Add(new Transacao
         {
@@ -111,6 +127,19 @@ public static class TestData
             Recorrencia = new Recorrencia { Id = Guid.NewGuid(), Descricao = "Recorrência fictícia" }
         });
 
+        // O primeiro mês já passou, e o segundo ainda vai chegar.
+        db.AddRange(
+            CriaTransacaoSimples(9, categoria, cartao, MesPago, -180),
+            CriaTransacaoSimples(10, categoria, outroCartao, MesPago, -180),
+            CriaTransacaoSimples(11, categoria, cliente, MesPago, 900),
+            CriaTransferencia(conta, cartao, MesPago, 180),
+            CriaTransferencia(conta, outroCartao, MesPago, 100),
+            CriaTransferencia(cliente, conta, MesPago, 900),
+            CriaTransacaoSimples(12, categoria, cartao, MesAPagar, -180),
+            CriaTransacaoSimples(13, categoria, cliente, MesAPagar, 900),
+            CriaTransferencia(conta, cartao, MesAPagar, 180),
+            CriaTransferencia(cliente, conta, MesAPagar, 900));
+
         db.AddRange(
             CriaPrevisao(categoria, -200),
             CriaPrevisao(categoriaEstourada, -120));
@@ -131,15 +160,43 @@ public static class TestData
         };
     }
 
-    private static Conta CriaConta(string nome)
+    private static Conta CriaConta(string nome, TipoContaEnum tipoContaId = TipoContaEnum.ContaDebito)
     {
         return new Conta
         {
             Id = Guid.NewGuid(),
             Nome = nome,
-            TipoContaId = TipoContaEnum.ContaDebito,
+            TipoContaId = tipoContaId,
             Ordem = 1000,
             Ativa = true
+        };
+    }
+
+    private static Transacao CriaTransacaoSimples(int id, Categoria categoria, Conta conta, string mes, decimal valor)
+    {
+        return new Transacao
+        {
+            Id = Guid.NewGuid(),
+            Descricao = "Transação simples fictícia",
+            Data = DateOnly.Parse(mes + "-10"),
+            Financas = [CriaFinanca(id, "Finança simples fictícia", categoria, valor, mes)],
+            Lancamentos = [CriaLancamento(mes + "-10", conta, valor)]
+        };
+    }
+
+    // Só muda o dinheiro de conta, por isso não tem finança.
+    private static Transacao CriaTransferencia(Conta origem, Conta destino, string mes, decimal valor)
+    {
+        return new Transacao
+        {
+            Id = Guid.NewGuid(),
+            Descricao = "Transferência fictícia",
+            Data = DateOnly.Parse(mes + "-10"),
+            Lancamentos =
+            [
+                CriaLancamento(mes + "-10", origem, -valor),
+                CriaLancamento(mes + "-10", destino, valor)
+            ]
         };
     }
 

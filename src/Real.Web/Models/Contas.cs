@@ -65,6 +65,24 @@ public class ContaApuradaModel
     [DisplayFormat(DataFormatString = "{0:n}")]
     public decimal Valor { get; set; }
 
+    /// <summary>
+    /// O que já foi pago ou recebido, sem o sinal.
+    /// </summary>
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal ValorPago { get; set; }
+
+    /// <summary>
+    /// Pagamentos ou recebimentos com data futura, sem o sinal.
+    /// </summary>
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal ValorPagamentosPrevistos { get; set; }
+
+    /// <summary>
+    /// Quanto havia a pagar ou a receber, sem o sinal. Só vem quando os pagamentos não fecham a conta.
+    /// </summary>
+    [DisplayFormat(DataFormatString = "{0:n}")]
+    public decimal? ValorAntesDosPagamentos { get; set; }
+
     public string? Pessoa { get; set; }
 
     public ICollection<LancamentoPorContaModel> Lancamentos { get; set; } = new HashSet<LancamentoPorContaModel>();

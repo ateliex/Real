@@ -256,6 +256,9 @@
                                                 </span> *@
                                                 @* <i class="bi bi-receipt"></i> *@
                                                 @credito.ContaNome
+                                                @{
+                                                    RenderPagamentos(credito);
+                                                }
                                             </td>
                                             <td class="text-end text-primary">@Html.DisplayFor(model => credito.Valor)</td>
                                         </tr>
@@ -292,6 +295,9 @@
                                                 </span> *@
                                                 @* <i class="bi bi-receipt"></i> *@
                                                 @credito.ContaNome
+                                                @{
+                                                    RenderPagamentos(credito);
+                                                }
                                             </td>
                                             <td class="text-end text-danger">@Html.DisplayFor(model => credito.Valor)</td>
                                         </tr>
@@ -491,6 +497,9 @@
                         </span> *@
                         @* <i class="bi bi-receipt"></i> *@
                         @apuracaoConta.ContaNome
+                        @{
+                            RenderPagamentos(apuracaoConta);
+                        }
                     </div>
                     <div class="me-2 text-@($"{subtleColor}")">@Html.DisplayFor(model => apuracaoConta.Valor)</div>
                 </button>
@@ -511,6 +520,41 @@
                 </div>
             </div>
         </div>
+    }
+
+    private void RenderPagamentos(ContaApuradaModel conta)
+    {
+        var ehAReceber = conta.TipoContaId == TipoContaEnum.ContaCreditoAReceber;
+
+        @* Em tela estreita, os selos descem de linha, para não sumirem nas reticências do nome. *@
+        <div class="d-md-inline text-wrap">
+            @if (conta.ValorPago != 0)
+            {
+                <span class="badge text-success-emphasis bg-success-subtle Pagamento">
+                    @(ehAReceber ? "recebido" : "pago") @Html.DisplayFor(model => conta.ValorPago)
+                    @{
+                        RenderValorAntesDosPagamentos(conta);
+                    }
+                </span>
+            }
+            @if (conta.ValorPagamentosPrevistos != 0)
+            {
+                <span class="badge text-bg-light border Pagamento">
+                    @(ehAReceber ? "recebimento previsto" : "pagamento previsto") @Html.DisplayFor(model => conta.ValorPagamentosPrevistos)
+                    @{
+                        RenderValorAntesDosPagamentos(conta);
+                    }
+                </span>
+            }
+        </div>
+    }
+
+    private void RenderValorAntesDosPagamentos(ContaApuradaModel conta)
+    {
+        @if (conta.ValorAntesDosPagamentos != null)
+        {
+            @:de @Html.DisplayFor(model => conta.ValorAntesDosPagamentos)
+        }
     }
 
     private void Render(ICollection<LancamentoPorContaModel> lancamentos, int i, bool isCompacto, bool isDebug)

@@ -141,6 +141,10 @@ public class IndexModel : PageModel
                 TipoContaId = apuracaoConta.Conta.TipoContaId,
                 Ordem = apuracaoConta.Conta.Ordem,
                 Valor = apuracaoConta.Valor,
+                // O selo já diz se foi pago ou recebido.
+                ValorPago = Math.Abs(apuracaoConta.ValorPago),
+                ValorPagamentosPrevistos = Math.Abs(apuracaoConta.ValorPagamentosPrevistos),
+                ValorAntesDosPagamentos = apuracaoConta.ValorAntesDosPagamentos is { } valor ? Math.Abs(valor) : null,
                 Pessoa = apuracaoConta.Conta.Pessoa,
                 Lancamentos = apuracaoConta.Lancamentos.Select(MapFrom).ToList()
             };

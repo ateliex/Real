@@ -165,6 +165,26 @@ public class ApuracoesTests
         dias.Should().Equal("05/fev.", "10/fev.");
     }
 
+    [TestMethod]
+    [DataRow("Tabela")]
+    [DataRow("Lista")]
+    public async Task Deve_mostrar_na_linha_da_conta_quanto_foi_pago(string modo)
+    {
+        var selos = await ObtemTextos($"/Contas?ModoVisualizacao={modo}&RegimeApuracao=Caixa&Competencia={TestData.MesPago}", ".Pagamento");
+
+        selos.Should().BeEquivalentTo("recebido 900,00", "pago 180,00", "pago 100,00 de 180,00");
+    }
+
+    [TestMethod]
+    [DataRow("Tabela")]
+    [DataRow("Lista")]
+    public async Task Deve_mostrar_como_previsto_o_pagamento_com_data_futura(string modo)
+    {
+        var selos = await ObtemTextos($"/Contas?ModoVisualizacao={modo}&RegimeApuracao=Caixa&Competencia={TestData.MesAPagar}", ".Pagamento");
+
+        selos.Should().BeEquivalentTo("recebimento previsto 900,00", "pagamento previsto 180,00");
+    }
+
     private static Task<List<string>> ObtemSublinhas(string pagina)
     {
         return ObtemTextos(pagina, "tr.Sublinha");
