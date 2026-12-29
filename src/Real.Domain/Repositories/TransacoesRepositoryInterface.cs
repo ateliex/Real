@@ -21,5 +21,10 @@ public interface TransacoesRepositoryInterface
     /// </summary>
     Task<decimal> ObtemValorDosLancamentosAntesDe(DateOnly mes, RegimeApuracaoEnum regimeApuracaoId);
 
+    /// <summary>
+    /// Obtém a transação inteira, com todas as finanças e todos os lançamentos.
+    /// </summary>
+    Task<Transacao> ObtemTransacao(Guid id);
+
     Task Adiciona(Transacao transacao);
 }

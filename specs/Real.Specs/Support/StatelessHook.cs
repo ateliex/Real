@@ -28,6 +28,8 @@ public class StatelessHook
 
     private IServiceScope? _actScope;
 
+    private IServiceScope? _assertScope;
+
     public StatelessHook(IObjectContainer objectContainer, ScenarioClock clock)
     {
         _objectContainer = objectContainer;
@@ -50,6 +52,8 @@ public class StatelessHook
     [AfterScenario]
     public void TearDown()
     {
+        _assertScope?.Dispose();
+
         _actScope?.Dispose();
 
         _arrangeScope?.Dispose();
@@ -80,6 +84,8 @@ public class StatelessHook
         _arrangeScope = _servicesProvider.CreateScope();
 
         _actScope = _servicesProvider.CreateScope();
+
+        _assertScope = _servicesProvider.CreateScope();
     }
 
     // Parte do modelo, sem passar pelas migrations.
@@ -96,8 +102,8 @@ public class StatelessHook
         Db.Categorias.ExecuteDelete();
     }
 
-    // Os passos gravam num DbContext e a aplicação lê em outro. Com um escopo só, o EF completaria as
-    // consultas com os objetos da memória, e um Include esquecido passaria despercebido.
+    // Os passos gravam num DbContext, a aplicação age em outro, e o que ela gravou é lido num terceiro. Com um escopo só,
+    // o EF completaria as consultas com os objetos da memória, e um Include esquecido passaria despercebido.
     private void RegisterForSteps()
     {
         // Para os passos Dado (usando _arrangeScope)
@@ -106,14 +112,18 @@ public class StatelessHook
 
         // Para os passos Quando (usando _actScope)
 
-        RegisterFromApplication<ApuracaoInterface>();
-        RegisterFromApplication<RegistroTransacaoInterface>();
-        RegisterFromApplication<RegistroPrevisaoInterface>();
+        RegisterFromApplication<ApuracaoInterface>(_actScope);
+        RegisterFromApplication<RegistroTransacaoInterface>(_actScope);
+        RegisterFromApplication<RegistroPrevisaoInterface>(_actScope);
+
+        // Para os passos Então (usando _assertScope)
+
+        RegisterFromApplication<ConsultaTransacaoInterface>(_assertScope);
     }
 
-    private void RegisterFromApplication<T>() where T : class
+    private void RegisterFromApplication<T>(IServiceScope? scope) where T : class
     {
-        _objectContainer.RegisterInstanceAs(_actScope!.ServiceProvider.GetRequiredService<T>());
+        _objectContainer.RegisterInstanceAs(scope!.ServiceProvider.GetRequiredService<T>());
     }
 
     private RealDbContext Db => _arrangeScope!.ServiceProvider.GetRequiredService<RealDbContext>();

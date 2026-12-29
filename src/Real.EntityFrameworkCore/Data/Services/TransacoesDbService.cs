@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Real.Models;
 using Real.Repositories;
+using System.DomainModel;
 
 namespace Real.Data.Services;
 
@@ -18,15 +19,10 @@ public class TransacoesDbService : TransacoesRepositoryInterface
 
     public async Task<ICollection<Transacao>> ConsultaTransacoes(DateOnly inicio, DateOnly fim, RegimeApuracaoEnum regimeApuracaoId)
     {
-        var query = _db.Transacoes
-            .Include(x => x.Financas).ThenInclude(x => x.Categoria)
-            .Include(x => x.Lancamentos).ThenInclude(x => x.Conta)
-            .AsSplitQuery();
-
-        query = regimeApuracaoId switch
+        var query = regimeApuracaoId switch
         {
-            RegimeApuracaoEnum.Competencia => query.Where(x => x.Financas.Any(y => y.Competencia >= inicio && y.Competencia < fim)),
-            RegimeApuracaoEnum.Caixa => query.Where(x => x.Lancamentos.Any(y => y.Data >= inicio && y.Data < fim)),
+            RegimeApuracaoEnum.Competencia => TransacoesInteiras.Where(x => x.Financas.Any(y => y.Competencia >= inicio && y.Competencia < fim)),
+            RegimeApuracaoEnum.Caixa => TransacoesInteiras.Where(x => x.Lancamentos.Any(y => y.Data >= inicio && y.Data < fim)),
             _ => throw new NotImplementedException()
         };
 
@@ -53,12 +49,29 @@ public class TransacoesDbService : TransacoesRepositoryInterface
         };
     }
 
+    public async Task<Transacao> ObtemTransacao(Guid id)
+    {
+        var transacao = await TransacoesInteiras.FirstOrDefaultAsync(x => x.Id == id);
+
+        if (transacao == default)
+        {
+            throw new EntityNotFoundException<Transacao>($"Id '{id}'");
+        }
+
+        return transacao;
+    }
+
     public async Task Adiciona(Transacao transacao)
     {
         _db.Transacoes.Add(transacao);
 
         await _db.SaveChangesAsync();
     }
+
+    private IQueryable<Transacao> TransacoesInteiras => _db.Transacoes
+        .Include(x => x.Financas).ThenInclude(x => x.Categoria)
+        .Include(x => x.Lancamentos).ThenInclude(x => x.Conta)
+        .AsSplitQuery();
 
     private IQueryable<Financa> FinancasAntesDe(DateOnly mes)
     {

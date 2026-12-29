@@ -18,6 +18,11 @@ public class TransacaoData
     public DateOnly Data { get; set; }
 }
 
+public class TransacaoRegistradaData : TransacaoData
+{
+    public TipoFinancaEnum Tipo { get; set; }
+}
+
 public class FinancaData
 {
     public required string Descricao { get; set; }

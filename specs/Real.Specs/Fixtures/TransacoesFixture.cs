@@ -39,25 +39,18 @@ public class TransacoesFixture
 
     public void AdicionaTransacao(string transacao, DateOnly data, IEnumerable<FinancaData> financas)
     {
-        PreparaTransacao(transacao, data, financas);
-
-        _db.Add(ObtemTransacao(transacao));
-
-        _db.SaveChanges();
-    }
-
-    // Só em memória, à espera do passo que registra.
-    public void PreparaTransacao(string transacao, DateOnly data, IEnumerable<FinancaData> financas)
-    {
         _transacoes.Add(transacao, new Transacao
         {
             Descricao = transacao,
             Data = data,
             Financas = financas.Select(x => CriaFinanca(x.Descricao, x.Categoria, x.Competencia, x.Valor)).ToList()
         });
+
+        _db.Add(_transacoes[transacao]);
+
+        _db.SaveChanges();
     }
 
-    // A transação só preparada não está no DbContext, e o SaveChanges não a grava.
     public void AdicionaLancamentos(string transacao, IEnumerable<LancamentoData> lancamentos)
     {
         foreach (var lancamento in lancamentos)
@@ -68,16 +61,16 @@ public class TransacoesFixture
         _db.SaveChanges();
     }
 
-    public Transacao ObtemTransacao(string transacao)
+    public bool EstaGravada(string transacao)
+    {
+        return _db.Transacoes.Any(x => x.Descricao == transacao);
+    }
+
+    private Transacao ObtemTransacao(string transacao)
     {
         return _transacoes.TryGetValue(transacao, out var encontrada)
             ? encontrada
             : throw new ArgumentException($"O cenário não tem a transação '{transacao}'.");
-    }
-
-    public bool EstaGravada(string transacao)
-    {
-        return _db.Transacoes.Any(x => x.Descricao == transacao);
     }
 
     private Financa CriaFinanca(string descricao, string nomeCategoria, DateOnly competencia, decimal valor)
@@ -89,7 +82,7 @@ public class TransacoesFixture
             Descricao = descricao,
             Competencia = competencia,
             Valor = valor,
-            TipoFinancaId = categoria.AplicaReceita ? TipoFinancaEnum.Receita : TipoFinancaEnum.Despesa,
+            TipoFinancaId = categoria.ObtemTipoFinanca(valor),
             CategoriaId = categoria.Id!
         };
     }

@@ -28,6 +28,14 @@ public class TransacaoTests
     }
 
     [TestMethod]
+    public void Deve_fechar_quando_as_casas_a_mais_sao_zeros()
+    {
+        var transacao = TransacaoMother.Cria(financas: [-80.000m], lancamentos: [-80]);
+
+        transacao.ObtemDivergencia().Should().BeNull();
+    }
+
+    [TestMethod]
     public void Deve_apontar_a_divergencia_quando_as_somas_sao_diferentes()
     {
         var transacao = TransacaoMother.Cria(financas: [-80, -40], lancamentos: [-110]);
@@ -55,6 +63,36 @@ public class TransacaoTests
         var motivo = transacao.ObtemDivergencia()?.Motivo;
 
         motivo.Should().Be("as finanças somam -1.000,00 e os lançamentos, -999,99");
+    }
+
+    [TestMethod]
+    public void Deve_apontar_a_divergencia_quando_uma_financa_tem_mais_de_duas_casas()
+    {
+        var transacao = TransacaoMother.Cria(financas: [-33.333m], lancamentos: [-33.333m]);
+
+        var motivo = transacao.ObtemDivergencia()?.Motivo;
+
+        motivo.Should().Be("o valor -33,333 tem mais de duas casas decimais");
+    }
+
+    [TestMethod]
+    public void Deve_apontar_a_divergencia_quando_um_lancamento_tem_mais_de_duas_casas()
+    {
+        var transacao = TransacaoMother.Cria(financas: [-10], lancamentos: [-10.004m]);
+
+        var motivo = transacao.ObtemDivergencia()?.Motivo;
+
+        motivo.Should().Be("o valor -10,004 tem mais de duas casas decimais");
+    }
+
+    [TestMethod]
+    public void Deve_apontar_a_divergencia_quando_a_transacao_esta_vazia()
+    {
+        var transacao = TransacaoMother.Cria(financas: [], lancamentos: []);
+
+        var motivo = transacao.ObtemDivergencia()?.Motivo;
+
+        motivo.Should().Be("não tem finanças nem lançamentos");
     }
 
     [TestMethod]

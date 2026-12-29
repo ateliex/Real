@@ -1,29 +1,45 @@
 ﻿namespace Real.Drivers;
 
 /// <summary>
-/// Leva os passos dos registros até a Real.Application.Stateless. Devolve o motivo da recusa, ou nulo se foi aceito.
+/// Leva os passos dos registros até a Real.Application.Stateless. O motivo da recusa é nulo se o registro foi aceito.
 /// </summary>
 public class RegistrosStatelessDriver
 {
     private readonly RegistroTransacaoInterface _registroTransacao;
 
+    private readonly ConsultaTransacaoInterface _consultaTransacao;
+
     private readonly RegistroPrevisaoInterface _registroPrevisao;
 
-    public RegistrosStatelessDriver(RegistroTransacaoInterface registroTransacao, RegistroPrevisaoInterface registroPrevisao)
+    public RegistrosStatelessDriver(
+        RegistroTransacaoInterface registroTransacao,
+        ConsultaTransacaoInterface consultaTransacao,
+        RegistroPrevisaoInterface registroPrevisao)
     {
         _registroTransacao = registroTransacao;
+
+        _consultaTransacao = consultaTransacao;
 
         _registroPrevisao = registroPrevisao;
     }
 
-    public Task<string?> RegistraTransacao(Transacao transacao)
+    public async Task<(Guid Id, string? Recusa)> RegistraTransacao(TransacaoInputModel transacao)
     {
-        return ObtemRecusa(_registroTransacao.RegistraTransacao(Converte(transacao)));
+        var registro = _registroTransacao.RegistraTransacao(transacao);
+
+        var recusa = await ObtemRecusa(registro);
+
+        return recusa is null ? (await registro, null) : (Guid.Empty, recusa);
     }
 
-    public Task<string?> RegistraPrevisao(Previsao previsao)
+    public Task<TransacaoDataModel> ConsultaTransacao(Guid id)
     {
-        return ObtemRecusa(_registroPrevisao.RegistraPrevisao(Converte(previsao)));
+        return _consultaTransacao.ConsultaTransacao(id);
+    }
+
+    public Task<string?> RegistraPrevisao(PrevisaoInputModel previsao)
+    {
+        return ObtemRecusa(_registroPrevisao.RegistraPrevisao(previsao));
     }
 
     private static async Task<string?> ObtemRecusa(Task registro)
@@ -38,50 +54,5 @@ public class RegistrosStatelessDriver
         {
             return recusa.Message;
         }
-    }
-
-    private static TransacaoInputModel Converte(Transacao transacao)
-    {
-        return new TransacaoInputModel
-        {
-            Descricao = transacao.Descricao,
-            Data = transacao.Data,
-            Financas = transacao.Financas.Select(Converte).ToList(),
-            Lancamentos = transacao.Lancamentos.Select(Converte).ToList()
-        };
-    }
-
-    private static FinancaInputModel Converte(Financa financa)
-    {
-        return new FinancaInputModel
-        {
-            Descricao = financa.Descricao,
-            Competencia = financa.Competencia,
-            Valor = financa.Valor,
-            TipoFinancaId = financa.TipoFinancaId,
-            CategoriaId = financa.CategoriaId
-        };
-    }
-
-    private static LancamentoInputModel Converte(Lancamento lancamento)
-    {
-        return new LancamentoInputModel
-        {
-            Descricao = lancamento.Descricao,
-            Data = lancamento.Data,
-            Valor = lancamento.Valor,
-            ContaId = lancamento.ContaId
-        };
-    }
-
-    private static PrevisaoInputModel Converte(Previsao previsao)
-    {
-        return new PrevisaoInputModel
-        {
-            Mes = previsao.Mes,
-            Valor = previsao.Valor,
-            TipoFinancaId = previsao.TipoFinancaId,
-            CategoriaId = previsao.CategoriaId
-        };
     }
 }

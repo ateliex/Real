@@ -3,7 +3,10 @@
 [Author("Claude Opus 5.6")]
 public interface RegistroTransacaoInterface
 {
-    Task RegistraTransacao(TransacaoInputModel input);
+    /// <summary>
+    /// Devolve o Id da transação registrada.
+    /// </summary>
+    Task<Guid> RegistraTransacao(TransacaoInputModel input);
 }
 
 [Author("Claude Opus 5.6")]
@@ -27,8 +30,6 @@ public class FinancaInputModel
 
     public required decimal Valor { get; set; }
 
-    public required TipoFinancaEnum TipoFinancaId { get; set; }
-
     public required string CategoriaId { get; set; }
 }
 
@@ -42,4 +43,70 @@ public class LancamentoInputModel
     public required decimal Valor { get; set; }
 
     public required Guid ContaId { get; set; }
+}
+
+[Author("Claude Opus 5.6")]
+public interface ConsultaTransacaoInterface
+{
+    /// <summary>
+    /// Devolve a transação inteira, com todas as finanças e todos os lançamentos.
+    /// </summary>
+    Task<TransacaoDataModel> ConsultaTransacao(Guid id);
+}
+
+[Author("Claude Opus 5.6")]
+public class TransacaoDataModel
+{
+    public Guid Id { get; set; }
+
+    public required string Descricao { get; set; }
+
+    /// <summary>
+    /// Dia da compra ou do recebimento. O dia em que a conta se move fica no lançamento.
+    /// </summary>
+    public DateOnly Data { get; set; }
+
+    public required ICollection<TransacaoFinancaDataModel> Financas { get; set; }
+
+    public required ICollection<TransacaoLancamentoDataModel> Lancamentos { get; set; }
+}
+
+/// <summary>
+/// A finança como foi registrada. Quanto dela conta em cada mês, quem diz é a FinancaDataModel, da apuração.
+/// </summary>
+[Author("Claude Opus 5.6")]
+public class TransacaoFinancaDataModel
+{
+    public Guid Id { get; set; }
+
+    public required string Descricao { get; set; }
+
+    public DateOnly Competencia { get; set; }
+
+    public decimal Valor { get; set; }
+
+    public TipoFinancaEnum TipoFinancaId { get; set; }
+
+    public required CategoriaDataModel Categoria { get; set; }
+
+    public required string CategoriaId { get; set; }
+}
+
+/// <summary>
+/// O lançamento como foi registrado. Quanto dele conta em cada mês, quem diz é o LancamentoDataModel, da apuração.
+/// </summary>
+[Author("Claude Opus 5.6")]
+public class TransacaoLancamentoDataModel
+{
+    public Guid Id { get; set; }
+
+    public string? Descricao { get; set; }
+
+    public DateOnly Data { get; set; }
+
+    public decimal Valor { get; set; }
+
+    public required ContaDataModel Conta { get; set; }
+
+    public Guid ContaId { get; set; }
 }

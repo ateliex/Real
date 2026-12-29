@@ -1,23 +1,40 @@
 ﻿using Real.Mappers;
 using Real.Models;
+using Real.Repositories;
 
 namespace Real.Services;
 
 [Author("Claude Opus 5.6")]
 public class RegistrosAppService :
     RegistroTransacaoInterface,
+    ConsultaTransacaoInterface,
     RegistroPrevisaoInterface
 {
     private readonly RegistroService _registroService;
 
-    public RegistrosAppService(RegistroService registroService)
+    private readonly TransacoesRepositoryInterface _transacoesRepository;
+
+    public RegistrosAppService(RegistroService registroService, TransacoesRepositoryInterface transacoesRepository)
     {
         _registroService = registroService;
+
+        _transacoesRepository = transacoesRepository;
     }
 
-    public async Task RegistraTransacao(TransacaoInputModel input)
+    public async Task<Guid> RegistraTransacao(TransacaoInputModel input)
     {
-        await _registroService.RegistrarTransacao(input.ToEntity());
+        var transacao = input.ToEntity();
+
+        await _registroService.RegistrarTransacao(transacao);
+
+        return transacao.Id;
+    }
+
+    public async Task<TransacaoDataModel> ConsultaTransacao(Guid id)
+    {
+        var transacao = await _transacoesRepository.ObtemTransacao(id);
+
+        return transacao.ToModel();
     }
 
     public async Task RegistraPrevisao(PrevisaoInputModel input)

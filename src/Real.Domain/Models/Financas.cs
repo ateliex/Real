@@ -36,7 +36,7 @@ public class Financa : Entity
 
     public required decimal Valor { get; set; }
 
-    public required TipoFinancaEnum TipoFinancaId { get; set; }
+    public TipoFinancaEnum TipoFinancaId { get; set; }
 
     public Categoria Categoria { get; set; } = null!;
 

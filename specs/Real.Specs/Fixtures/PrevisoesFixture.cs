@@ -25,7 +25,7 @@ public class PrevisoesFixture
         _db.SaveChanges();
     }
 
-    public Previsao CriaPrevisao(PrevisaoData previsao)
+    private Previsao CriaPrevisao(PrevisaoData previsao)
     {
         var categoria = _categoriasFixture.ObtemCategoria(previsao.Categoria);
 
@@ -33,7 +33,7 @@ public class PrevisoesFixture
         {
             Mes = previsao.Mes,
             Valor = previsao.Valor,
-            TipoFinancaId = categoria.AplicaReceita ? TipoFinancaEnum.Receita : TipoFinancaEnum.Despesa,
+            TipoFinancaId = categoria.ObtemTipoFinanca(previsao.Valor),
             CategoriaId = categoria.Id!
         };
     }

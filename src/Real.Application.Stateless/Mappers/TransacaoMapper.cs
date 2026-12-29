@@ -23,7 +23,6 @@ public static class TransacaoMapper
             Descricao = input.Descricao,
             Competencia = input.Competencia,
             Valor = input.Valor,
-            TipoFinancaId = input.TipoFinancaId,
             CategoriaId = input.CategoriaId
         };
     }
@@ -36,6 +35,45 @@ public static class TransacaoMapper
             Data = input.Data,
             Valor = input.Valor,
             ContaId = input.ContaId
+        };
+    }
+
+    public static TransacaoDataModel ToModel(this Transacao transacao)
+    {
+        return new TransacaoDataModel
+        {
+            Id = transacao.Id,
+            Descricao = transacao.Descricao,
+            Data = transacao.Data,
+            Financas = transacao.Financas.Select(x => x.ToModel()).ToList(),
+            Lancamentos = transacao.Lancamentos.Select(x => x.ToModel()).ToList()
+        };
+    }
+
+    private static TransacaoFinancaDataModel ToModel(this Financa financa)
+    {
+        return new TransacaoFinancaDataModel
+        {
+            Id = financa.Id,
+            Descricao = financa.Descricao,
+            Competencia = financa.Competencia,
+            Valor = financa.Valor,
+            TipoFinancaId = financa.TipoFinancaId,
+            CategoriaId = financa.CategoriaId,
+            Categoria = financa.Categoria.ToModel()
+        };
+    }
+
+    private static TransacaoLancamentoDataModel ToModel(this Lancamento lancamento)
+    {
+        return new TransacaoLancamentoDataModel
+        {
+            Id = lancamento.Id,
+            Descricao = lancamento.Descricao,
+            Data = lancamento.Data,
+            Valor = lancamento.Valor,
+            ContaId = lancamento.ContaId,
+            Conta = lancamento.Conta.ToModel()
         };
     }
 }

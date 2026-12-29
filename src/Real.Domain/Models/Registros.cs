@@ -12,13 +12,18 @@ public class RegistroService
 
     private readonly PrevisoesRepositoryInterface _previsoesRepository;
 
+    private readonly CategoriasRepositoryInterface _categoriasRepository;
+
     public RegistroService(
         TransacoesRepositoryInterface transacoesRepository,
-        PrevisoesRepositoryInterface previsoesRepository)
+        PrevisoesRepositoryInterface previsoesRepository,
+        CategoriasRepositoryInterface categoriasRepository)
     {
         _transacoesRepository = transacoesRepository;
 
         _previsoesRepository = previsoesRepository;
+
+        _categoriasRepository = categoriasRepository;
     }
 
     public async Task RegistrarTransacao(Transacao transacao)
@@ -29,6 +34,8 @@ public class RegistroService
         {
             throw new RegistroRecusadoException(divergencia.Motivo);
         }
+
+        await DefineTipos(transacao.Financas);
 
         await _transacoesRepository.Adiciona(transacao);
     }
@@ -45,6 +52,17 @@ public class RegistroService
         }
 
         await _previsoesRepository.Adiciona(previsao);
+    }
+
+    // Quem registra não informa o tipo: quem diz é a categoria.
+    private async Task DefineTipos(IEnumerable<Financa> financas)
+    {
+        foreach (var financa in financas)
+        {
+            var categoria = await _categoriasRepository.ObtemCategoria(financa.CategoriaId);
+
+            financa.TipoFinancaId = categoria.ObtemTipoFinanca(financa.Valor);
+        }
     }
 }
 

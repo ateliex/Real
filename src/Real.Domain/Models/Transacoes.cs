@@ -32,26 +32,14 @@ public class Transacao : Entity
     public bool TemRateio => Financas.Count > 1 && Lancamentos.Count > 1;
 
     /// <summary>
-    /// Regra das somas: as finanças somam o mesmo que os lançamentos. Devolve a divergência, ou nulo se não houver.
+    /// A transação fecha quando não está vazia, os valores vão até os centavos e as finanças somam o mesmo que os
+    /// lançamentos. Devolve a divergência, ou nulo se não houver.
     /// </summary>
     public DivergenciaTransacao? ObtemDivergencia()
     {
-        var valorFinancas = Financas.Sum(x => x.Valor);
+        var motivo = ObtemMotivoDaDivergencia();
 
-        var valorLancamentos = Lancamentos.Sum(x => x.Valor);
-
-        if (valorFinancas == valorLancamentos)
-        {
-            return null;
-        }
-
-        return new DivergenciaTransacao
-        {
-            Transacao = this,
-            Motivo = string.Create(
-                CultureInfo.GetCultureInfo("pt-BR"),
-                $"as finanças somam {valorFinancas:N2} e os lançamentos, {valorLancamentos:N2}")
-        };
+        return motivo is null ? null : new DivergenciaTransacao { Transacao = this, Motivo = motivo };
     }
 
     /// <summary>
@@ -119,6 +107,42 @@ public class Transacao : Entity
                 .ToList(),
             _ => throw new NotImplementedException()
         };
+    }
+
+    // As somas ficam por último: com casas a mais, o motivo delas poderia mostrar dois valores iguais.
+    private string? ObtemMotivoDaDivergencia()
+    {
+        return ObtemMotivoDeEstarVazia() ?? ObtemMotivoDasCasasDecimais() ?? ObtemMotivoDasSomas();
+    }
+
+    private string? ObtemMotivoDeEstarVazia()
+    {
+        return Financas.Count == 0 && Lancamentos.Count == 0 ? "não tem finanças nem lançamentos" : null;
+    }
+
+    private string? ObtemMotivoDasCasasDecimais()
+    {
+        return Financas.Select(x => x.Valor)
+            .Concat(Lancamentos.Select(x => x.Valor))
+            .Where(x => x != decimal.Round(x, 2))
+            .Select(x => EmPortugues($"o valor {x} tem mais de duas casas decimais"))
+            .FirstOrDefault();
+    }
+
+    private string? ObtemMotivoDasSomas()
+    {
+        var valorFinancas = Financas.Sum(x => x.Valor);
+
+        var valorLancamentos = Lancamentos.Sum(x => x.Valor);
+
+        return valorFinancas == valorLancamentos
+            ? null
+            : EmPortugues($"as finanças somam {valorFinancas:N2} e os lançamentos, {valorLancamentos:N2}");
+    }
+
+    private static string EmPortugues(FormattableString motivo)
+    {
+        return motivo.ToString(CultureInfo.GetCultureInfo("pt-BR"));
     }
 
     // Quanto de cada finança foi pago em cada lançamento. O regime diz quem é dividido e, com isso, onde caem os centavos.
