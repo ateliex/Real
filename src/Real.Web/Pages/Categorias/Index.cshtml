@@ -516,7 +516,7 @@
 
     private void RenderDescricao(FinancaPorCategoriaModel financa)
     {
-        @financa.Descricao
+        <a href="@Url.Page("/Transacoes/Detalhar", new { id = financa.TransacaoId })">@financa.Descricao</a>
         @if (financa.EhRecorrente)
         {
             <i class="bi bi-arrow-repeat"></i>

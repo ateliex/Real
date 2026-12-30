@@ -92,6 +92,8 @@ public class LancamentoPorContaModel
 {
     public Guid LancamentoId { get; set; }
 
+    public Guid TransacaoId { get; set; }
+
     [DisplayFormat(DataFormatString = "{0:dd/MMM}")]
     public DateOnly Data { get; set; }
 

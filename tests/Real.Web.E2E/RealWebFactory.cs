@@ -16,13 +16,16 @@ namespace Real;
 /// </summary>
 public class RealWebFactory : WebApplicationFactory<Program>
 {
-    private const string ConnectionString = "Data Source=RealWebE2E;Mode=Memory;Cache=Shared";
+    // Cada classe de testes tem o seu banco.
+    private readonly string _connectionString = $"Data Source={Guid.NewGuid()};Mode=Memory;Cache=Shared";
 
-    // O banco em memória existe enquanto houver uma conexão aberta.
-    private readonly SqliteConnection _connection = new(ConnectionString);
+    private readonly SqliteConnection _connection;
 
     public RealWebFactory()
     {
+        // O banco em memória existe enquanto houver uma conexão aberta.
+        _connection = new SqliteConnection(_connectionString);
+
         _connection.Open();
 
         UseKestrel(0);
@@ -51,7 +54,7 @@ public class RealWebFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<IDbContextOptionsConfiguration<RealDbContext>>();
 
-            services.AddSqliteDbServices(ConnectionString);
+            services.AddSqliteDbServices(_connectionString);
         });
     }
 

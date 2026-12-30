@@ -160,6 +160,7 @@ public class IndexModel : PageModel
         return new LancamentoPorContaModel
         {
             LancamentoId = lancamento.Id,
+            TransacaoId = lancamento.TransacaoId,
             Data = lancamento.Data,
             Descricao = lancamento.Descricao,
             Valor = lancamento.Valor,

@@ -142,6 +142,7 @@ public class IndexModel : PageModel
         return new FinancaPorCategoriaModel
         {
             FinancaId = financa.Id,
+            TransacaoId = financa.TransacaoId,
             Competencia = financa.Competencia,
             Data = financa.Data,
             Descricao = financa.Descricao,

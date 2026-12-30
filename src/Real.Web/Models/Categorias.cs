@@ -308,6 +308,8 @@ public class FinancaPorCategoriaModel
 {
     public Guid FinancaId { get; set; }
 
+    public Guid TransacaoId { get; set; }
+
     [DisplayFormat(DataFormatString = "{0:MM/yyyy}")]
     public DateOnly Competencia { get; set; }
 

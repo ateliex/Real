@@ -28,14 +28,18 @@ public class CategoriaAppService :
         _categoriasRepository = categoriasRepository;
     }
 
+    [Author("Claude Opus 5.6")]
     public async Task<ICollection<CategoriaDataModel>> ConsultaCategorias()
     {
-        var categorias = await _db.Categorias
-            .AsNoTracking()
-            .Select(x => x.ToModel())
-            .ToListAsync();
+        var categorias = await _categoriasRepository.ObtemCategorias();
 
-        return categorias;
+        // Sem a situação informada, a categoria está ativa.
+        return categorias
+            .Where(x => x.Ativa != false)
+            .OrderBy(x => x.Ordem)
+            .ThenBy(x => x.Nome)
+            .Select(x => x.ToModel())
+            .ToList();
     }
 
     public async Task<CategoriaDataModel> ConsultaCategoria(string id)

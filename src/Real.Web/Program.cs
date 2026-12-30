@@ -21,6 +21,10 @@ public class Program
             {
                 //options.RootDirectory = "/Modules";
             })
+            .AddMvcOptions(options =>
+            {
+                options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((value, name) => $"'{value}' não serve para {name}.");
+            })
             .AddViewOptions(options =>
             {
                 options.HtmlHelperOptions.ClientValidationEnabled = false;

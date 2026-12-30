@@ -9,6 +9,9 @@ namespace Real.Models;
 
 public interface ConsultaCategoriasInterface
 {
+    /// <summary>
+    /// Devolve as categorias ativas, na ordem do cadastro e, no empate, pelo nome.
+    /// </summary>
     Task<ICollection<CategoriaDataModel>> ConsultaCategorias();
 
     Task<CategoriaDataModel> ConsultaCategoria(string id);

@@ -627,7 +627,7 @@
 
     private void RenderDescricao(LancamentoPorContaModel lancamento)
     {
-        @lancamento.Descricao
+        <a href="@Url.Page("/Transacoes/Detalhar", new { id = lancamento.TransacaoId })">@lancamento.Descricao</a>
         @if (lancamento.EhRecorrente)
         {
             <i class="bi bi-arrow-repeat"></i>

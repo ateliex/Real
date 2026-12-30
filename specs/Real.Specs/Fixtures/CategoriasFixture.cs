@@ -35,8 +35,8 @@ public class CategoriasFixture
             Nome = categoria.Nome,
             AplicaReceita = categoria.Tipo is TipoCategoriaEnum.Receita or TipoCategoriaEnum.Ambos,
             AplicaDespesa = categoria.Tipo is TipoCategoriaEnum.Despesa or TipoCategoriaEnum.Ambos,
-            Ordem = 0,
-            Ativa = true,
+            Ordem = categoria.Ordem,
+            Ativa = categoria.Situacao == SituacaoEnum.Ativa,
             IconId = "p-circle"
         };
     }

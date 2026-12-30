@@ -34,8 +34,8 @@ public class ContasFixture
             Id = Guid.NewGuid(),
             Nome = conta.Nome,
             TipoContaId = TipoDe(conta),
-            Ordem = 0,
-            Ativa = true
+            Ordem = conta.Ordem,
+            Ativa = conta.Situacao == SituacaoEnum.Ativa
         };
     }
 
