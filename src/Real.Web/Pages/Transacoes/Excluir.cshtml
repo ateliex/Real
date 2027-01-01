@@ -1,0 +1,36 @@
+﻿@page
+@model Real.Pages.Transacoes.ExcluirModel
+
+@{
+    ViewData["Title"] = "Excluir Transação";
+}
+
+@section Breadcrumb {
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Index"><i class="bi bi-house"></i></a></li>
+            <li class="breadcrumb-item"><a asp-page="./Detalhar" asp-route-id="@Model.Transacao.Id">Detalhar Transação</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Excluir</li>
+        </ol>
+    </nav>
+}
+
+@section Title {
+    @Model.Transacao.Descricao
+}
+
+<div class="alert alert-danger" role="alert">
+    Excluir esta transação, com todas as finanças e todos os lançamentos? Não dá para desfazer.
+</div>
+
+<partial name="_Transacao" model="Model.Transacao" />
+
+@section FormActions {
+    <button type="submit" class="btn btn-danger">
+        <i class="bi bi-trash"></i>
+        Excluir
+    </button>
+    <a asp-page="./Detalhar" asp-route-id="@Model.Transacao.Id" class="btn btn-secondary">
+        Cancelar
+    </a>
+}

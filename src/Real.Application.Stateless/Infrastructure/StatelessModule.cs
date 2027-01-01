@@ -17,6 +17,7 @@ public static class StatelessModule
 
         services.AddScoped<RegistroTransacaoInterface, RegistrosAppService>();
         services.AddScoped<ConsultaTransacaoInterface, RegistrosAppService>();
+        services.AddScoped<ExclusaoTransacaoInterface, RegistrosAppService>();
         services.AddScoped<RegistroPrevisaoInterface, RegistrosAppService>();
 
         services.AddScoped<ConsultaContasInterface, ContasAppService>();

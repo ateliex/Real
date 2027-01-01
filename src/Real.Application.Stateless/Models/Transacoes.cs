@@ -110,3 +110,12 @@ public class TransacaoLancamentoDataModel
 
     public Guid ContaId { get; set; }
 }
+
+[Author("Claude Opus 5.6")]
+public interface ExclusaoTransacaoInterface
+{
+    /// <summary>
+    /// Exclui a transação inteira, com todas as finanças e todos os lançamentos.
+    /// </summary>
+    Task ExcluiTransacao(Guid id);
+}

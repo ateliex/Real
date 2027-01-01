@@ -13,8 +13,6 @@ public class TransacoesFixture
 
     private readonly ContasFixture _contasFixture;
 
-    private readonly Dictionary<string, Transacao> _transacoes = [];
-
     public TransacoesFixture(RealDbContext db, CategoriasFixture categoriasFixture, ContasFixture contasFixture)
     {
         _db = db;
@@ -39,26 +37,33 @@ public class TransacoesFixture
 
     public void AdicionaTransacao(string transacao, DateOnly data, IEnumerable<FinancaData> financas)
     {
-        _transacoes.Add(transacao, new Transacao
+        _db.Add(new Transacao
         {
             Descricao = transacao,
             Data = data,
             Financas = financas.Select(x => CriaFinanca(x.Descricao, x.Categoria, x.Competencia, x.Valor)).ToList()
         });
 
-        _db.Add(_transacoes[transacao]);
-
         _db.SaveChanges();
     }
 
     public void AdicionaLancamentos(string transacao, IEnumerable<LancamentoData> lancamentos)
     {
+        var existente = ObtemTransacao(transacao);
+
         foreach (var lancamento in lancamentos)
         {
-            ObtemTransacao(transacao).Lancamentos.Add(CriaLancamento(lancamento.Conta, lancamento.Data, lancamento.Valor));
+            existente.Lancamentos.Add(CriaLancamento(lancamento.Conta, lancamento.Data, lancamento.Valor));
         }
 
         _db.SaveChanges();
+    }
+
+    // Devolve a transação como o cenário a montou, mesmo depois que a aplicação mexeu no banco.
+    public Transacao ObtemTransacao(string descricao)
+    {
+        return _db.Transacoes.Local.SingleOrDefault(x => x.Descricao == descricao)
+            ?? throw new ArgumentException($"O cenário não tem a transação '{descricao}'.");
     }
 
     public bool EstaGravada(string transacao)
@@ -66,11 +71,12 @@ public class TransacoesFixture
         return _db.Transacoes.Any(x => x.Descricao == transacao);
     }
 
-    private Transacao ObtemTransacao(string transacao)
+    // As finanças e os lançamentos poderiam sobrar mesmo sem a transação.
+    public bool RestaAlgo(Guid transacaoId)
     {
-        return _transacoes.TryGetValue(transacao, out var encontrada)
-            ? encontrada
-            : throw new ArgumentException($"O cenário não tem a transação '{transacao}'.");
+        return _db.Transacoes.Any(x => x.Id == transacaoId)
+            || _db.Financas.Any(x => x.TransacaoId == transacaoId)
+            || _db.Lancamentos.Any(x => x.TransacaoId == transacaoId);
     }
 
     private Financa CriaFinanca(string descricao, string nomeCategoria, DateOnly competencia, decimal valor)

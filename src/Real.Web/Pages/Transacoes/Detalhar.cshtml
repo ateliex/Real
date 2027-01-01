@@ -18,60 +18,9 @@
     @Model.Transacao.Descricao
 }
 
-<p class="text-body-secondary">@Model.Transacao.Data.ToString("dd/MM/yyyy")</p>
+<partial name="_Transacao" model="Model.Transacao" />
 
-<div class="table-responsive">
-    <table class="table caption-top">
-        <caption>Finanças</caption>
-        <thead>
-            <tr>
-                <th>Descrição</th>
-                <th>Categoria</th>
-                <th>Tipo</th>
-                <th>Competência</th>
-                <th class="text-end">Valor</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var financa in Model.Transacao.Financas)
-            {
-                <tr>
-                    <td>@financa.Descricao</td>
-                    <td>@financa.Categoria.Nome</td>
-                    <td>@financa.TipoFinancaId</td>
-                    <td>@financa.Competencia.ToString("MM/yyyy")</td>
-                    <td class="text-end">@financa.Valor.ToString("n")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
-
-<div class="table-responsive">
-    <table class="table caption-top">
-        <caption>Lançamentos</caption>
-        <thead>
-            <tr>
-                <th>Conta</th>
-                <th>Data</th>
-                <th class="text-end">Valor</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var lancamento in Model.Transacao.Lancamentos)
-            {
-                <tr>
-                    <td>
-                        @lancamento.Conta.Nome
-                        @if (lancamento.Descricao != null)
-                        {
-                            <div class="small text-body-secondary">@lancamento.Descricao</div>
-                        }
-                    </td>
-                    <td>@lancamento.Data.ToString("dd/MM/yyyy")</td>
-                    <td class="text-end">@lancamento.Valor.ToString("n")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+<a asp-page="./Excluir" asp-route-id="@Model.Transacao.Id" class="btn btn-outline-danger">
+    <i class="bi bi-trash"></i>
+    Excluir
+</a>

@@ -1,5 +1,6 @@
 ﻿using Real.Drivers;
 using Real.Fixtures;
+using Real.Mappers;
 using Real.Support;
 
 namespace Real.StepDefinitions;
@@ -84,6 +85,14 @@ public class RegistrosStepDefinitions
         await RegistraTransacao();
     }
 
+    [When("eu excluir a transação {string}")]
+    public async Task WhenEuExcluirATransacao(string transacao)
+    {
+        _transacaoId = _transacoesFixture.ObtemTransacao(transacao).Id;
+
+        await _registrosDriver.ExcluiTransacao(_transacaoId);
+    }
+
     [When("eu registrar uma previsão de {decimal} para {string} em {competencia}")]
     public async Task WhenEuRegistrarUmaPrevisao(decimal valor, string categoria, DateOnly mes)
     {
@@ -113,6 +122,20 @@ public class RegistrosStepDefinitions
         _recusa.Should().Be(motivo);
 
         _transacoesFixture.EstaGravada(_transacao.Descricao).Should().BeFalse();
+    }
+
+    [Then("não deverá restar nada da transação {string}")]
+    public void ThenNaoDeveraRestarNadaDaTransacao(string transacao)
+    {
+        _transacoesFixture.RestaAlgo(_transacaoId).Should().BeFalse("a transação '{0}' foi excluída inteira", transacao);
+    }
+
+    [Then("a transação {string} deverá continuar como estava")]
+    public async Task ThenATransacaoDeveraContinuarComoEstava(string transacao)
+    {
+        var comoEstava = _transacoesFixture.ObtemTransacao(transacao).ToModel();
+
+        (await _registrosDriver.ConsultaTransacao(comoEstava.Id)).Should().BeEquivalentTo(comoEstava);
     }
 
     [Then("a previsão deverá ser recusada, porque {motivo}")]

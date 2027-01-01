@@ -27,4 +27,9 @@ public interface TransacoesRepositoryInterface
     Task<Transacao> ObtemTransacao(Guid id);
 
     Task Adiciona(Transacao transacao);
+
+    /// <summary>
+    /// Apaga a transação inteira, com todas as finanças e todos os lançamentos.
+    /// </summary>
+    Task Exclui(Transacao transacao);
 }

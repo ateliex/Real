@@ -114,6 +114,7 @@ public class StatelessHook
 
         RegisterFromApplication<ApuracaoInterface>(_actScope);
         RegisterFromApplication<RegistroTransacaoInterface>(_actScope);
+        RegisterFromApplication<ExclusaoTransacaoInterface>(_actScope);
         RegisterFromApplication<RegistroPrevisaoInterface>(_actScope);
         RegisterFromApplication<ConsultaContasInterface>(_actScope);
         RegisterFromApplication<ConsultaCategoriasInterface>(_actScope);

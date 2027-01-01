@@ -9,16 +9,21 @@ public class RegistrosStatelessDriver
 
     private readonly ConsultaTransacaoInterface _consultaTransacao;
 
+    private readonly ExclusaoTransacaoInterface _exclusaoTransacao;
+
     private readonly RegistroPrevisaoInterface _registroPrevisao;
 
     public RegistrosStatelessDriver(
         RegistroTransacaoInterface registroTransacao,
         ConsultaTransacaoInterface consultaTransacao,
+        ExclusaoTransacaoInterface exclusaoTransacao,
         RegistroPrevisaoInterface registroPrevisao)
     {
         _registroTransacao = registroTransacao;
 
         _consultaTransacao = consultaTransacao;
+
+        _exclusaoTransacao = exclusaoTransacao;
 
         _registroPrevisao = registroPrevisao;
     }
@@ -35,6 +40,11 @@ public class RegistrosStatelessDriver
     public Task<TransacaoDataModel> ConsultaTransacao(Guid id)
     {
         return _consultaTransacao.ConsultaTransacao(id);
+    }
+
+    public Task ExcluiTransacao(Guid id)
+    {
+        return _exclusaoTransacao.ExcluiTransacao(id);
     }
 
     public Task<string?> RegistraPrevisao(PrevisaoInputModel previsao)

@@ -68,6 +68,14 @@ public class TransacoesDbService : TransacoesRepositoryInterface
         await _db.SaveChangesAsync();
     }
 
+    // As finanças e os lançamentos saem junto, pela exclusão em cascata.
+    public async Task Exclui(Transacao transacao)
+    {
+        _db.Transacoes.Remove(transacao);
+
+        await _db.SaveChangesAsync();
+    }
+
     private IQueryable<Transacao> TransacoesInteiras => _db.Transacoes
         .Include(x => x.Financas).ThenInclude(x => x.Categoria)
         .Include(x => x.Lancamentos).ThenInclude(x => x.Conta)

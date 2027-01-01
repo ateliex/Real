@@ -8,6 +8,7 @@ namespace Real.Services;
 public class RegistrosAppService :
     RegistroTransacaoInterface,
     ConsultaTransacaoInterface,
+    ExclusaoTransacaoInterface,
     RegistroPrevisaoInterface
 {
     private readonly RegistroService _registroService;
@@ -35,6 +36,13 @@ public class RegistrosAppService :
         var transacao = await _transacoesRepository.ObtemTransacao(id);
 
         return transacao.ToModel();
+    }
+
+    public async Task ExcluiTransacao(Guid id)
+    {
+        var transacao = await _transacoesRepository.ObtemTransacao(id);
+
+        await _transacoesRepository.Exclui(transacao);
     }
 
     public async Task RegistraPrevisao(PrevisaoInputModel input)
