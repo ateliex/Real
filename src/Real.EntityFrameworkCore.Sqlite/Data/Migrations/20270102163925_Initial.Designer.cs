@@ -11,7 +11,7 @@ using Real.Data;
 namespace Real.Data.Migrations
 {
     [DbContext(typeof(RealDbContext))]
-    [Migration("20261226212418_Initial")]
+    [Migration("20270102163925_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -75,7 +75,7 @@ namespace Real.Data.Migrations
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(16)
                         .HasColumnType("BLOB");
 
                     b.HasKey("Id");
@@ -830,7 +830,7 @@ namespace Real.Data.Migrations
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(16)
                         .HasColumnType("BLOB");
 
                     b.HasKey("Id");
@@ -880,7 +880,7 @@ namespace Real.Data.Migrations
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(16)
                         .HasColumnType("BLOB");
 
                     b.HasKey("Id");
@@ -1290,7 +1290,7 @@ namespace Real.Data.Migrations
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(16)
                         .HasColumnType("BLOB");
 
                     b.HasKey("Id");
@@ -1327,7 +1327,7 @@ namespace Real.Data.Migrations
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(16)
                         .HasColumnType("BLOB");
 
                     b.HasKey("Id");
@@ -1412,7 +1412,7 @@ namespace Real.Data.Migrations
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(16)
                         .HasColumnType("BLOB");
 
                     b.HasKey("Id");

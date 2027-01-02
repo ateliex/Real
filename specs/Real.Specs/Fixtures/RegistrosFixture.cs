@@ -33,7 +33,7 @@ public class RegistrosFixture
         {
             Descricao = transacao,
             Data = data,
-            Financas = financas.Select(x => PreencheFinanca(x.Descricao, x.Categoria, x.Competencia, x.Valor)).ToList(),
+            Financas = PreencheFinancas(financas),
             Lancamentos = []
         };
     }
@@ -43,9 +43,24 @@ public class RegistrosFixture
         return lancamentos.Select(x => PreencheLancamento(x.Conta, x.Data, x.Valor)).ToList();
     }
 
+    // Parte da transação como ela foi consultada.
+    public TransacaoInputModel PreencheCorrecao(Transacao transacao)
+    {
+        return new TransacaoInputModel
+        {
+            Version = transacao.Version,
+            Descricao = transacao.Descricao,
+            Data = transacao.Data,
+            Financas = transacao.Financas.Select(CopiaFinanca).ToList(),
+            Lancamentos = transacao.Lancamentos.Select(CopiaLancamento).ToList()
+        };
+    }
+
     public TransacaoInputModel PreencheCorrecao(Transacao transacao, TransacaoData correcao)
     {
         var input = PreencheTransacao(correcao);
+
+        input.Version = transacao.Version;
 
         CasaFinancas(input.Financas, transacao);
 
@@ -57,11 +72,11 @@ public class RegistrosFixture
     // Os lançamentos ficam como estão, até que o cenário os preencha.
     public TransacaoInputModel PreencheCorrecao(Transacao transacao, IEnumerable<FinancaData> financas)
     {
-        var input = PreencheTransacao(transacao.Descricao, transacao.Data, financas);
+        var input = PreencheCorrecao(transacao);
+
+        input.Financas = PreencheFinancas(financas);
 
         CasaFinancas(input.Financas, transacao);
-
-        input.Lancamentos = transacao.Lancamentos.Select(CopiaLancamento).ToList();
 
         return input;
     }
@@ -87,6 +102,11 @@ public class RegistrosFixture
             TipoFinancaId = categoria.ObtemTipoFinanca(valor),
             CategoriaId = categoria.Id!
         };
+    }
+
+    private ICollection<FinancaInputModel> PreencheFinancas(IEnumerable<FinancaData> financas)
+    {
+        return financas.Select(x => PreencheFinanca(x.Descricao, x.Categoria, x.Competencia, x.Valor)).ToList();
     }
 
     private FinancaInputModel PreencheFinanca(string descricao, string categoria, DateOnly competencia, decimal valor)
@@ -125,6 +145,18 @@ public class RegistrosFixture
         {
             lancamento.Id = existente.Id;
         }
+    }
+
+    private static FinancaInputModel CopiaFinanca(Financa financa)
+    {
+        return new FinancaInputModel
+        {
+            Id = financa.Id,
+            Descricao = financa.Descricao,
+            Competencia = financa.Competencia,
+            Valor = financa.Valor,
+            CategoriaId = financa.CategoriaId
+        };
     }
 
     private static LancamentoInputModel CopiaLancamento(Lancamento lancamento)

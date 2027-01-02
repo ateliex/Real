@@ -26,8 +26,13 @@ public interface TransacoesRepositoryInterface
     /// </summary>
     Task<Transacao> ObtemTransacao(Guid id);
 
+    Task<Transacao?> ObtemTransacaoOrDefault(Guid id);
+
     Task Adiciona(Transacao transacao);
 
+    /// <summary>
+    /// Só grava se a transação ainda estiver na Version que ela traz. Senão, lança EntityConcurrencyException.
+    /// </summary>
     Task Atualiza(Transacao transacao);
 
     /// <summary>

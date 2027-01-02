@@ -38,3 +38,19 @@ Cenário: Compra lançada duas vezes
 	Quando eu excluir a transação 'Compra duplicada'
 	Então não deverá restar nada da transação 'Compra duplicada'
 	E a transação 'Compra do mês' deverá continuar como estava
+
+Regra: A exclusão vale mesmo se a transação mudou depois da consulta
+
+Esquema do Cenário: Transação que mudou depois da consulta
+	Dado que existem as seguintes transações:
+		| Descrição     | Categoria | Competência | Valor   | Conta    | Data       |
+		| Compra do mês | Mercado   | 02/2025     | -200,00 | Carteira | 10/02/2025 |
+	E que consultei a transação 'Compra do mês'
+	E que, nesse meio-tempo, ela foi <mudança>
+	Quando eu excluir a transação 'Compra do mês'
+	Então não deverá restar nada da transação 'Compra do mês'
+
+	Exemplos:
+		| mudança   |
+		| corrigida |
+		| excluída  |

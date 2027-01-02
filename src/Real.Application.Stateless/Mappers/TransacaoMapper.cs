@@ -40,7 +40,8 @@ public static class TransacaoMapper
 
     /// <summary>
     /// Muda a transação carregada para o que foi preenchido. As finanças e os lançamentos são casados pelo Id. O que a
-    /// entrada não traz, como a recorrência e o texto do extrato, continua como estava.
+    /// entrada não traz, como a recorrência e o texto do extrato, continua como estava. A Version passa a ser a que a
+    /// pessoa leu.
     /// </summary>
     public static void ApplyTo(this TransacaoInputModel input, Transacao transacao)
     {
@@ -61,6 +62,8 @@ public static class TransacaoMapper
             match: (lancamento, item) => lancamento.Id == item.Id,
             update: (lancamento, item) => item.ApplyTo(lancamento),
             create: item => item.ToEntity());
+
+        transacao.Version = input.Version;
     }
 
     private static void ApplyTo(this FinancaInputModel input, Financa financa)
@@ -93,7 +96,8 @@ public static class TransacaoMapper
             Descricao = transacao.Descricao,
             Data = transacao.Data,
             Financas = transacao.Financas.Select(x => x.ToModel()).ToList(),
-            Lancamentos = transacao.Lancamentos.Select(x => x.ToModel()).ToList()
+            Lancamentos = transacao.Lancamentos.Select(x => x.ToModel()).ToList(),
+            Version = transacao.Version
         };
     }
 

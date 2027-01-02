@@ -123,6 +123,81 @@ public class CorrecaoTransacoesTests
     }
 
     [TestMethod]
+    public async Task Deve_recusar_a_correcao_de_quem_abriu_a_transacao_antes_da_mudanca()
+    {
+        var pagina = await RegistraCompra("-200,00");
+
+        var detalhes = pagina.Aba.Url;
+
+        await pagina.AbreCorrecao();
+
+        await CorrigeEmOutraJanela(detalhes, "-210,00");
+
+        await pagina.ObtemGrupo("Transação").GetByLabel("Valor").FillAsync("-220,00");
+
+        // Insistir não adianta: a página continua com a versão que a pessoa leu.
+        for (var tentativa = 1; tentativa <= 2; tentativa++)
+        {
+            await pagina.Aba.RunAndWaitForResponseAsync(pagina.ClicaEmCorrigir, x => x.Request.Method == "POST");
+
+            (await pagina.Aba.GetByRole(AriaRole.Alert).InnerTextAsync()).Should()
+                .Contain("A transação não foi corrigida: a transação foi corrigida nesse meio-tempo");
+
+            (await pagina.LeCampos()).Should().EndWith("-220,00");
+        }
+
+        await pagina.Aba.GotoAsync(detalhes);
+
+        (await pagina.LeLinhas("Lançamentos")).Should().Equal($"{TestData.Conta} 10/11/2030 -210,00");
+    }
+
+    [TestMethod]
+    public async Task Deve_recusar_a_correcao_mesmo_depois_de_adicionar_uma_linha()
+    {
+        var pagina = await RegistraCompra("-200,00");
+
+        var detalhes = pagina.Aba.Url;
+
+        await pagina.AbreCorrecao();
+
+        await CorrigeEmOutraJanela(detalhes, "-210,00");
+
+        await pagina.Adiciona("Adicionar finança", "Finança 2");
+
+        await pagina.ObtemGrupo("Finança 1").GetByLabel("Valor").FillAsync("-160,00");
+
+        await pagina.PreencheFinanca(2, "Camiseta fictícia", TestData.OutraCategoria, "-40,00");
+
+        await pagina.ClicaEmCorrigir();
+
+        (await pagina.Aba.GetByRole(AriaRole.Alert).InnerTextAsync()).Should()
+            .Contain("A transação não foi corrigida: a transação foi corrigida nesse meio-tempo");
+    }
+
+    [TestMethod]
+    public async Task Deve_recusar_a_correcao_da_transacao_excluida_em_outra_janela()
+    {
+        var pagina = await RegistraCompra("-200,00");
+
+        var detalhes = pagina.Aba.Url;
+
+        await pagina.AbreCorrecao();
+
+        var outraJanela = await TransacaoPage.Abre(_web, detalhes);
+
+        await outraJanela.Exclui();
+
+        await pagina.ObtemGrupo("Transação").GetByLabel("Valor").FillAsync("-220,00");
+
+        await pagina.ClicaEmCorrigir();
+
+        (await pagina.Aba.GetByRole(AriaRole.Alert).InnerTextAsync()).Should()
+            .Contain("A transação não foi corrigida: a transação foi excluída nesse meio-tempo");
+
+        (await pagina.LeCampos()).Should().EndWith("-220,00");
+    }
+
+    [TestMethod]
     public async Task Deve_voltar_para_os_detalhes_ao_desistir_de_corrigir()
     {
         var pagina = await RegistraCompra("-200,00");
@@ -169,6 +244,17 @@ public class CorrecaoTransacoesTests
         await pagina.Registra();
 
         return pagina;
+    }
+
+    private static async Task CorrigeEmOutraJanela(string detalhes, string valor)
+    {
+        var pagina = await TransacaoPage.Abre(_web, detalhes);
+
+        await pagina.AbreCorrecao();
+
+        await pagina.ObtemGrupo("Transação").GetByLabel("Valor").FillAsync(valor);
+
+        await pagina.Corrige();
     }
 
     private static Task<TransacaoPage> AbreDetalhes(Guid id)

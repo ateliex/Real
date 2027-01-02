@@ -19,6 +19,11 @@ public class TransacaoInputModel
     public required ICollection<FinancaInputModel> Financas { get; set; }
 
     public required ICollection<LancamentoInputModel> Lancamentos { get; set; }
+
+    /// <summary>
+    /// Na correção, diz qual versão da transação a pessoa leu. No registro, fica vazia.
+    /// </summary>
+    public byte[]? Version { get; set; }
 }
 
 [Author("Claude Opus 5.6")]
@@ -79,6 +84,11 @@ public class TransacaoDataModel
     public required ICollection<TransacaoFinancaDataModel> Financas { get; set; }
 
     public required ICollection<TransacaoLancamentoDataModel> Lancamentos { get; set; }
+
+    /// <summary>
+    /// Volta na correção, para dizer qual versão da transação a pessoa leu.
+    /// </summary>
+    public byte[]? Version { get; set; }
 }
 
 /// <summary>
@@ -126,7 +136,7 @@ public interface CorrecaoTransacaoInterface
 {
     /// <summary>
     /// Deixa a transação inteira como a entrada diz. As finanças e os lançamentos são casados pelo Id: muda o que existe,
-    /// entra o novo e sai o que falta.
+    /// entra o novo e sai o que falta. Recusa se a transação mudou depois da consulta.
     /// </summary>
     Task CorrigeTransacao(Guid id, TransacaoInputModel input);
 }
@@ -135,7 +145,8 @@ public interface CorrecaoTransacaoInterface
 public interface ExclusaoTransacaoInterface
 {
     /// <summary>
-    /// Exclui a transação inteira, com todas as finanças e todos os lançamentos.
+    /// Exclui a transação inteira, com todas as finanças e todos os lançamentos. Vale mesmo se ela mudou ou já foi excluída
+    /// depois da consulta.
     /// </summary>
     Task ExcluiTransacao(Guid id);
 }

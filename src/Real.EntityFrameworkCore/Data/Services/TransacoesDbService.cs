@@ -51,7 +51,7 @@ public class TransacoesDbService : TransacoesRepositoryInterface
 
     public async Task<Transacao> ObtemTransacao(Guid id)
     {
-        var transacao = await TransacoesInteiras.FirstOrDefaultAsync(x => x.Id == id);
+        var transacao = await ObtemTransacaoOrDefault(id);
 
         if (transacao == default)
         {
@@ -59,6 +59,11 @@ public class TransacoesDbService : TransacoesRepositoryInterface
         }
 
         return transacao;
+    }
+
+    public async Task<Transacao?> ObtemTransacaoOrDefault(Guid id)
+    {
+        return await TransacoesInteiras.FirstOrDefaultAsync(x => x.Id == id);
     }
 
     public async Task Adiciona(Transacao transacao)
@@ -70,7 +75,17 @@ public class TransacoesDbService : TransacoesRepositoryInterface
 
     public async Task Atualiza(Transacao transacao)
     {
-        await _db.SaveChangesAsync();
+        // É esta Version que o banco confere, no mesmo comando que grava.
+        _db.Entry(transacao).Property(x => x.Version).OriginalValue = transacao.Version;
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new EntityConcurrencyException<Transacao>($"Id '{transacao.Id}'", exception);
+        }
     }
 
     // As finanças e os lançamentos saem junto, pela exclusão em cascata.

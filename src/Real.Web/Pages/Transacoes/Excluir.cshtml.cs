@@ -19,11 +19,19 @@ public class ExcluirModel : FormPageModel
 
     public TransacaoDataModel Transacao { get; private set; } = null!;
 
+    /// <summary>
+    /// Diz o mês que abre depois da exclusão. Volta com o formulário, porque a transação pode já ter sido excluída.
+    /// </summary>
+    [BindProperty]
+    public DateOnly Data { get; set; }
+
     public async Task<IActionResult> OnGetAsync(Guid id)
     {
         try
         {
             Transacao = await _consultaTransacao.ConsultaTransacao(id);
+
+            Data = Transacao.Data;
 
             return Page();
         }
@@ -35,19 +43,10 @@ public class ExcluirModel : FormPageModel
 
     public async Task<IActionResult> OnPostAsync(Guid id)
     {
-        try
-        {
-            Transacao = await _consultaTransacao.ConsultaTransacao(id);
+        await _exclusaoTransacao.ExcluiTransacao(id);
 
-            await _exclusaoTransacao.ExcluiTransacao(id);
+        AddTempSuccessMessage("Transação excluída com sucesso");
 
-            AddTempSuccessMessage("Transação excluída com sucesso");
-
-            return RedirectToPage("/Categorias/Index", new { Competencia = Transacao.Data.ToString("yyyy-MM") });
-        }
-        catch (EntityNotFoundException<Transacao>)
-        {
-            return NotFound();
-        }
+        return RedirectToPage("/Categorias/Index", new { Competencia = Data.ToString("yyyy-MM") });
     }
 }

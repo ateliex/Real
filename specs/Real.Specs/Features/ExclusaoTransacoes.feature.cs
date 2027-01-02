@@ -148,7 +148,7 @@ namespace Real.Features
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ExclusaoTransacoes.feature.ndjson", 4);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ExclusaoTransacoes.feature.ndjson", 6);
         }
         
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Compra com dois itens, em duas parcelas")]
@@ -274,6 +274,66 @@ await this.FeatureBackgroundAsync();
 #line hidden
 #line 40
  await testRunner.AndAsync("a transação \'Compra do mês\' deverá continuar como estava", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Transação que mudou depois da consulta")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Transação que mudou depois da consulta")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Exclusão de Transações")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.DataRowAttribute("corrigida", "2", null, DisplayName="Transação que mudou depois da consulta(corrigida,2)")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.DataRowAttribute("excluída", "3", null, DisplayName="Transação que mudou depois da consulta(excluída,3)")]
+        public async global::System.Threading.Tasks.Task TransacaoQueMudouDepoisDaConsulta(string mudanca, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("mudança", mudanca);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Transação que mudou depois da consulta", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("A exclusão vale mesmo se a transação mudou depois da consulta", null, tagsOfRule);
+#line 44
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 7
+await this.FeatureBackgroundAsync();
+#line hidden
+                global::Reqnroll.Table table118 = new global::Reqnroll.Table(new string[] {
+                            "Descrição",
+                            "Categoria",
+                            "Competência",
+                            "Valor",
+                            "Conta",
+                            "Data"});
+                table118.AddRow(new string[] {
+                            "Compra do mês",
+                            "Mercado",
+                            "02/2025",
+                            "-200,00",
+                            "Carteira",
+                            "10/02/2025"});
+#line 45
+ await testRunner.GivenAsync("que existem as seguintes transações:", ((string)(null)), table118, "Dado ");
+#line hidden
+#line 48
+ await testRunner.AndAsync("que consultei a transação \'Compra do mês\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 49
+ await testRunner.AndAsync(string.Format("que, nesse meio-tempo, ela foi {0}", mudanca), ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 50
+ await testRunner.WhenAsync("eu excluir a transação \'Compra do mês\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 51
+ await testRunner.ThenAsync("não deverá restar nada da transação \'Compra do mês\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

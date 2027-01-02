@@ -11,7 +11,7 @@ public class EditarModel : TransacaoFormPageModel
 
     private readonly CorrecaoTransacaoInterface _correcaoTransacao;
 
-    private TransacaoDataModel _transacao = null!;
+    private TransacaoDataModel? _transacao;
 
     public EditarModel(
         ConsultaTransacaoInterface consultaTransacao,
@@ -28,8 +28,16 @@ public class EditarModel : TransacaoFormPageModel
     [BindProperty(SupportsGet = true)]
     public Guid Id { get; set; }
 
+    /// <summary>
+    /// A versão que a pessoa leu ao abrir a página. Vai e volta com o formulário.
+    /// </summary>
+    [BindProperty]
+    public byte[]? Version { get; set; }
+
     public Task<IActionResult> OnGetAsync()
     {
+        Version = _transacao!.Version;
+
         return ShowForm(TransacaoSeparadaFormModel.MapFrom(_transacao));
     }
 
@@ -40,6 +48,8 @@ public class EditarModel : TransacaoFormPageModel
 
     private async Task<Guid> CorrigeTransacao(TransacaoInputModel correcao)
     {
+        correcao.Version = Version;
+
         await _correcaoTransacao.CorrigeTransacao(Id, correcao);
 
         return Id;
@@ -50,14 +60,14 @@ public class EditarModel : TransacaoFormPageModel
     {
         var categorias = await base.ConsultaCategorias();
 
-        return categorias.UnionBy(_transacao.Financas.Select(x => x.Categoria), x => x.Id);
+        return categorias.UnionBy(_transacao?.Financas.Select(x => x.Categoria) ?? [], x => x.Id);
     }
 
     protected override async Task<IEnumerable<ContaDataModel>> ConsultaContas()
     {
         var contas = await base.ConsultaContas();
 
-        return contas.UnionBy(_transacao.Lancamentos.Select(x => x.Conta), x => x.Id);
+        return contas.UnionBy(_transacao?.Lancamentos.Select(x => x.Conta) ?? [], x => x.Id);
     }
 
     // Toda ação da página precisa da transação, também a de adicionar ou remover uma linha.
@@ -69,9 +79,13 @@ public class EditarModel : TransacaoFormPageModel
         }
         catch (EntityNotFoundException<Transacao>)
         {
-            context.Result = NotFound();
+            // Se ela foi excluída depois que a página abriu, a pessoa vê o motivo da recusa e não perde o que preencheu.
+            if (!HttpMethods.IsPost(Request.Method))
+            {
+                context.Result = NotFound();
 
-            return;
+                return;
+            }
         }
 
         await next();

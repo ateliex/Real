@@ -87,3 +87,16 @@ Cenário: Lançamento que veio do extrato
 		| Compra do mês | Mercado   | 02/2025     | -210,00 | Carteira | 10/02/2025 |
 	Então a correção deverá ser aceita
 	E o lançamento deverá continuar com o texto 'MERCADO CENTRAL' no extrato
+
+Regra: Uma correção não desfaz o que mudou depois da consulta
+
+Esquema do Cenário: Transação que mudou depois da consulta
+	Dado que consultei a transação 'Compra do mês'
+	E que, nesse meio-tempo, ela foi <mudança>
+	Quando eu corrigir a transação 'Compra do mês'
+	Então a correção deverá ser recusada, porque a transação foi <mudança> nesse meio-tempo
+
+	Exemplos:
+		| mudança   |
+		| corrigida |
+		| excluída  |

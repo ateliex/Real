@@ -21,6 +21,8 @@ public class RegistrosStepDefinitions
 
     private string? _recusa;
 
+    private bool _excluidaNesseMeioTempo;
+
     public RegistrosStepDefinitions(
         RegistrosStatelessDriver registrosDriver,
         RegistrosFixture registrosFixture,
@@ -63,6 +65,30 @@ public class RegistrosStepDefinitions
         var existente = _transacoesFixture.ObtemTransacao(transacao);
 
         _transacao.Lancamentos = _registrosFixture.PreencheLancamentosDaCorrecao(existente, table.CreateItemsOf<LancamentoData>());
+    }
+
+    [Given("que consultei a transação {string}")]
+    public void GivenQueConsulteiATransacao(string transacao)
+    {
+        var existente = _transacoesFixture.ObtemTransacao(transacao);
+
+        _transacaoId = existente.Id;
+
+        _transacao = _registrosFixture.PreencheCorrecao(existente);
+    }
+
+    [Given("que, nesse meio-tempo, ela foi corrigida")]
+    public void GivenQueNesseMeioTempoElaFoiCorrigida()
+    {
+        _transacoesFixture.CorrigeNesseMeioTempo(_transacaoId);
+    }
+
+    [Given("que, nesse meio-tempo, ela foi excluída")]
+    public void GivenQueNesseMeioTempoElaFoiExcluida()
+    {
+        _transacoesFixture.ExcluiNesseMeioTempo(_transacaoId);
+
+        _excluidaNesseMeioTempo = true;
     }
 
     [When("eu registrar a seguinte transação:")]
@@ -174,7 +200,14 @@ public class RegistrosStepDefinitions
     {
         _recusa.Should().Be(motivo);
 
-        await ThenATransacaoDeveraContinuarComoEstava(_transacao.Descricao);
+        if (_excluidaNesseMeioTempo)
+        {
+            ThenNaoDeveraRestarNadaDaTransacao(_transacao.Descricao);
+        }
+        else
+        {
+            await ThenATransacaoDeveraContinuarComoEstava(_transacao.Descricao);
+        }
     }
 
     [Then("o lançamento deverá continuar com o texto {string} no extrato")]
@@ -222,10 +255,12 @@ public class RegistrosStepDefinitions
         return _registrosDriver.ConsultaTransacao(_transacaoId);
     }
 
-    // A finança e o lançamento novos só ganham o Id ao serem gravados; os que já existiam continuam com o deles.
+    // A finança e o lançamento novos só ganham o Id ao serem gravados; os que já existiam continuam com o deles. A Version
+    // muda a cada gravação.
     private static EquivalencyOptions<TransacaoInputModel> ConfereSoOsIdsPreenchidos(EquivalencyOptions<TransacaoInputModel> options)
     {
         return options
+            .Excluding(x => x.Version)
             .Using<Guid?>(x => x.Subject.Should().Be(x.Expectation ?? x.Subject))
             .WhenTypeIs<Guid?>();
     }

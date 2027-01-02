@@ -2,6 +2,7 @@
 using Real.Models;
 using System;
 using System.Collections.Generic;
+using System.DomainModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -75,4 +76,48 @@ public class RealDbContext : DbContext
     public DbSet<Apuracao> Apuracoes { get; set; }
     public DbSet<Categoria> Categorias { get; set; }
     public DbSet<Icon> Icons { get; set; }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        RenewVersions();
+
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        RenewVersions();
+
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void RenewVersions()
+    {
+        var changed = ChangeTracker.Entries<Entity>()
+            .Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
+            .Select(x => x.Entity)
+            .ToHashSet();
+
+        changed.UnionWith(GetTransacoes(changed));
+
+        foreach (var entity in changed)
+        {
+            entity.Version = Guid.CreateVersion7().ToByteArray();
+        }
+    }
+
+    // A Version da transação é dela inteira: mudar só uma finança ou só um lançamento também conta.
+    private IEnumerable<Transacao> GetTransacoes(IEnumerable<Entity> entities)
+    {
+        var ids = entities
+            .Select(entity => entity switch
+            {
+                Financa part => part.TransacaoId,
+                Lancamento part => part.TransacaoId,
+                _ => default(Guid?)
+            })
+            .ToHashSet();
+
+        return Transacoes.Local.Where(x => ids.Contains(x.Id));
+    }
 }

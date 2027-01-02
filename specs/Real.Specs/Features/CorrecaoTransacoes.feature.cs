@@ -168,7 +168,7 @@ namespace Real.Features
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/CorrecaoTransacoes.feature.ndjson", 9);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/CorrecaoTransacoes.feature.ndjson", 11);
         }
         
         [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Valor digitado errado")]
@@ -587,6 +587,49 @@ await this.FeatureBackgroundAsync();
 #line hidden
 #line 89
  await testRunner.AndAsync("o lançamento deverá continuar com o texto \'MERCADO CENTRAL\' no extrato", ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute("Transação que mudou depois da consulta")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.DescriptionAttribute("Transação que mudou depois da consulta")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.TestPropertyAttribute("FeatureTitle", "Correção de Transações")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.DataRowAttribute("corrigida", "7", null, DisplayName="Transação que mudou depois da consulta(corrigida,7)")]
+        [global::Microsoft.VisualStudio.TestTools.UnitTesting.DataRowAttribute("excluída", "8", null, DisplayName="Transação que mudou depois da consulta(excluída,8)")]
+        public async global::System.Threading.Tasks.Task TransacaoQueMudouDepoisDaConsulta(string mudanca, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("mudança", mudanca);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Transação que mudou depois da consulta", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = new global::Reqnroll.RuleInfo("Uma correção não desfaz o que mudou depois da consulta", null, tagsOfRule);
+#line 93
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 7
+await this.FeatureBackgroundAsync();
+#line hidden
+#line 94
+ await testRunner.GivenAsync("que consultei a transação \'Compra do mês\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
+#line hidden
+#line 95
+ await testRunner.AndAsync(string.Format("que, nesse meio-tempo, ela foi {0}", mudanca), ((string)(null)), ((global::Reqnroll.Table)(null)), "E ");
+#line hidden
+#line 96
+ await testRunner.WhenAsync("eu corrigir a transação \'Compra do mês\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
+#line hidden
+#line 97
+ await testRunner.ThenAsync(string.Format("a correção deverá ser recusada, porque a transação foi {0} nesse meio-tempo", mudanca), ((string)(null)), ((global::Reqnroll.Table)(null)), "Então ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

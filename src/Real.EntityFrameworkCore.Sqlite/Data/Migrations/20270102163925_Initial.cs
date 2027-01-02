@@ -39,7 +39,7 @@ namespace Real.Data.Migrations
                     Ativa = table.Column<bool>(type: "INTEGER", nullable: false),
                     Pessoa = table.Column<string>(type: "TEXT", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Version = table.Column<byte[]>(type: "BLOB", maxLength: 16, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -75,7 +75,7 @@ namespace Real.Data.Migrations
                     IconId = table.Column<string>(type: "TEXT", nullable: true),
                     CategoriaPaiId = table.Column<string>(type: "TEXT", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Version = table.Column<byte[]>(type: "BLOB", maxLength: 16, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -103,7 +103,7 @@ namespace Real.Data.Migrations
                     TipoFinancaId = table.Column<int>(type: "INTEGER", nullable: false),
                     CategoriaId = table.Column<string>(type: "TEXT", nullable: false),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Version = table.Column<byte[]>(type: "BLOB", maxLength: 16, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -158,7 +158,7 @@ namespace Real.Data.Migrations
                     Data = table.Column<DateOnly>(type: "TEXT", nullable: false),
                     RecorrenciaId = table.Column<Guid>(type: "TEXT", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Version = table.Column<byte[]>(type: "BLOB", maxLength: 16, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -182,7 +182,7 @@ namespace Real.Data.Migrations
                     CategoriaId = table.Column<string>(type: "TEXT", nullable: false),
                     TransacaoId = table.Column<Guid>(type: "TEXT", nullable: false),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Version = table.Column<byte[]>(type: "BLOB", maxLength: 16, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -214,7 +214,7 @@ namespace Real.Data.Migrations
                     ExtratoId = table.Column<string>(type: "TEXT", nullable: true),
                     ExtratoDescricao = table.Column<string>(type: "TEXT", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Version = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    Version = table.Column<byte[]>(type: "BLOB", maxLength: 16, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -235,8 +235,8 @@ namespace Real.Data.Migrations
 
             migrationBuilder.InsertData(
                 table: "Contas",
-                columns: new[] { "Id", "Ativa", "CreationDate", "Nome", "Ordem", "Pessoa", "TipoContaId" },
-                values: new object[] { new Guid("00000001-0000-4000-8000-000000000000"), true, null, "Carteira", 0, null, 0 });
+                columns: new[] { "Id", "Ativa", "CreationDate", "Nome", "Ordem", "Pessoa", "TipoContaId", "Version" },
+                values: new object[] { new Guid("00000001-0000-4000-8000-000000000000"), true, null, "Carteira", 0, null, 0, null });
 
             migrationBuilder.InsertData(
                 table: "Icons",
@@ -284,78 +284,78 @@ namespace Real.Data.Migrations
 
             migrationBuilder.InsertData(
                 table: "Categorias",
-                columns: new[] { "Id", "AplicaDespesa", "AplicaReceita", "Ativa", "CategoriaPaiId", "CreationDate", "IconId", "Nome", "Ordem" },
+                columns: new[] { "Id", "AplicaDespesa", "AplicaReceita", "Ativa", "CategoriaPaiId", "CreationDate", "IconId", "Nome", "Ordem", "Version" },
                 values: new object[,]
                 {
-                    { "academia              ", true, false, true, null, null, "heart-pulse", "Academia", 34 },
-                    { "assinatura            ", true, false, true, null, null, "cloud", "Assinatura", 22 },
-                    { "balanco               ", false, true, true, null, null, "currency-dollar", "Balanço", 2 },
-                    { "beleza                ", true, false, true, null, null, "shop", "Beleza", 53 },
-                    { "bonus                 ", false, true, true, null, null, "cash-coin", "Bônus", 1 },
-                    { "brinquedo             ", true, false, true, null, null, "shop", "Brinquedo", 52 },
-                    { "carro                 ", true, false, true, null, null, "car-front", "Carro", 56 },
-                    { "casa                  ", true, false, true, null, null, "house-heart", "Casa", 10 },
-                    { "celular               ", true, false, true, null, null, "phone", "Celular", 19 },
-                    { "combustivel           ", true, false, true, null, null, "fuel-pump", "Combustível", 57 },
-                    { "compra                ", true, false, true, null, null, "bag", "Compra", 38 },
-                    { "contabilidade         ", true, false, true, null, null, "briefcase", "Contabilidade", 25 },
-                    { "diversos              ", true, false, true, null, null, "bookmarks", "Diversos", 67 },
-                    { "dominio               ", true, false, true, null, null, "globe-americas", "Domínio", 24 },
-                    { "educacao              ", true, false, true, null, null, "backpack", "Educação", 26 },
-                    { "emprestimo            ", true, true, true, null, null, "cash", "Empréstimo", 7 },
-                    { "estacionamento        ", true, false, true, null, null, "p-circle", "Estacionamento", 58 },
-                    { "farmacia              ", true, false, true, null, null, "shop", "Farmácia", 35 },
-                    { "imposto               ", true, false, true, null, null, "coin", "Imposto", 3 },
-                    { "juros                 ", true, false, true, null, null, "currency-dollar", "Juros", 5 },
-                    { "lanche                ", true, false, true, null, null, "shop", "Lanche", 44 },
-                    { "lavajato              ", true, false, true, null, null, "car-front", "Lavajato", 60 },
-                    { "lazer                 ", true, false, true, null, null, "emoji-sunglasses", "Lazer", 64 },
-                    { "leite-de-formula      ", true, false, true, null, null, "cart4", "Leite de Fórmula", 40 },
-                    { "livro                 ", true, false, true, null, null, "book", "Livro", 27 },
-                    { "mercado               ", true, false, true, null, null, "cart4", "Mercado", 39 },
-                    { "multa                 ", true, false, true, null, null, "currency-dollar", "Multa", 4 },
-                    { "outros                ", true, false, true, null, null, "bookmark", "Outros", 68 },
-                    { "padaria               ", true, false, true, null, null, "shop", "Padaria", 43 },
-                    { "pedagio               ", true, false, true, null, null, "car-front", "Pedágio", 59 },
-                    { "perfume               ", true, false, true, null, null, "flower1", "Perfume", 66 },
-                    { "pet                   ", true, false, true, null, null, "shop", "Pet", 49 },
-                    { "presente              ", true, false, true, null, null, "shop", "Presente", 51 },
-                    { "profissional          ", true, false, true, null, null, "briefcase", "Profissional", 23 },
-                    { "refeicao              ", true, false, true, null, null, "egg-fried", "Refeição", 41 },
-                    { "reserva               ", true, false, true, null, null, "piggy-bank", "Reserva", 9 },
-                    { "restaurante           ", true, false, true, null, null, "shop", "Restaurante", 42 },
-                    { "roupa                 ", true, false, true, null, null, "shop", "Roupa", 50 },
-                    { "salario               ", false, true, true, null, null, "cash-coin", "Salário", 0 },
-                    { "saude                 ", true, false, true, null, null, "heart-pulse", "Saúde", 28 },
-                    { "seguro                ", true, false, true, null, null, "house-lock", "Seguro", 8 },
-                    { "storage               ", true, false, true, null, null, "cloud-arrow-up", "Storage", 21 },
-                    { "stream                ", true, false, true, null, null, "music-player", "Stream", 20 },
-                    { "taxa                  ", true, false, true, null, null, "currency-dollar", "Taxa", 6 },
-                    { "transporte            ", true, false, true, null, null, "bus-front", "Transporte", 61 },
-                    { "agua                  ", true, false, true, "casa                  ", null, "droplet", "Água", 14 },
-                    { "barbeiro              ", true, false, true, "beleza                ", null, "shop", "Barbeiro", 55 },
-                    { "cafe                  ", true, false, true, "lanche                ", null, "shop", "Café", 47 },
-                    { "cinema                ", true, false, true, "lazer                 ", null, "film", "Cinema", 65 },
-                    { "dentista              ", true, false, true, "saude                 ", null, "heart-pulse", "Dentista", 32 },
-                    { "gas                   ", true, false, true, "casa                  ", null, "fire", "Gás", 16 },
-                    { "hamburger             ", true, false, true, "lanche                ", null, "shop", "Hamburger", 45 },
-                    { "internet              ", true, false, true, "casa                  ", null, "router", "Internet", 18 },
-                    { "luz                   ", true, false, true, "casa                  ", null, "lightbulb", "Luz", 15 },
-                    { "medicamento           ", true, false, true, "saude                 ", null, "capsule", "Medicamento", 36 },
-                    { "medico                ", true, false, true, "saude                 ", null, "heart-pulse", "Médico", 31 },
-                    { "moradia               ", true, false, true, "casa                  ", null, "house-heart", "Moradia", 11 },
-                    { "passagem              ", true, false, true, "transporte            ", null, "bus-front", "Passagem", 62 },
-                    { "pizza                 ", true, false, true, "lanche                ", null, "shop", "Pizza", 46 },
-                    { "plano-de-saude        ", true, false, true, "saude                 ", null, "heart-pulse", "Plano de Saúde", 29 },
-                    { "plano-odontologico    ", true, false, true, "saude                 ", null, "heart-pulse", "Plano Odontológico", 30 },
-                    { "pscicologo            ", true, false, true, "saude                 ", null, "heart-pulse", "Pscicólogo", 33 },
-                    { "salao-de-beleza       ", true, false, true, "beleza                ", null, "shop", "Salão de Beleza", 54 },
-                    { "sorvete               ", true, false, true, "lanche                ", null, "shop", "Sorvete", 48 },
-                    { "suplemento            ", true, false, true, "saude                 ", null, "capsule", "Suplemento", 37 },
-                    { "taxi                  ", true, false, true, "transporte            ", null, "taxi-front", "Taxi", 63 },
-                    { "telefone              ", true, false, true, "casa                  ", null, "telephone", "Telefone", 17 },
-                    { "aluguel               ", true, false, true, "moradia               ", null, "house-heart", "Aluguel", 12 },
-                    { "condominio            ", true, false, true, "moradia               ", null, "building", "Condomínio", 13 }
+                    { "academia              ", true, false, true, null, null, "heart-pulse", "Academia", 34, null },
+                    { "assinatura            ", true, false, true, null, null, "cloud", "Assinatura", 22, null },
+                    { "balanco               ", false, true, true, null, null, "currency-dollar", "Balanço", 2, null },
+                    { "beleza                ", true, false, true, null, null, "shop", "Beleza", 53, null },
+                    { "bonus                 ", false, true, true, null, null, "cash-coin", "Bônus", 1, null },
+                    { "brinquedo             ", true, false, true, null, null, "shop", "Brinquedo", 52, null },
+                    { "carro                 ", true, false, true, null, null, "car-front", "Carro", 56, null },
+                    { "casa                  ", true, false, true, null, null, "house-heart", "Casa", 10, null },
+                    { "celular               ", true, false, true, null, null, "phone", "Celular", 19, null },
+                    { "combustivel           ", true, false, true, null, null, "fuel-pump", "Combustível", 57, null },
+                    { "compra                ", true, false, true, null, null, "bag", "Compra", 38, null },
+                    { "contabilidade         ", true, false, true, null, null, "briefcase", "Contabilidade", 25, null },
+                    { "diversos              ", true, false, true, null, null, "bookmarks", "Diversos", 67, null },
+                    { "dominio               ", true, false, true, null, null, "globe-americas", "Domínio", 24, null },
+                    { "educacao              ", true, false, true, null, null, "backpack", "Educação", 26, null },
+                    { "emprestimo            ", true, true, true, null, null, "cash", "Empréstimo", 7, null },
+                    { "estacionamento        ", true, false, true, null, null, "p-circle", "Estacionamento", 58, null },
+                    { "farmacia              ", true, false, true, null, null, "shop", "Farmácia", 35, null },
+                    { "imposto               ", true, false, true, null, null, "coin", "Imposto", 3, null },
+                    { "juros                 ", true, false, true, null, null, "currency-dollar", "Juros", 5, null },
+                    { "lanche                ", true, false, true, null, null, "shop", "Lanche", 44, null },
+                    { "lavajato              ", true, false, true, null, null, "car-front", "Lavajato", 60, null },
+                    { "lazer                 ", true, false, true, null, null, "emoji-sunglasses", "Lazer", 64, null },
+                    { "leite-de-formula      ", true, false, true, null, null, "cart4", "Leite de Fórmula", 40, null },
+                    { "livro                 ", true, false, true, null, null, "book", "Livro", 27, null },
+                    { "mercado               ", true, false, true, null, null, "cart4", "Mercado", 39, null },
+                    { "multa                 ", true, false, true, null, null, "currency-dollar", "Multa", 4, null },
+                    { "outros                ", true, false, true, null, null, "bookmark", "Outros", 68, null },
+                    { "padaria               ", true, false, true, null, null, "shop", "Padaria", 43, null },
+                    { "pedagio               ", true, false, true, null, null, "car-front", "Pedágio", 59, null },
+                    { "perfume               ", true, false, true, null, null, "flower1", "Perfume", 66, null },
+                    { "pet                   ", true, false, true, null, null, "shop", "Pet", 49, null },
+                    { "presente              ", true, false, true, null, null, "shop", "Presente", 51, null },
+                    { "profissional          ", true, false, true, null, null, "briefcase", "Profissional", 23, null },
+                    { "refeicao              ", true, false, true, null, null, "egg-fried", "Refeição", 41, null },
+                    { "reserva               ", true, false, true, null, null, "piggy-bank", "Reserva", 9, null },
+                    { "restaurante           ", true, false, true, null, null, "shop", "Restaurante", 42, null },
+                    { "roupa                 ", true, false, true, null, null, "shop", "Roupa", 50, null },
+                    { "salario               ", false, true, true, null, null, "cash-coin", "Salário", 0, null },
+                    { "saude                 ", true, false, true, null, null, "heart-pulse", "Saúde", 28, null },
+                    { "seguro                ", true, false, true, null, null, "house-lock", "Seguro", 8, null },
+                    { "storage               ", true, false, true, null, null, "cloud-arrow-up", "Storage", 21, null },
+                    { "stream                ", true, false, true, null, null, "music-player", "Stream", 20, null },
+                    { "taxa                  ", true, false, true, null, null, "currency-dollar", "Taxa", 6, null },
+                    { "transporte            ", true, false, true, null, null, "bus-front", "Transporte", 61, null },
+                    { "agua                  ", true, false, true, "casa                  ", null, "droplet", "Água", 14, null },
+                    { "barbeiro              ", true, false, true, "beleza                ", null, "shop", "Barbeiro", 55, null },
+                    { "cafe                  ", true, false, true, "lanche                ", null, "shop", "Café", 47, null },
+                    { "cinema                ", true, false, true, "lazer                 ", null, "film", "Cinema", 65, null },
+                    { "dentista              ", true, false, true, "saude                 ", null, "heart-pulse", "Dentista", 32, null },
+                    { "gas                   ", true, false, true, "casa                  ", null, "fire", "Gás", 16, null },
+                    { "hamburger             ", true, false, true, "lanche                ", null, "shop", "Hamburger", 45, null },
+                    { "internet              ", true, false, true, "casa                  ", null, "router", "Internet", 18, null },
+                    { "luz                   ", true, false, true, "casa                  ", null, "lightbulb", "Luz", 15, null },
+                    { "medicamento           ", true, false, true, "saude                 ", null, "capsule", "Medicamento", 36, null },
+                    { "medico                ", true, false, true, "saude                 ", null, "heart-pulse", "Médico", 31, null },
+                    { "moradia               ", true, false, true, "casa                  ", null, "house-heart", "Moradia", 11, null },
+                    { "passagem              ", true, false, true, "transporte            ", null, "bus-front", "Passagem", 62, null },
+                    { "pizza                 ", true, false, true, "lanche                ", null, "shop", "Pizza", 46, null },
+                    { "plano-de-saude        ", true, false, true, "saude                 ", null, "heart-pulse", "Plano de Saúde", 29, null },
+                    { "plano-odontologico    ", true, false, true, "saude                 ", null, "heart-pulse", "Plano Odontológico", 30, null },
+                    { "pscicologo            ", true, false, true, "saude                 ", null, "heart-pulse", "Pscicólogo", 33, null },
+                    { "salao-de-beleza       ", true, false, true, "beleza                ", null, "shop", "Salão de Beleza", 54, null },
+                    { "sorvete               ", true, false, true, "lanche                ", null, "shop", "Sorvete", 48, null },
+                    { "suplemento            ", true, false, true, "saude                 ", null, "capsule", "Suplemento", 37, null },
+                    { "taxi                  ", true, false, true, "transporte            ", null, "taxi-front", "Taxi", 63, null },
+                    { "telefone              ", true, false, true, "casa                  ", null, "telephone", "Telefone", 17, null },
+                    { "aluguel               ", true, false, true, "moradia               ", null, "house-heart", "Aluguel", 12, null },
+                    { "condominio            ", true, false, true, "moradia               ", null, "building", "Condomínio", 13, null }
                 });
 
             migrationBuilder.CreateIndex(

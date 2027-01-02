@@ -1,4 +1,5 @@
-﻿using Real.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Real.Data;
 
 namespace Real.Fixtures;
 
@@ -64,6 +65,24 @@ public class TransacoesFixture
         ObtemTransacao(transacao).Lancamentos.Single().ExtratoDescricao = texto;
 
         _db.SaveChanges();
+    }
+
+    // A linha da própria transação não muda, só as das partes: é a mudança mais fácil de passar despercebida.
+    public void CorrigeNesseMeioTempo(Guid transacaoId)
+    {
+        var transacao = _db.Transacoes.Find(transacaoId)!;
+
+        transacao.Financas.Single().Valor -= 10;
+
+        transacao.Lancamentos.Single().Valor -= 10;
+
+        _db.SaveChanges();
+    }
+
+    // Vai direto ao banco, para que o cenário ainda saiba qual era a transação.
+    public void ExcluiNesseMeioTempo(Guid transacaoId)
+    {
+        _db.Transacoes.Where(x => x.Id == transacaoId).ExecuteDelete();
     }
 
     // Devolve a transação como o cenário a montou, mesmo depois que a aplicação mexeu no banco.

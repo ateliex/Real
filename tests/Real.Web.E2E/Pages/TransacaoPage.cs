@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Real.Pages;
 
 /// <summary>
-/// As páginas de registrar, corrigir e ver uma transação, usadas como o usuário as usa.
+/// As páginas de registrar, corrigir, excluir e ver uma transação, usadas como o usuário as usa.
 /// </summary>
 public class TransacaoPage
 {
@@ -115,6 +115,27 @@ public class TransacaoPage
     public Task ClicaEmCorrigir()
     {
         return Aba.GetByRole(AriaRole.Button, new() { Name = "Corrigir", Exact = true }).ClickAsync();
+    }
+
+    public async Task Exclui()
+    {
+        await AbreExclusao();
+
+        await ClicaEmExcluir();
+
+        await Aba.WaitForURLAsync(new Regex("/Categorias"));
+    }
+
+    public async Task AbreExclusao()
+    {
+        await Aba.GetByRole(AriaRole.Link, new() { Name = "Excluir" }).ClickAsync();
+
+        await Aba.WaitForURLAsync(new Regex("/Transacoes/Excluir"));
+    }
+
+    public Task ClicaEmExcluir()
+    {
+        return Aba.GetByRole(AriaRole.Button, new() { Name = "Excluir" }).ClickAsync();
     }
 
     public ILocator ObtemGrupo(string nome)

@@ -1,6 +1,7 @@
 ﻿using Real.Mappers;
 using Real.Models;
 using Real.Repositories;
+using System.DomainModel;
 
 namespace Real.Services;
 
@@ -41,18 +42,30 @@ public class RegistrosAppService :
 
     public async Task CorrigeTransacao(Guid id, TransacaoInputModel input)
     {
-        var transacao = await _transacoesRepository.ObtemTransacao(id);
+        var transacao = await _transacoesRepository.ObtemTransacaoOrDefault(id)
+            ?? throw new RegistroRecusadoException("a transação foi excluída nesse meio-tempo");
 
         input.ApplyTo(transacao);
 
-        await _registroService.CorrigirTransacao(transacao);
+        try
+        {
+            await _registroService.CorrigirTransacao(transacao);
+        }
+        catch (EntityConcurrencyException<Transacao>)
+        {
+            throw new RegistroRecusadoException("a transação foi corrigida nesse meio-tempo");
+        }
     }
 
     public async Task ExcluiTransacao(Guid id)
     {
-        var transacao = await _transacoesRepository.ObtemTransacao(id);
+        var transacao = await _transacoesRepository.ObtemTransacaoOrDefault(id);
 
-        await _transacoesRepository.Exclui(transacao);
+        // Se ela já foi excluída nesse meio-tempo, não resta nada a fazer.
+        if (transacao is not null)
+        {
+            await _transacoesRepository.Exclui(transacao);
+        }
     }
 
     public async Task RegistraPrevisao(PrevisaoInputModel input)

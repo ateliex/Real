@@ -38,6 +38,48 @@ public class ExclusaoTransacoesTests
     }
 
     [TestMethod]
+    public async Task Deve_excluir_a_transacao_corrigida_em_outra_janela()
+    {
+        var id = _web.UseDatabase(TestData.AdicionaTransacaoAntiga);
+
+        var pagina = await AbreDetalhes(id);
+
+        await pagina.AbreExclusao();
+
+        var outraJanela = await AbreDetalhes(id);
+
+        await outraJanela.AbreCorrecao();
+
+        await outraJanela.ObtemGrupo("Transação").GetByLabel("Descrição").FillAsync("Transação antiga corrigida");
+
+        await outraJanela.Corrige();
+
+        await pagina.ClicaEmExcluir();
+
+        await ConfereExclusao(pagina);
+
+        _web.UseDatabase(db => db.Transacoes.Any(x => x.Id == id)).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task Deve_aceitar_a_exclusao_da_transacao_excluida_em_outra_janela()
+    {
+        var id = _web.UseDatabase(TestData.AdicionaTransacaoAntiga);
+
+        var pagina = await AbreDetalhes(id);
+
+        await pagina.AbreExclusao();
+
+        var outraJanela = await AbreDetalhes(id);
+
+        await outraJanela.Exclui();
+
+        await pagina.ClicaEmExcluir();
+
+        await ConfereExclusao(pagina);
+    }
+
+    [TestMethod]
     public async Task Deve_voltar_para_os_detalhes_ao_desistir_de_excluir()
     {
         var aba = await AbreTransacaoDaFinanca("Mais uma finança fictícia");
@@ -51,6 +93,18 @@ public class ExclusaoTransacoesTests
         await aba.WaitForURLAsync(detalhes);
 
         (await LeFinancasDoMes(aba)).Should().Contain("Mais uma finança fictícia");
+    }
+
+    private static Task<TransacaoPage> AbreDetalhes(Guid id)
+    {
+        return TransacaoPage.Abre(_web, "/Transacoes/Detalhar?id=" + id);
+    }
+
+    private static async Task ConfereExclusao(TransacaoPage pagina)
+    {
+        await pagina.Aba.WaitForURLAsync("**/Categorias?Competencia=" + TestData.MesAntigo);
+
+        (await pagina.Aba.GetByRole(AriaRole.Alert).InnerTextAsync()).Should().Contain("Transação excluída com sucesso");
     }
 
     private static async Task<IPage> AbreTransacaoDaFinanca(string financa)
