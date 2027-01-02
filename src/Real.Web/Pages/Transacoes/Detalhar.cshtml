@@ -20,6 +20,10 @@
 
 <partial name="_Transacao" model="Model.Transacao" />
 
+<a asp-page="./Editar" asp-route-id="@Model.Transacao.Id" class="btn btn-outline-primary">
+    <i class="bi bi-pencil"></i>
+    Corrigir
+</a>
 <a asp-page="./Excluir" asp-route-id="@Model.Transacao.Id" class="btn btn-outline-danger">
     <i class="bi bi-trash"></i>
     Excluir

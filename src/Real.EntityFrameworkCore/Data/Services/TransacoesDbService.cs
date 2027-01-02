@@ -68,6 +68,11 @@ public class TransacoesDbService : TransacoesRepositoryInterface
         await _db.SaveChangesAsync();
     }
 
+    public async Task Atualiza(Transacao transacao)
+    {
+        await _db.SaveChangesAsync();
+    }
+
     // As finanças e os lançamentos saem junto, pela exclusão em cascata.
     public async Task Exclui(Transacao transacao)
     {

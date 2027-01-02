@@ -49,4 +49,10 @@ public class TransacoesStepDefinitions
 
         _transacoesFixture.AdicionaLancamentos(transacao, lancamentos);
     }
+
+    [Given("que o lançamento da transação {string} tem o texto {string} no extrato")]
+    public void GivenQueOLancamentoTemOTextoNoExtrato(string transacao, string texto)
+    {
+        _transacoesFixture.AdicionaExtrato(transacao, texto);
+    }
 }

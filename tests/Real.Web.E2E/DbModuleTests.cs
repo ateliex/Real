@@ -1,7 +1,5 @@
-﻿using AwesomeAssertions;
-using Microsoft.Data.Sqlite;
+﻿using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Real.Infrastructure;
 
 namespace Real;

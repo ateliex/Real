@@ -28,6 +28,8 @@ public interface TransacoesRepositoryInterface
 
     Task Adiciona(Transacao transacao);
 
+    Task Atualiza(Transacao transacao);
+
     /// <summary>
     /// Apaga a transação inteira, com todas as finanças e todos os lançamentos.
     /// </summary>

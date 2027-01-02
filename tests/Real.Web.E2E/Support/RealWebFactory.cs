@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Real.Data;
 using Real.Infrastructure;
 
-namespace Real;
+namespace Real.Support;
 
 /// <summary>
 /// Sobe a aplicação Web num endereço de verdade, no modo Local, com um banco SQLite só em memória, criado por ela mesma.

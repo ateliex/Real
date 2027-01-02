@@ -43,6 +43,38 @@ public class RegistrosFixture
         return lancamentos.Select(x => PreencheLancamento(x.Conta, x.Data, x.Valor)).ToList();
     }
 
+    public TransacaoInputModel PreencheCorrecao(Transacao transacao, TransacaoData correcao)
+    {
+        var input = PreencheTransacao(correcao);
+
+        CasaFinancas(input.Financas, transacao);
+
+        CasaLancamentos(input.Lancamentos, transacao);
+
+        return input;
+    }
+
+    // Os lançamentos ficam como estão, até que o cenário os preencha.
+    public TransacaoInputModel PreencheCorrecao(Transacao transacao, IEnumerable<FinancaData> financas)
+    {
+        var input = PreencheTransacao(transacao.Descricao, transacao.Data, financas);
+
+        CasaFinancas(input.Financas, transacao);
+
+        input.Lancamentos = transacao.Lancamentos.Select(CopiaLancamento).ToList();
+
+        return input;
+    }
+
+    public ICollection<LancamentoInputModel> PreencheLancamentosDaCorrecao(Transacao transacao, IEnumerable<LancamentoData> lancamentos)
+    {
+        var input = PreencheLancamentos(lancamentos);
+
+        CasaLancamentos(input, transacao);
+
+        return input;
+    }
+
     // O input ainda exige o tipo, que é o da categoria.
     public PrevisaoInputModel PreenchePrevisao(string nomeCategoria, DateOnly mes, decimal valor)
     {
@@ -75,6 +107,35 @@ public class RegistrosFixture
             Data = data,
             Valor = valor,
             ContaId = _contasFixture.ObtemConta(conta).Id
+        };
+    }
+
+    // Como no formulário: cada linha é preenchida por cima da que já existia, e só a que passa delas é nova.
+    private static void CasaFinancas(IEnumerable<FinancaInputModel> financas, Transacao transacao)
+    {
+        foreach (var (financa, existente) in financas.Zip(transacao.Financas))
+        {
+            financa.Id = existente.Id;
+        }
+    }
+
+    private static void CasaLancamentos(IEnumerable<LancamentoInputModel> lancamentos, Transacao transacao)
+    {
+        foreach (var (lancamento, existente) in lancamentos.Zip(transacao.Lancamentos))
+        {
+            lancamento.Id = existente.Id;
+        }
+    }
+
+    private static LancamentoInputModel CopiaLancamento(Lancamento lancamento)
+    {
+        return new LancamentoInputModel
+        {
+            Id = lancamento.Id,
+            Descricao = lancamento.Descricao,
+            Data = lancamento.Data,
+            Valor = lancamento.Valor,
+            ContaId = lancamento.ContaId
         };
     }
 }

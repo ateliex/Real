@@ -24,6 +24,11 @@ public class TransacaoInputModel
 [Author("Claude Opus 5.6")]
 public class FinancaInputModel
 {
+    /// <summary>
+    /// Na correção, diz qual finança muda. Na finança nova, fica vazio.
+    /// </summary>
+    public Guid? Id { get; set; }
+
     public required string Descricao { get; set; }
 
     public required DateOnly Competencia { get; set; }
@@ -36,6 +41,11 @@ public class FinancaInputModel
 [Author("Claude Opus 5.6")]
 public class LancamentoInputModel
 {
+    /// <summary>
+    /// Na correção, diz qual lançamento muda. No lançamento novo, fica vazio.
+    /// </summary>
+    public Guid? Id { get; set; }
+
     public string? Descricao { get; set; }
 
     public required DateOnly Data { get; set; }
@@ -109,6 +119,16 @@ public class TransacaoLancamentoDataModel
     public required ContaDataModel Conta { get; set; }
 
     public Guid ContaId { get; set; }
+}
+
+[Author("Claude Opus 5.6")]
+public interface CorrecaoTransacaoInterface
+{
+    /// <summary>
+    /// Deixa a transação inteira como a entrada diz. As finanças e os lançamentos são casados pelo Id: muda o que existe,
+    /// entra o novo e sai o que falta.
+    /// </summary>
+    Task CorrigeTransacao(Guid id, TransacaoInputModel input);
 }
 
 [Author("Claude Opus 5.6")]

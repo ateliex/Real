@@ -1,4 +1,5 @@
-﻿using Real.Drivers;
+﻿using AwesomeAssertions.Equivalency;
+using Real.Drivers;
 using Real.Fixtures;
 using Real.Mappers;
 using Real.Support;
@@ -48,6 +49,22 @@ public class RegistrosStepDefinitions
         _transacao.Lancamentos = _registrosFixture.PreencheLancamentos(table.CreateItemsOf<LancamentoData>());
     }
 
+    [Given("que preenchi a correção da transação {string} com as seguintes finanças:")]
+    public void GivenQuePreenchiACorrecaoComAsSeguintesFinancas(string transacao, DataTable table)
+    {
+        var existente = _transacoesFixture.ObtemTransacao(transacao);
+
+        _transacao = _registrosFixture.PreencheCorrecao(existente, table.CreateItemsOf<FinancaData>());
+    }
+
+    [Given("que preenchi a correção da transação {string} com os seguintes lançamentos:")]
+    public void GivenQuePreenchiACorrecaoComOsSeguintesLancamentos(string transacao, DataTable table)
+    {
+        var existente = _transacoesFixture.ObtemTransacao(transacao);
+
+        _transacao.Lancamentos = _registrosFixture.PreencheLancamentosDaCorrecao(existente, table.CreateItemsOf<LancamentoData>());
+    }
+
     [When("eu registrar a seguinte transação:")]
     public async Task WhenEuRegistrarASeguinteTransacao(DataTable table)
     {
@@ -85,6 +102,32 @@ public class RegistrosStepDefinitions
         await RegistraTransacao();
     }
 
+    [When("eu corrigir a transação {string} para:")]
+    public async Task WhenEuCorrigirATransacaoPara(string transacao, DataTable table)
+    {
+        var existente = _transacoesFixture.ObtemTransacao(transacao);
+
+        _transacao = _registrosFixture.PreencheCorrecao(existente, table.CreateItemsOf<TransacaoData>().Single());
+
+        await CorrigeTransacao(transacao);
+    }
+
+    [When("eu corrigir a transação {string}")]
+    public async Task WhenEuCorrigirATransacao(string transacao)
+    {
+        await CorrigeTransacao(transacao);
+    }
+
+    [When("eu corrigir só as finanças da transação {string} para:")]
+    public async Task WhenEuCorrigirSoAsFinancasDaTransacaoPara(string transacao, DataTable table)
+    {
+        var existente = _transacoesFixture.ObtemTransacao(transacao);
+
+        _transacao = _registrosFixture.PreencheCorrecao(existente, table.CreateItemsOf<FinancaData>());
+
+        await CorrigeTransacao(transacao);
+    }
+
     [When("eu excluir a transação {string}")]
     public async Task WhenEuExcluirATransacao(string transacao)
     {
@@ -102,6 +145,7 @@ public class RegistrosStepDefinitions
     }
 
     [Then("a transação registrada deverá ser:")]
+    [Then("a transação corrigida deverá ser:")]
     public async Task ThenATransacaoRegistradaDeveraSer(DataTable table)
     {
         var esperada = table.CreateItemsOf<TransacaoRegistradaData>().Single();
@@ -109,11 +153,12 @@ public class RegistrosStepDefinitions
         (await ConsultaTransacaoRegistrada()).Should().BeEquivalentTo(SeparaFinancaDoLancamento(esperada));
     }
 
-    // Aceita é ficar gravada como foi digitada.
+    // Aceita é ficar gravada como foi preenchida.
     [Then("a transação deverá ser aceita")]
+    [Then("a correção deverá ser aceita")]
     public async Task ThenATransacaoDeveraSerAceita()
     {
-        (await ConsultaTransacaoRegistrada()).Should().BeEquivalentTo(_transacao);
+        (await ConsultaTransacaoRegistrada()).Should().BeEquivalentTo(_transacao, ConfereSoOsIdsPreenchidos);
     }
 
     [Then("a transação deverá ser recusada, porque {motivo}")]
@@ -122,6 +167,20 @@ public class RegistrosStepDefinitions
         _recusa.Should().Be(motivo);
 
         _transacoesFixture.EstaGravada(_transacao.Descricao).Should().BeFalse();
+    }
+
+    [Then("a correção deverá ser recusada, porque {motivo}")]
+    public async Task ThenACorrecaoDeveraSerRecusada(string motivo)
+    {
+        _recusa.Should().Be(motivo);
+
+        await ThenATransacaoDeveraContinuarComoEstava(_transacao.Descricao);
+    }
+
+    [Then("o lançamento deverá continuar com o texto {string} no extrato")]
+    public void ThenOLancamentoDeveraContinuarComOTextoNoExtrato(string texto)
+    {
+        _transacoesFixture.ObtemExtrato(_transacaoId).Should().Be(texto);
     }
 
     [Then("não deverá restar nada da transação {string}")]
@@ -149,11 +208,26 @@ public class RegistrosStepDefinitions
         (_transacaoId, _recusa) = await _registrosDriver.RegistraTransacao(_transacao);
     }
 
+    private async Task CorrigeTransacao(string transacao)
+    {
+        _transacaoId = _transacoesFixture.ObtemTransacao(transacao).Id;
+
+        _recusa = await _registrosDriver.CorrigeTransacao(_transacaoId, _transacao);
+    }
+
     private Task<TransacaoDataModel> ConsultaTransacaoRegistrada()
     {
         _recusa.Should().BeNull();
 
         return _registrosDriver.ConsultaTransacao(_transacaoId);
+    }
+
+    // A finança e o lançamento novos só ganham o Id ao serem gravados; os que já existiam continuam com o deles.
+    private static EquivalencyOptions<TransacaoInputModel> ConfereSoOsIdsPreenchidos(EquivalencyOptions<TransacaoInputModel> options)
+    {
+        return options
+            .Using<Guid?>(x => x.Subject.Should().Be(x.Expectation ?? x.Subject))
+            .WhenTypeIs<Guid?>();
     }
 
     // A tabela traz a finança e o lançamento na mesma linha; a aplicação os devolve separados.

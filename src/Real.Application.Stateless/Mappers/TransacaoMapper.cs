@@ -38,6 +38,53 @@ public static class TransacaoMapper
         };
     }
 
+    /// <summary>
+    /// Muda a transação carregada para o que foi preenchido. As finanças e os lançamentos são casados pelo Id. O que a
+    /// entrada não traz, como a recorrência e o texto do extrato, continua como estava.
+    /// </summary>
+    public static void ApplyTo(this TransacaoInputModel input, Transacao transacao)
+    {
+        transacao.Descricao = input.Descricao;
+
+        transacao.Data = input.Data;
+
+        Merge(
+            existing: transacao.Financas,
+            incoming: input.Financas,
+            match: (financa, item) => financa.Id == item.Id,
+            update: (financa, item) => item.ApplyTo(financa),
+            create: item => item.ToEntity());
+
+        Merge(
+            existing: transacao.Lancamentos,
+            incoming: input.Lancamentos,
+            match: (lancamento, item) => lancamento.Id == item.Id,
+            update: (lancamento, item) => item.ApplyTo(lancamento),
+            create: item => item.ToEntity());
+    }
+
+    private static void ApplyTo(this FinancaInputModel input, Financa financa)
+    {
+        financa.Descricao = input.Descricao;
+
+        financa.Competencia = input.Competencia;
+
+        financa.Valor = input.Valor;
+
+        financa.CategoriaId = input.CategoriaId;
+    }
+
+    private static void ApplyTo(this LancamentoInputModel input, Lancamento lancamento)
+    {
+        lancamento.Descricao = input.Descricao;
+
+        lancamento.Data = input.Data;
+
+        lancamento.Valor = input.Valor;
+
+        lancamento.ContaId = input.ContaId;
+    }
+
     public static TransacaoDataModel ToModel(this Transacao transacao)
     {
         return new TransacaoDataModel
@@ -75,5 +122,34 @@ public static class TransacaoMapper
             ContaId = lancamento.ContaId,
             Conta = lancamento.Conta.ToModel()
         };
+    }
+
+    private static void Merge<TEntity, TInput>(
+        ICollection<TEntity> existing,
+        ICollection<TInput> incoming,
+        Func<TEntity, TInput, bool> match,
+        Action<TEntity, TInput> update,
+        Func<TInput, TEntity> create)
+    {
+        foreach (var entity in existing.ToList())
+        {
+            var input = incoming.SingleOrDefault(x => match(entity, x));
+
+            if (input is null)
+            {
+                existing.Remove(entity);
+            }
+            else
+            {
+                update(entity, input);
+            }
+        }
+
+        var added = incoming.Where(x => !existing.Any(y => match(y, x))).ToList();
+
+        foreach (var input in added)
+        {
+            existing.Add(create(input));
+        }
     }
 }

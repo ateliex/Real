@@ -3,7 +3,7 @@
 namespace Real.Models;
 
 /// <summary>
-/// Grava o que o usuário registra, ou recusa, dizendo o motivo.
+/// Grava o que o usuário registra ou corrige, ou recusa, dizendo o motivo.
 /// </summary>
 [Author("Claude Opus 5.6")]
 public class RegistroService
@@ -28,16 +28,23 @@ public class RegistroService
 
     public async Task RegistrarTransacao(Transacao transacao)
     {
-        var divergencia = transacao.ObtemDivergencia();
-
-        if (divergencia is not null)
-        {
-            throw new RegistroRecusadoException(divergencia.Motivo);
-        }
+        RecusaSeDiverge(transacao);
 
         await DefineTipos(transacao.Financas);
 
         await _transacoesRepository.Adiciona(transacao);
+    }
+
+    /// <summary>
+    /// Recebe a transação já mudada. Enquanto ela muda, pode não fechar; ao gravar, tem de fechar.
+    /// </summary>
+    public async Task CorrigirTransacao(Transacao transacao)
+    {
+        RecusaSeDiverge(transacao);
+
+        await DefineTipos(transacao.Financas);
+
+        await _transacoesRepository.Atualiza(transacao);
     }
 
     public async Task RegistrarPrevisao(Previsao previsao)
@@ -52,6 +59,16 @@ public class RegistroService
         }
 
         await _previsoesRepository.Adiciona(previsao);
+    }
+
+    private static void RecusaSeDiverge(Transacao transacao)
+    {
+        var divergencia = transacao.ObtemDivergencia();
+
+        if (divergencia is not null)
+        {
+            throw new RegistroRecusadoException(divergencia.Motivo);
+        }
     }
 
     // Quem registra não informa o tipo: quem diz é a categoria.

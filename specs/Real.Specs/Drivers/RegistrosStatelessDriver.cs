@@ -9,6 +9,8 @@ public class RegistrosStatelessDriver
 
     private readonly ConsultaTransacaoInterface _consultaTransacao;
 
+    private readonly CorrecaoTransacaoInterface _correcaoTransacao;
+
     private readonly ExclusaoTransacaoInterface _exclusaoTransacao;
 
     private readonly RegistroPrevisaoInterface _registroPrevisao;
@@ -16,12 +18,15 @@ public class RegistrosStatelessDriver
     public RegistrosStatelessDriver(
         RegistroTransacaoInterface registroTransacao,
         ConsultaTransacaoInterface consultaTransacao,
+        CorrecaoTransacaoInterface correcaoTransacao,
         ExclusaoTransacaoInterface exclusaoTransacao,
         RegistroPrevisaoInterface registroPrevisao)
     {
         _registroTransacao = registroTransacao;
 
         _consultaTransacao = consultaTransacao;
+
+        _correcaoTransacao = correcaoTransacao;
 
         _exclusaoTransacao = exclusaoTransacao;
 
@@ -40,6 +45,11 @@ public class RegistrosStatelessDriver
     public Task<TransacaoDataModel> ConsultaTransacao(Guid id)
     {
         return _consultaTransacao.ConsultaTransacao(id);
+    }
+
+    public Task<string?> CorrigeTransacao(Guid id, TransacaoInputModel correcao)
+    {
+        return ObtemRecusa(_correcaoTransacao.CorrigeTransacao(id, correcao));
     }
 
     public Task ExcluiTransacao(Guid id)

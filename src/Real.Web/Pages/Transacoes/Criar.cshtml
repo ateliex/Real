@@ -3,10 +3,6 @@
 
 @{
     ViewData["Title"] = "Registrar Transação";
-
-    var padraoDoValor = CriarModel.ObtemPadraoDoValor();
-
-    var ajudaDoValor = $"Digite um número como {-1234.5m:n}";
 }
 
 @section Breadcrumb {
@@ -22,9 +18,6 @@
     @ViewData["Title"]
 }
 
-@* A tecla Enter aciona o primeiro botão do formulário. Sem este, ela adicionaria ou removeria uma linha. *@
-<button type="submit" asp-page="./Criar" class="d-none" tabindex="-1" aria-hidden="true"></button>
-
 @if (Model.MotivoDaRecusa != null)
 {
     <div class="alert alert-danger" role="alert">
@@ -33,162 +26,7 @@
     </div>
 }
 
-@if (Model.Simples != null)
-{
-    <fieldset class="mb-3">
-        <legend class="visually-hidden">Transação</legend>
-        <div class="row g-3">
-            <div class="col-md-8">
-                <label asp-for="Simples.Descricao" class="form-label"></label>
-                <input asp-for="Simples.Descricao" class="form-control" required />
-                <span asp-validation-for="Simples.Descricao" class="text-danger"></span>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="Simples.Data" class="form-label"></label>
-                <input asp-for="Simples.Data" type="date" class="form-control" required />
-                <span asp-validation-for="Simples.Data" class="text-danger"></span>
-            </div>
-            <div class="col-md-8">
-                <label asp-for="Simples.CategoriaId" class="form-label"></label>
-                <select asp-for="Simples.CategoriaId" asp-items="Model.Categorias" class="form-select" required>
-                    <option value=""></option>
-                </select>
-                <span asp-validation-for="Simples.CategoriaId" class="text-danger"></span>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="Simples.Competencia" class="form-label"></label>
-                <input asp-for="Simples.Competencia" type="month" class="form-control" required />
-                <span asp-validation-for="Simples.Competencia" class="text-danger"></span>
-            </div>
-            <div class="col-md-8">
-                <label asp-for="Simples.ContaId" class="form-label"></label>
-                <select asp-for="Simples.ContaId" asp-items="Model.Contas" class="form-select" required>
-                    <option value=""></option>
-                </select>
-                <span asp-validation-for="Simples.ContaId" class="text-danger"></span>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="Simples.Valor" class="form-label"></label>
-                <input asp-for="Simples.Valor" class="form-control text-end" autocomplete="off" pattern="@padraoDoValor" title="@ajudaDoValor" required />
-                <span asp-validation-for="Simples.Valor" class="text-danger"></span>
-                <div class="form-text">Com o sinal: a despesa é negativa.</div>
-            </div>
-        </div>
-    </fieldset>
-    <div class="mb-3">
-        <button type="submit" asp-page="./Criar" asp-page-handler="AdicionarFinanca" class="btn btn-outline-secondary" formnovalidate>
-            <i class="bi bi-plus-circle"></i>
-            Adicionar finança
-        </button>
-        <button type="submit" asp-page="./Criar" asp-page-handler="AdicionarLancamento" class="btn btn-outline-secondary" formnovalidate>
-            <i class="bi bi-plus-circle"></i>
-            Adicionar lançamento
-        </button>
-    </div>
-}
-else if (Model.Separada != null)
-{
-    <fieldset class="mb-4">
-        <legend class="visually-hidden">Transação</legend>
-        <div class="row g-3">
-            <div class="col-md-8">
-                <label asp-for="Separada.Descricao" class="form-label"></label>
-                <input asp-for="Separada.Descricao" class="form-control" required />
-                <span asp-validation-for="Separada.Descricao" class="text-danger"></span>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="Separada.Data" class="form-label"></label>
-                <input asp-for="Separada.Data" type="date" class="form-control" required />
-                <span asp-validation-for="Separada.Data" class="text-danger"></span>
-            </div>
-        </div>
-    </fieldset>
-
-    @for (var i = 0; i < Model.Separada.Financas.Count; i++)
-    {
-        <fieldset class="border-top pt-2 mb-3">
-            <legend class="fs-6 fw-bold">Finança @(i + 1)</legend>
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label asp-for="Separada.Financas[i].Descricao" class="form-label"></label>
-                    <input asp-for="Separada.Financas[i].Descricao" class="form-control" required />
-                    <span asp-validation-for="Separada.Financas[i].Descricao" class="text-danger"></span>
-                </div>
-                <div class="col-md-3">
-                    <label asp-for="Separada.Financas[i].CategoriaId" class="form-label"></label>
-                    <select asp-for="Separada.Financas[i].CategoriaId" asp-items="Model.Categorias" class="form-select" required>
-                        <option value=""></option>
-                    </select>
-                    <span asp-validation-for="Separada.Financas[i].CategoriaId" class="text-danger"></span>
-                </div>
-                <div class="col-md-3">
-                    <label asp-for="Separada.Financas[i].Competencia" class="form-label"></label>
-                    <input asp-for="Separada.Financas[i].Competencia" type="month" class="form-control" required />
-                    <span asp-validation-for="Separada.Financas[i].Competencia" class="text-danger"></span>
-                </div>
-                <div class="col-md-2">
-                    <label asp-for="Separada.Financas[i].Valor" class="form-label"></label>
-                    <input asp-for="Separada.Financas[i].Valor" class="form-control text-end" autocomplete="off" pattern="@padraoDoValor" title="@ajudaDoValor" required />
-                    <span asp-validation-for="Separada.Financas[i].Valor" class="text-danger"></span>
-                </div>
-            </div>
-            @if (Model.Separada.Financas.Count > 1)
-            {
-                <button type="submit" asp-page="./Criar" asp-page-handler="RemoverFinanca" asp-route-indice="@i" class="btn btn-sm btn-link link-danger px-0" formnovalidate>
-                    <i class="bi bi-trash"></i>
-                    Remover
-                </button>
-            }
-        </fieldset>
-    }
-
-    <div class="mb-4">
-        <button type="submit" asp-page="./Criar" asp-page-handler="AdicionarFinanca" class="btn btn-outline-secondary" formnovalidate>
-            <i class="bi bi-plus-circle"></i>
-            Adicionar finança
-        </button>
-    </div>
-
-    @for (var i = 0; i < Model.Separada.Lancamentos.Count; i++)
-    {
-        <fieldset class="border-top pt-2 mb-3">
-            <legend class="fs-6 fw-bold">Lançamento @(i + 1)</legend>
-            <div class="row g-3">
-                <div class="col-md-7">
-                    <label asp-for="Separada.Lancamentos[i].ContaId" class="form-label"></label>
-                    <select asp-for="Separada.Lancamentos[i].ContaId" asp-items="Model.Contas" class="form-select" required>
-                        <option value=""></option>
-                    </select>
-                    <span asp-validation-for="Separada.Lancamentos[i].ContaId" class="text-danger"></span>
-                </div>
-                <div class="col-md-3">
-                    <label asp-for="Separada.Lancamentos[i].Data" class="form-label"></label>
-                    <input asp-for="Separada.Lancamentos[i].Data" type="date" class="form-control" required />
-                    <span asp-validation-for="Separada.Lancamentos[i].Data" class="text-danger"></span>
-                </div>
-                <div class="col-md-2">
-                    <label asp-for="Separada.Lancamentos[i].Valor" class="form-label"></label>
-                    <input asp-for="Separada.Lancamentos[i].Valor" class="form-control text-end" autocomplete="off" pattern="@padraoDoValor" title="@ajudaDoValor" required />
-                    <span asp-validation-for="Separada.Lancamentos[i].Valor" class="text-danger"></span>
-                </div>
-            </div>
-            @if (Model.Separada.Lancamentos.Count > 1)
-            {
-                <button type="submit" asp-page="./Criar" asp-page-handler="RemoverLancamento" asp-route-indice="@i" class="btn btn-sm btn-link link-danger px-0" formnovalidate>
-                    <i class="bi bi-trash"></i>
-                    Remover
-                </button>
-            }
-        </fieldset>
-    }
-
-    <div class="mb-4">
-        <button type="submit" asp-page="./Criar" asp-page-handler="AdicionarLancamento" class="btn btn-outline-secondary" formnovalidate>
-            <i class="bi bi-plus-circle"></i>
-            Adicionar lançamento
-        </button>
-    </div>
-}
+<partial name="_Formulario" model="Model" />
 
 @section FormActions {
     <button type="submit" asp-page="./Criar" class="btn btn-primary">

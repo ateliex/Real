@@ -1,0 +1,41 @@
+﻿@page
+@model Real.Pages.Transacoes.EditarModel
+
+@{
+    ViewData["Title"] = "Corrigir Transação";
+}
+
+@section Breadcrumb {
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Index"><i class="bi bi-house"></i></a></li>
+            <li class="breadcrumb-item"><a asp-page="./Detalhar" asp-route-id="@Model.Id">Detalhar Transação</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Corrigir</li>
+        </ol>
+    </nav>
+}
+
+@section Title {
+    @ViewData["Title"]
+}
+
+@if (Model.MotivoDaRecusa != null)
+{
+    <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+        A transação não foi corrigida: @(Model.MotivoDaRecusa).
+    </div>
+}
+
+<input asp-for="Id" type="hidden" />
+
+<partial name="_Formulario" model="Model" />
+
+@section FormActions {
+    <button type="submit" asp-page="./Editar" class="btn btn-primary">
+        Corrigir
+    </button>
+    <a asp-page="./Detalhar" asp-route-id="@Model.Id" class="btn btn-secondary">
+        Cancelar
+    </a>
+}

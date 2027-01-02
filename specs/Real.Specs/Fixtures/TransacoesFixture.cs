@@ -59,11 +59,24 @@ public class TransacoesFixture
         _db.SaveChanges();
     }
 
+    public void AdicionaExtrato(string transacao, string texto)
+    {
+        ObtemTransacao(transacao).Lancamentos.Single().ExtratoDescricao = texto;
+
+        _db.SaveChanges();
+    }
+
     // Devolve a transação como o cenário a montou, mesmo depois que a aplicação mexeu no banco.
     public Transacao ObtemTransacao(string descricao)
     {
         return _db.Transacoes.Local.SingleOrDefault(x => x.Descricao == descricao)
             ?? throw new ArgumentException($"O cenário não tem a transação '{descricao}'.");
+    }
+
+    // Lê do banco, porque a aplicação não mostra o extrato.
+    public string? ObtemExtrato(Guid transacaoId)
+    {
+        return _db.Lancamentos.Where(x => x.TransacaoId == transacaoId).Select(x => x.ExtratoDescricao).Single();
     }
 
     public bool EstaGravada(string transacao)

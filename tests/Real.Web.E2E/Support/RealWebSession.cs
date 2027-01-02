@@ -1,6 +1,8 @@
-﻿using Microsoft.Playwright;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Playwright;
+using Real.Data;
 
-namespace Real;
+namespace Real.Support;
 
 /// <summary>
 /// Sobe a aplicação Web e abre as páginas dela no Edge instalado no Windows, sem baixar os navegadores do Playwright.
@@ -42,6 +44,16 @@ public sealed class RealWebSession : IAsyncDisposable
     public Task<IPage> OpenPage()
     {
         return _browser.NewPageAsync(new BrowserNewPageOptions { BaseURL = _address.ToString(), Locale = "pt-BR" });
+    }
+
+    /// <summary>
+    /// Mexe direto no banco, para o que as páginas não fazem nem mostram.
+    /// </summary>
+    public T UseDatabase<T>(Func<RealDbContext, T> use)
+    {
+        using var scope = _web.Services.CreateScope();
+
+        return use(scope.ServiceProvider.GetRequiredService<RealDbContext>());
     }
 
     public async ValueTask DisposeAsync()

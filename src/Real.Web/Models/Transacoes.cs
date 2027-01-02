@@ -31,6 +31,12 @@ public class TransacaoSimplesFormModel
     [DisplayFormat(DataFormatString = "{0:#,##0.00######}", ApplyFormatInEditMode = true)]
     public decimal? Valor { get; set; }
 
+    public Guid? FinancaId { get; set; }
+
+    public Guid? LancamentoId { get; set; }
+
+    public string? LancamentoDescricao { get; set; }
+
     public TransacaoSeparadaFormModel Separa()
     {
         return new TransacaoSeparadaFormModel
@@ -39,11 +45,25 @@ public class TransacaoSimplesFormModel
             Data = Data,
             Financas =
             [
-                new FinancaFormModel { Descricao = Descricao, CategoriaId = CategoriaId, Competencia = Competencia, Valor = Valor }
+                new FinancaFormModel
+                {
+                    Id = FinancaId,
+                    Descricao = Descricao,
+                    CategoriaId = CategoriaId,
+                    Competencia = Competencia,
+                    Valor = Valor
+                }
             ],
             Lancamentos =
             [
-                new LancamentoFormModel { ContaId = ContaId, Data = Data, Valor = Valor }
+                new LancamentoFormModel
+                {
+                    Id = LancamentoId,
+                    Descricao = LancamentoDescricao,
+                    ContaId = ContaId,
+                    Data = Data,
+                    Valor = Valor
+                }
             ]
         };
     }
@@ -64,6 +84,17 @@ public class TransacaoSeparadaFormModel
     public List<FinancaFormModel> Financas { get; set; } = [];
 
     public List<LancamentoFormModel> Lancamentos { get; set; } = [];
+
+    public static TransacaoSeparadaFormModel MapFrom(TransacaoDataModel transacao)
+    {
+        return new TransacaoSeparadaFormModel
+        {
+            Descricao = transacao.Descricao,
+            Data = transacao.Data,
+            Financas = transacao.Financas.Select(FinancaFormModel.MapFrom).ToList(),
+            Lancamentos = transacao.Lancamentos.Select(LancamentoFormModel.MapFrom).ToList()
+        };
+    }
 
     /// <summary>
     /// Só vale depois da validação, com tudo preenchido.
@@ -105,13 +136,18 @@ public class TransacaoSeparadaFormModel
             CategoriaId = financa.CategoriaId,
             Competencia = financa.Competencia,
             ContaId = lancamento.ContaId,
-            Valor = financa.Valor
+            Valor = financa.Valor,
+            FinancaId = financa.Id,
+            LancamentoId = lancamento.Id,
+            LancamentoDescricao = lancamento.Descricao
         };
     }
 }
 
 public class FinancaFormModel
 {
+    public Guid? Id { get; set; }
+
     [DisplayName("Descrição")]
     [Required(ErrorMessage = "Preencha a descrição.")]
     public string? Descricao { get; set; }
@@ -128,10 +164,23 @@ public class FinancaFormModel
     [DisplayFormat(DataFormatString = "{0:#,##0.00######}", ApplyFormatInEditMode = true)]
     public decimal? Valor { get; set; }
 
+    public static FinancaFormModel MapFrom(TransacaoFinancaDataModel financa)
+    {
+        return new FinancaFormModel
+        {
+            Id = financa.Id,
+            Descricao = financa.Descricao,
+            CategoriaId = financa.CategoriaId,
+            Competencia = financa.Competencia,
+            Valor = financa.Valor
+        };
+    }
+
     public FinancaInputModel ToInput()
     {
         return new FinancaInputModel
         {
+            Id = Id,
             Descricao = Descricao!,
             CategoriaId = CategoriaId!,
             Competencia = Competencia!.Value,
@@ -142,6 +191,13 @@ public class FinancaFormModel
 
 public class LancamentoFormModel
 {
+    public Guid? Id { get; set; }
+
+    /// <summary>
+    /// Costuma ser o número da parcela. O formulário não mostra, mas devolve, para que ela não se perca.
+    /// </summary>
+    public string? Descricao { get; set; }
+
     [DisplayName("Conta")]
     [Required(ErrorMessage = "Escolha a conta.")]
     public Guid? ContaId { get; set; }
@@ -153,10 +209,24 @@ public class LancamentoFormModel
     [DisplayFormat(DataFormatString = "{0:#,##0.00######}", ApplyFormatInEditMode = true)]
     public decimal? Valor { get; set; }
 
+    public static LancamentoFormModel MapFrom(TransacaoLancamentoDataModel lancamento)
+    {
+        return new LancamentoFormModel
+        {
+            Id = lancamento.Id,
+            Descricao = lancamento.Descricao,
+            ContaId = lancamento.ContaId,
+            Data = lancamento.Data,
+            Valor = lancamento.Valor
+        };
+    }
+
     public LancamentoInputModel ToInput()
     {
         return new LancamentoInputModel
         {
+            Id = Id,
+            Descricao = Descricao,
             ContaId = ContaId!.Value,
             Data = Data!.Value,
             Valor = Valor!.Value

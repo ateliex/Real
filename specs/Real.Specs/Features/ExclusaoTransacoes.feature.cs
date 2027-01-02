@@ -120,29 +120,29 @@ namespace Real.Features
         {
 #line 7
 #line hidden
-            global::Reqnroll.Table table98 = new global::Reqnroll.Table(new string[] {
+            global::Reqnroll.Table table113 = new global::Reqnroll.Table(new string[] {
                         "Nome",
                         "Tipo"});
-            table98.AddRow(new string[] {
+            table113.AddRow(new string[] {
                         "Mercado",
                         "Despesa"});
-            table98.AddRow(new string[] {
+            table113.AddRow(new string[] {
                         "Roupa",
                         "Despesa"});
 #line 8
- await testRunner.GivenAsync("que existem as seguintes categorias:", ((string)(null)), table98, "Dado ");
+ await testRunner.GivenAsync("que existem as seguintes categorias:", ((string)(null)), table113, "Dado ");
 #line hidden
-            global::Reqnroll.Table table99 = new global::Reqnroll.Table(new string[] {
+            global::Reqnroll.Table table114 = new global::Reqnroll.Table(new string[] {
                         "Nome",
                         "Tipo"});
-            table99.AddRow(new string[] {
+            table114.AddRow(new string[] {
                         "Carteira",
                         "Débito"});
-            table99.AddRow(new string[] {
+            table114.AddRow(new string[] {
                         "Cartão",
                         "Crédito a pagar"});
 #line 12
- await testRunner.AndAsync("que existem as seguintes contas:", ((string)(null)), table99, "E ");
+ await testRunner.AndAsync("que existem as seguintes contas:", ((string)(null)), table114, "E ");
 #line hidden
         }
         
@@ -175,38 +175,38 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 7
 await this.FeatureBackgroundAsync();
 #line hidden
-                global::Reqnroll.Table table100 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table115 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor"});
-                table100.AddRow(new string[] {
+                table115.AddRow(new string[] {
                             "Comida",
                             "Mercado",
                             "02/2025",
                             "-80,00"});
-                table100.AddRow(new string[] {
+                table115.AddRow(new string[] {
                             "Camiseta",
                             "Roupa",
                             "02/2025",
                             "-40,00"});
 #line 20
- await testRunner.GivenAsync("que existe a transação \'Compra no atacado\' com as seguintes finanças:", ((string)(null)), table100, "Dado ");
+ await testRunner.GivenAsync("que existe a transação \'Compra no atacado\' com as seguintes finanças:", ((string)(null)), table115, "Dado ");
 #line hidden
-                global::Reqnroll.Table table101 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table116 = new global::Reqnroll.Table(new string[] {
                             "Conta",
                             "Data",
                             "Valor"});
-                table101.AddRow(new string[] {
+                table116.AddRow(new string[] {
                             "Cartão",
                             "10/03/2025",
                             "-60,00"});
-                table101.AddRow(new string[] {
+                table116.AddRow(new string[] {
                             "Cartão",
                             "10/04/2025",
                             "-60,00"});
 #line 24
- await testRunner.AndAsync("que a transação \'Compra no atacado\' tem os seguintes lançamentos:", ((string)(null)), table101, "E ");
+ await testRunner.AndAsync("que a transação \'Compra no atacado\' tem os seguintes lançamentos:", ((string)(null)), table116, "E ");
 #line hidden
 #line 28
  await testRunner.WhenAsync("eu excluir a transação \'Compra no atacado\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");
@@ -242,21 +242,21 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 7
 await this.FeatureBackgroundAsync();
 #line hidden
-                global::Reqnroll.Table table102 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table117 = new global::Reqnroll.Table(new string[] {
                             "Descrição",
                             "Categoria",
                             "Competência",
                             "Valor",
                             "Conta",
                             "Data"});
-                table102.AddRow(new string[] {
+                table117.AddRow(new string[] {
                             "Compra do mês",
                             "Mercado",
                             "02/2025",
                             "-200,00",
                             "Carteira",
                             "10/02/2025"});
-                table102.AddRow(new string[] {
+                table117.AddRow(new string[] {
                             "Compra duplicada",
                             "Mercado",
                             "02/2025",
@@ -264,7 +264,7 @@ await this.FeatureBackgroundAsync();
                             "Carteira",
                             "10/02/2025"});
 #line 34
- await testRunner.GivenAsync("que existem as seguintes transações:", ((string)(null)), table102, "Dado ");
+ await testRunner.GivenAsync("que existem as seguintes transações:", ((string)(null)), table117, "Dado ");
 #line hidden
 #line 38
  await testRunner.WhenAsync("eu excluir a transação \'Compra duplicada\'", ((string)(null)), ((global::Reqnroll.Table)(null)), "Quando ");

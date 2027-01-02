@@ -1,7 +1,7 @@
 ﻿using Real.Data;
 using Real.Models;
 
-namespace Real;
+namespace Real.Support;
 
 public static class TestData
 {
@@ -14,6 +14,12 @@ public static class TestData
     public const string MesPago = "2020-03";
 
     public const string MesAPagar = Ano + "-10";
+
+    public const string MesAntigo = "2019-05";
+
+    public const string MesRegistrado = Ano + "-11";
+
+    public const string DiaRegistrado = MesRegistrado + "-10";
 
     public const string Categoria = "Categoria fictícia";
 
@@ -32,6 +38,10 @@ public static class TestData
     public const string OutroCartao = "Outro cartão fictício";
 
     public const string Cliente = "Cliente fictício";
+
+    public const string CategoriaInativa = "Categoria inativa fictícia";
+
+    public const string ContaInativa = "Conta inativa fictícia";
 
     public static void Adiciona(RealDbContext db)
     {
@@ -145,6 +155,37 @@ public static class TestData
             CriaPrevisao(categoriaEstourada, -120));
 
         db.SaveChanges();
+    }
+
+    /// <summary>
+    /// A categoria e a conta saíram de uso, a transação se repete, e o lançamento, que é uma parcela, foi conferido com o
+    /// extrato. Não entra com os outros dados porque só interessa à correção.
+    /// </summary>
+    public static Guid AdicionaTransacaoAntiga(RealDbContext db)
+    {
+        const int semIdFixo = 0;
+
+        var categoria = CriaCategoria(Guid.NewGuid().ToString(), CategoriaInativa);
+
+        categoria.Ativa = false;
+
+        var conta = CriaConta(ContaInativa);
+
+        conta.Ativa = false;
+
+        var transacao = CriaTransacaoSimples(semIdFixo, categoria, conta, MesAntigo, -300);
+
+        transacao.Recorrencia = new Recorrencia { Id = Guid.NewGuid(), Descricao = "Recorrência fictícia" };
+
+        transacao.Lancamentos.Single().Descricao = "Parcela fictícia";
+
+        transacao.Lancamentos.Single().ExtratoDescricao = "EXTRATO FICTICIO";
+
+        db.Add(transacao);
+
+        db.SaveChanges();
+
+        return transacao.Id;
     }
 
     private static Categoria CriaCategoria(string id, string nome)
